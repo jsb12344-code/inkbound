@@ -19,30 +19,42 @@ window.Inkbound = window.Inkbound || {};
     });
   }
 
-  function appendBridgeIfNeeded(state, nextStepNo) {
-    const bridges = [
-      "잉크가 채 마르기도 전에, 다음 장의 페이지가 서늘한 바람을 타고 저절로 넘어가기 시작했다.",
-      "방금 지나온 사건의 잔향이 가라앉자마자, 보이지 않던 톱니바퀴가 맞물리듯 새로운 국면이 열렸다.",
-      "흩어져 있던 단서들의 윤곽이 어둠 속에서 조금씩 이어지며 심상치 않은 예감을 자아냈다.",
-      "가슴속에 쌓인 긴장과 상처가 묵직하게 박동했다. 이제 첫 번째 관문을 마주할 순간이었다.",
-      "숨 고를 틈도 없이 서사의 흐름은 더욱 깊고 어두운 안쪽을 향해 가라앉아 갔다.",
-      "어제의 선택이 오늘의 그림자가 되어 돌아왔다. 주인공의 발끝 아래로 새로운 시험대가 놓였다.",
-      "돌이킬 수 없는 균열이 시작되었다. 사소한 우연이라 믿었던 조각들이 서늘한 필연으로 변모하고 있었다.",
-      "갈등이 임계점에 다다르며 공기가 무겁게 가라앉았다. 정면으로 부딪쳐야만 다음 장으로 나아갈 수 있었다.",
-      "긴 여정의 막바지가 시야에 들어오기 시작했다. 모든 거짓과 진실이 폭풍처럼 한곳으로 몰려들었다.",
-      "수수께끼의 마지막 열쇠가 손끝에 스쳤다. 지금까지 심어 둔 모든 실마리가 하나의 답을 가리키고 있었다.",
-      "마지막 마침표가 코앞에 어른거렸다. 이제 남은 것은 목숨을 건 최종 결단뿐이었다.",
-    ];
-    const line = bridges[(nextStepNo - 2) % bridges.length];
-    if (line && nextStepNo >= 2) {
-      state.paragraphs.push({
-        chapterNo: nextStepNo,
-        stageLabel: "",
-        text: line,
-        badge: null,
-        isPayoff: false,
-      });
+  function appendCausalBridge(state, genre, fromOrderIdx, toOrderIdx) {
+    const mem = state.storyMemory || {};
+    const title = mem.lastCardTitle || "앞선 사건";
+    const tone = mem.lastOutcomeTone || "normal";
+
+    let opener = `'${title}'의 여파를 뒤로하고 숨을 고른 뒤, `;
+    if (tone === "payoff") {
+      opener = `'${title}'에서 오래된 복선의 실마리를 풀어낸 전율이 채 가시기도 전에, `;
+    } else if (tone === "triumph") {
+      opener = `'${title}'의 난관을 흐트러짐 없이 돌파해 낸 기세를 몰아, `;
+    } else if (tone === "rewrite") {
+      opener = `만년필로 인과의 궤적을 억지로 고쳐 써 '${title}'을(를) 넘어선 대가가 손끝에 묵직이 남아 있었으나, `;
+    } else if (tone === "wound") {
+      opener = `'${title}'에서 입은 상처의 통증을 꾹 누르며 지친 몸을 추스른 채, `;
+    } else if (tone === "stealth") {
+      opener = `'${title}'의 어둠 속에서 자취를 감추고 무사히 빠져나온 뒤, `;
     }
+
+    const transitions = (genre && genre.routeTransitions) || [];
+    const transIdx = Math.max(0, Math.min(transitions.length - 1, toOrderIdx - 1));
+    const routeLine =
+      transitions[transIdx] ||
+      "앞선 사건에서 얻은 단서와 상흔을 안은 채 주인공은 다음 무대를 향해 발걸음을 옮겼다.";
+
+    state.paragraphs.push({
+      chapterNo: toOrderIdx + 1,
+      stageLabel: "",
+      text: applyTokens(opener + routeLine, state.heroName),
+      badge: null,
+      isPayoff: false,
+    });
+  }
+
+  function appendBridgeIfNeeded(state, nextStepNo) {
+    // 하위 호환용 래퍼
+    appendCausalBridge(state, null, Math.max(0, nextStepNo - 2), Math.max(1, nextStepNo - 1));
   }
 
   function finalizeEpilogue(state) {
@@ -161,6 +173,7 @@ window.Inkbound = window.Inkbound || {};
   ns.ProseStitcher = {
     applyTokens,
     appendParagraph,
+    appendCausalBridge,
     appendBridgeIfNeeded,
     finalizeEpilogue,
     generateTitle,

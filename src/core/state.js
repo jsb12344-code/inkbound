@@ -48,7 +48,7 @@ window.Inkbound = window.Inkbound || {};
     let chapterOrder;
     let intermissionAfter;
     if (mode === "short" && totalAvail >= 12) {
-      chapterOrder = [0, 2, 5, 7, 10, 11];
+      chapterOrder = [0, 2, 4, 7, 10, 11];
       intermissionAfter = [3];
     } else {
       chapterOrder = Array.from({ length: totalAvail }, (_, i) => i);
@@ -103,6 +103,14 @@ window.Inkbound = window.Inkbound || {};
       arenaStats: { attempts: 0, clears: 0, flawless: 0, fragmentsCollected: 0, fragmentsTotal: 0 },
       secretFragmentsFound: 0,
       highRiskCount: 0,
+      storyMemory: {
+        lastCardTitle: "",
+        lastMode: "",
+        lastOutcomeTone: "normal",
+        activeTwist: null,
+        usedFollowups: [],
+        usedBattleLines: [],
+      },
     };
   }
 

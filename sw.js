@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v2: Network-First 전략으로 최신 업데이트 즉시 반영)
-const CACHE_NAME = "inkbound-pwa-v2";
+// 오프라인 캐시 서비스 워커 (v3: Network-First 전략으로 최신 업데이트 즉시 반영)
+const CACHE_NAME = "inkbound-pwa-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

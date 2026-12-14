@@ -19,6 +19,7 @@ window.Inkbound = window.Inkbound || {};
   let activeCleanup = null;
   let deferredInstallPrompt = null;
   let intermissionState = null; // { relicChoices: [], pickedRelic: null }
+  let composerState = null; // { card, twistOptions, selectedTwistId }
 
   const $ = (id) => document.getElementById(id);
 
@@ -194,6 +195,7 @@ window.Inkbound = window.Inkbound || {};
     const penName = $("input-pen-name").value;
     runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode);
     intermissionState = null;
+    composerState = null;
     currentNovel = null;
     ns.State.saveAutoRun(runState);
     setView("view-play");
@@ -389,7 +391,14 @@ window.Inkbound = window.Inkbound || {};
       btn.addEventListener("click", () => {
         const line = act.apply();
         ns.ProseStitcher.appendParagraph(runState, runState.chapterIndex, "막간 · 숨 고르기", line, intermissionState.pickedRelic.name, false);
+        const genre = genres.find((g) => g.id === runState.genreId) || getSelectedGenre();
+        const fromIdx = runState.chapterOrder[Math.max(0, runState.chapterIndex - 1)];
+        const toIdx = runState.chapterOrder[runState.chapterIndex];
+        if (toIdx !== undefined) {
+          ns.ProseStitcher.appendCausalBridge(runState, genre, fromIdx, toIdx);
+        }
         intermissionState = null;
+        composerState = null;
         runState.phase = "choose_card";
         renderPlayView();
       });
@@ -398,8 +407,143 @@ window.Inkbound = window.Inkbound || {};
     stage.appendChild(list);
   }
 
+  function pickRandomTwists(genre, count) {
+    const pool = ((genre && genre.twistClauses) || []).slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+    return pool.slice(0, count);
+  }
+
   function renderCardSelection(stage, chapter) {
     stage.innerHTML = "";
+    const genre = genres.find((g) => g.id === runState.genreId) || getSelectedGenre();
+
+    if (composerState && composerState.card) {
+      const card = composerState.card;
+      const selectedTwist = composerState.twistOptions.find((t) => t.id === composerState.selectedTwistId) || composerState.twistOptions[0];
+
+      const topRow = document.createElement("div");
+      topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;";
+      topRow.innerHTML = `<h3 class="stage-heading" style="margin:0;">문장 조립 집필 · ${escapeHtml(card.title)}</h3>`;
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "btn btn-sm";
+      backBtn.textContent = "다른 사건 다시 고르기";
+      backBtn.addEventListener("click", () => {
+        composerState = null;
+        renderCardSelection(stage, chapter);
+      });
+      topRow.appendChild(backBtn);
+      stage.appendChild(topRow);
+
+      const sub = document.createElement("p");
+      sub.className = "stage-sub";
+      sub.textContent = "사건의 뒷부분에 이어 붙일 전개 문장을 고르세요. 고른 문장의 내용이 곧바로 현실 규칙에 반영됩니다.";
+      stage.appendChild(sub);
+
+      // 실시간 조립 원고 미리보기
+      const previewBox = document.createElement("div");
+      previewBox.className = "tactical-box";
+      previewBox.style.cssText = "margin-bottom:14px;background:#FBF9F3;color:#182232;border-color:#D8CFBA;";
+      const baseText = ns.ProseStitcher.applyTokens(card.draftProse, runState.heroName);
+      const twistText = selectedTwist ? ns.ProseStitcher.applyTokens(selectedTwist.clauseText, runState.heroName) : "";
+      previewBox.innerHTML = `
+        <div style="font-size:0.78rem;color:#2B6E63;font-weight:700;margin-bottom:6px;">실시간 조립 원고 미리보기 (${MODE_LABEL[card.mode] || card.mode})</div>
+        <div style="font-family:var(--font-serif);font-size:0.96rem;line-height:1.8;">
+          ${escapeHtml(baseText)}
+          ${twistText ? `<span style="background:rgba(198,156,71,0.22);padding:2px 4px;border-radius:4px;"> ${escapeHtml(twistText)}</span>` : ""}
+        </div>
+      `;
+      stage.appendChild(previewBox);
+
+      // 전개 수식 문장 선택 3택 1
+      const twistList = document.createElement("div");
+      twistList.className = "cards-stack";
+      twistList.style.marginBottom = "14px";
+      composerState.twistOptions.forEach((tw) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn" + (tw.id === composerState.selectedTwistId ? " payoff-choice" : "");
+        btn.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+            <strong>✒ ${escapeHtml(tw.name)}</strong>
+            <span class="mode-badge mode-arena2d">${escapeHtml(tw.effectTag)}</span>
+          </div>
+          <div style="font-size:0.84rem;color:#DCE5F0;margin-bottom:4px;">${escapeHtml(ns.ProseStitcher.applyTokens(tw.clauseText, runState.heroName))}</div>
+          <span class="choice-meta" style="color:var(--gold-nib);">현실 반영: ${escapeHtml(tw.effectDesc)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          composerState.selectedTwistId = tw.id;
+          renderCardSelection(stage, chapter);
+        });
+        twistList.appendChild(btn);
+      });
+      stage.appendChild(twistList);
+
+      const commitBtn = document.createElement("button");
+      commitBtn.type = "button";
+      commitBtn.className = "btn btn-primary";
+      commitBtn.style.cssText = "width:100%;padding:12px;";
+      commitBtn.textContent = "✒ 이 문장을 원고에 적고 현실로 구현하기";
+      commitBtn.addEventListener("click", () => {
+        const chosenTwist = selectedTwist || null;
+        runState.activeCard = card;
+        runState.phase = "playing_mode";
+        runState.modeHistory.push(card.mode);
+        runState.stats.tension = Math.min(100, runState.stats.tension + Number(card.tensionDelta || 10));
+        runState.tensionHistory.push(runState.stats.tension);
+        if (card.tensionDelta >= 12) runState.highRiskCount += 1;
+
+        runState.storyMemory = runState.storyMemory || { usedFollowups: [], usedBattleLines: [] };
+        runState.storyMemory.lastCardTitle = card.title;
+        runState.storyMemory.lastMode = card.mode;
+        runState.storyMemory.activeTwist = chosenTwist;
+
+        if (chosenTwist) {
+          let tHp = Number(chosenTwist.hpDelta || 0);
+          let tInk = Number(chosenTwist.inkDelta || 0);
+          if (chosenTwist.id === "clue_echo") {
+            if (runState.foreshadowsPlanted.length > 0) {
+              tHp += 2;
+              runState.stats.tension = Math.min(100, runState.stats.tension + 6);
+            } else {
+              tInk += 1;
+            }
+          } else if (chosenTwist.id === "dire_ambush") {
+            runState.stats.tension = Math.min(100, runState.stats.tension + 10);
+            runState.highRiskCount += 1;
+          }
+          ns.State.applyStatDelta(runState, tHp, tInk);
+        }
+
+        let badge = chosenTwist ? `수식 효과: ${chosenTwist.name}` : null;
+        if (card.foreshadowPlant && card.foreshadowPlant.id) {
+          const planted = ns.State.plantForeshadow(runState, card.foreshadowPlant, chapter.chapterNo);
+          if (planted) {
+            badge = `복선 심기: ${card.foreshadowPlant.label}` + (chosenTwist ? ` · ${chosenTwist.name}` : "");
+          }
+        }
+
+        const fullProse = chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse;
+        ns.ProseStitcher.appendParagraph(
+          runState,
+          chapter.chapterNo,
+          chapter.stageLabel,
+          fullProse,
+          badge,
+          false
+        );
+
+        composerState = null;
+        renderPlayView();
+      });
+      stage.appendChild(commitBtn);
+      return;
+    }
 
     const heading = document.createElement("h3");
     heading.className = "stage-heading";
@@ -408,7 +552,7 @@ window.Inkbound = window.Inkbound || {};
 
     const sub = document.createElement("p");
     sub.className = "stage-sub";
-    sub.textContent = "원고에 써 내려갈 사건 카드 한 장을 고르세요. 선택한 문장이 즉시 현실의 무대로 펼쳐집니다.";
+    sub.textContent = "1단계: 중심 사건 카드 한 장을 고르면, 이어서 문장을 조립할 수식어가 열립니다.";
     stage.appendChild(sub);
 
     const stack = document.createElement("div");
@@ -430,6 +574,14 @@ window.Inkbound = window.Inkbound || {};
         );
         if (payoffReady) tags.push("★ 복선 회수 분기 포함");
       }
+      if (card.mode === "arena2d" && card.arenaConfig && card.arenaConfig.arenaType) {
+        const atLabel = card.arenaConfig.arenaType === "bridge_rush"
+          ? "화염 추격 질주"
+          : card.arenaConfig.arenaType === "seal_purge"
+          ? "결계 석판 정화"
+          : "은신 파편 회수";
+        tags.push(`2D: ${atLabel}`);
+      }
 
       btn.innerHTML = `
         <div class="card-top-row">
@@ -441,29 +593,22 @@ window.Inkbound = window.Inkbound || {};
       `;
 
       btn.addEventListener("click", () => {
-        runState.activeCard = card;
-        runState.phase = "playing_mode";
-        runState.modeHistory.push(card.mode);
-        runState.stats.tension = Math.min(100, runState.stats.tension + Number(card.tensionDelta || 10));
-        runState.tensionHistory.push(runState.stats.tension);
-        if (card.tensionDelta >= 18) runState.highRiskCount += 1;
-
-        let badge = null;
-        if (card.foreshadowPlant && card.foreshadowPlant.id) {
-          const planted = ns.State.plantForeshadow(runState, card.foreshadowPlant, chapter.chapterNo);
-          if (planted) badge = `복선 심기: ${card.foreshadowPlant.label}`;
+        const opts = pickRandomTwists(genre, 3);
+        if (opts.length === 0) {
+          // 폴백: 수식어가 없으면 바로 진행
+          runState.activeCard = card;
+          runState.phase = "playing_mode";
+          runState.modeHistory.push(card.mode);
+          ns.ProseStitcher.appendParagraph(runState, chapter.chapterNo, chapter.stageLabel, card.draftProse, null, false);
+          renderPlayView();
+          return;
         }
-
-        ns.ProseStitcher.appendParagraph(
-          runState,
-          chapter.chapterNo,
-          chapter.stageLabel,
-          card.draftProse,
-          badge,
-          false
-        );
-
-        renderPlayView();
+        composerState = {
+          card,
+          twistOptions: opts,
+          selectedTwistId: opts[0].id,
+        };
+        renderCardSelection(stage, chapter);
       });
 
       stack.appendChild(btn);
@@ -475,17 +620,36 @@ window.Inkbound = window.Inkbound || {};
   function runSelectedMode(stage, chapter, card) {
     function handleModeComplete(result) {
       clearActiveMode();
+      const mem = runState.storyMemory || (runState.storyMemory = { usedFollowups: [], usedBattleLines: [] });
+      const activeTwist = mem.activeTwist;
+      let extraGrowth = "";
+
+      if (activeTwist && activeTwist.id === "dire_ambush" && !runState.isDead && result.tone !== "wound") {
+        if (card.mode === "narrative") {
+          runState.stats.wit += 1;
+          extraGrowth = " 극한의 배수진 끝에 얻은 통찰이 지략(+1)을 한 단계 끌어올렸다.";
+        } else {
+          runState.stats.prowess += 1;
+          extraGrowth = " 극한의 사투를 버텨 낸 경험이 기백(+1)을 한 단계 끌어올렸다.";
+        }
+      }
+
+      mem.lastOutcomeTone = result.tone || (result.isPayoff ? "payoff" : "normal");
+      mem.activeTwist = null;
+
       ns.ProseStitcher.appendParagraph(
         runState,
         chapter.chapterNo,
         "",
-        result.prose,
+        (result.prose || "") + extraGrowth,
         result.badge,
         result.isPayoff
       );
 
+      const prevOrderIdx = runState.chapterOrder[runState.chapterIndex];
       runState.chapterIndex += 1;
       runState.activeCard = null;
+      composerState = null;
 
       if (ns.State.hasRelic(runState, "silver_bookmark") && !runState.isDead) {
         ns.State.applyStatDelta(runState, 1, 0);
@@ -496,7 +660,9 @@ window.Inkbound = window.Inkbound || {};
       } else {
         runState.phase = "choose_card";
         if (!runState.isDead && runState.chapterIndex < runState.maxChapters) {
-          ns.ProseStitcher.appendBridgeIfNeeded(runState, runState.chapterIndex + 1);
+          const genre = genres.find((g) => g.id === runState.genreId) || getSelectedGenre();
+          const nextOrderIdx = runState.chapterOrder[runState.chapterIndex];
+          ns.ProseStitcher.appendCausalBridge(runState, genre, prevOrderIdx, nextOrderIdx);
         }
       }
 

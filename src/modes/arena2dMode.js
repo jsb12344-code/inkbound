@@ -1,4 +1,4 @@
-// 모드 2: 2D 현실 강림 스테이지 (비밀 원고 파편 + 후반 봉인 석판 + 유물 연동)
+// 모드 2: 2D 현실 강림 스테이지 (3종 미션: 은신 회수 / 화염 추격 질주 / 결계 석판 정화 + 수식어 기믹)
 window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
@@ -6,31 +6,68 @@ window.Inkbound = window.Inkbound || {};
   const ROWS = 11;
   const TILE = 40;
 
-  function buildReachableMap(rngSeed, hazardCount, fragmentCount, includeSealPlate) {
-    let seed = rngSeed || 1337;
-    function rand() {
+  function makeRng(seedVal) {
+    let seed = seedVal || 1337;
+    return function () {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rand) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
     }
+  }
+
+  function buildMissionMap(arenaType, rngSeed, cfg, hasTrapTwist) {
+    const rand = makeRng(rngSeed);
+    const fragmentTarget = arenaType === "bridge_rush" ? 2 : Number(cfg.fragmentCount || 3);
+    const hazardTarget = arenaType === "bridge_rush" ? 2 : Number(cfg.hazardCount || 3);
+    const sealCount = arenaType === "seal_purge" ? 3 : 0;
 
     for (let attempt = 0; attempt < 25; attempt++) {
       const grid = [];
       for (let r = 0; r < ROWS; r++) {
         const row = [];
         for (let c = 0; c < COLS; c++) {
-          row.push(r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? 1 : 0);
+          if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
+            row.push(1);
+          } else if (arenaType === "bridge_rush" && (r === 1 || r === ROWS - 2)) {
+            row.push(1); // 좁고 긴 교량/통로 형태
+          } else {
+            row.push(0);
+          }
         }
         grid.push(row);
       }
 
-      const pillarCount = 14;
-      for (let i = 0; i < pillarCount; i++) {
-        const r = 1 + Math.floor(rand() * (ROWS - 2));
-        const c = 2 + Math.floor(rand() * (COLS - 4));
-        if ((r === 5 && c <= 2) || (r === 5 && c >= COLS - 3)) continue;
-        grid[r][c] = 1;
+      if (arenaType === "seal_purge") {
+        // 대칭형 제단 아레나 기둥
+        [[3, 4], [3, 10], [7, 4], [7, 10], [5, 7]].forEach(([r, c]) => {
+          grid[r][c] = 1;
+        });
+      } else if (arenaType === "bridge_rush") {
+        // 교량 장애물 6개
+        for (let i = 0; i < 6; i++) {
+          const r = 2 + Math.floor(rand() * (ROWS - 4));
+          const c = 3 + Math.floor(rand() * (COLS - 6));
+          if (r === 5 && (c <= 2 || c >= COLS - 3)) continue;
+          grid[r][c] = 1;
+        }
+      } else {
+        for (let i = 0; i < 14; i++) {
+          const r = 1 + Math.floor(rand() * (ROWS - 2));
+          const c = 2 + Math.floor(rand() * (COLS - 4));
+          if ((r === 5 && c <= 2) || (r === 5 && c >= COLS - 3)) continue;
+          grid[r][c] = 1;
+        }
       }
 
+      // BFS 도달성 검증
       const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
       const queue = [[5, 1]];
       visited[5][1] = true;
@@ -51,47 +88,60 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
-      if (!visited[5][COLS - 2] || openCells.length < fragmentCount + hazardCount + 10) {
+      if (!visited[5][COLS - 2] || openCells.length < fragmentTarget + hazardTarget + sealCount + 6) {
         continue;
       }
 
-      for (let i = openCells.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        const tmp = openCells[i];
-        openCells[i] = openCells[j];
-        openCells[j] = tmp;
-      }
+      shuffle(openCells, rand);
 
-      const fragments = openCells.slice(0, fragmentCount).map(([r, c]) => ({
+      let cursor = 0;
+      const fragments = openCells.slice(cursor, cursor + fragmentTarget).map(([r, c]) => ({
         x: c * TILE + TILE / 2,
         y: r * TILE + TILE / 2,
         collected: false,
       }));
+      cursor += fragmentTarget;
 
-      const secretCell = openCells[fragmentCount];
+      const secretCell = openCells[cursor++];
       const secretFragment = {
         x: secretCell[1] * TILE + TILE / 2,
         y: secretCell[0] * TILE + TILE / 2,
         collected: false,
       };
 
-      const sealCell = openCells[fragmentCount + 1];
-      const sealPlate = includeSealPlate
-        ? { x: sealCell[1] * TILE + TILE / 2, y: sealCell[0] * TILE + TILE / 2, activated: false }
-        : null;
+      const sealPlates = [];
+      for (let i = 0; i < sealCount; i++) {
+        const sc = openCells[cursor++];
+        sealPlates.push({
+          x: sc[1] * TILE + TILE / 2,
+          y: sc[0] * TILE + TILE / 2,
+          progress: 0,
+          activated: false,
+        });
+      }
 
-      const hazardStart = fragmentCount + 2;
-      const hazards = openCells.slice(hazardStart, hazardStart + hazardCount).map(([r, c]) => ({
-        r,
-        c,
+      const blastSeals = [];
+      if (hasTrapTwist) {
+        for (let i = 0; i < 2 && cursor < openCells.length; i++) {
+          const bc = openCells[cursor++];
+          blastSeals.push({
+            x: bc[1] * TILE + TILE / 2,
+            y: bc[0] * TILE + TILE / 2,
+            used: false,
+          });
+        }
+      }
+
+      const hazards = openCells.slice(cursor, cursor + hazardTarget).map(([r, c]) => ({
         x: c * TILE + TILE / 2,
         y: r * TILE + TILE / 2,
       }));
 
       const enemySpawns = openCells.filter(([_, c]) => c >= 5).slice(0, 6);
-      return { grid, fragments, secretFragment, sealPlate, hazards, enemySpawns };
+      return { grid, fragments, secretFragment, sealPlates, blastSeals, hazards, enemySpawns };
     }
 
+    // 폴백 맵
     const grid = Array.from({ length: ROWS }, (_, r) =>
       Array.from({ length: COLS }, (_, c) =>
         r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? 1 : 0
@@ -100,13 +150,17 @@ window.Inkbound = window.Inkbound || {};
     return {
       grid,
       fragments: [
-        { x: 4 * TILE + 20, y: 2 * TILE + 20, collected: false },
-        { x: 7 * TILE + 20, y: 8 * TILE + 20, collected: false },
-        { x: 10 * TILE + 20, y: 3 * TILE + 20, collected: false },
+        { x: 5 * TILE + 20, y: 3 * TILE + 20, collected: false },
+        { x: 9 * TILE + 20, y: 7 * TILE + 20, collected: false },
       ],
       secretFragment: { x: 8 * TILE + 20, y: 2 * TILE + 20, collected: false },
-      sealPlate: includeSealPlate ? { x: 6 * TILE + 20, y: 5 * TILE + 20, activated: false } : null,
-      hazards: [{ r: 5, c: 8, x: 8 * TILE + 20, y: 5 * TILE + 20 }],
+      sealPlates: sealCount ? [
+        { x: 5 * TILE + 20, y: 5 * TILE + 20, progress: 0, activated: false },
+        { x: 8 * TILE + 20, y: 3 * TILE + 20, progress: 0, activated: false },
+        { x: 10 * TILE + 20, y: 7 * TILE + 20, progress: 0, activated: false },
+      ] : [],
+      blastSeals: hasTrapTwist ? [{ x: 4 * TILE + 20, y: 5 * TILE + 20, used: false }] : [],
+      hazards: [{ x: 7 * TILE + 20, y: 5 * TILE + 20 }],
       enemySpawns: [[2, 10], [8, 10], [5, 11]],
     };
   }
@@ -114,7 +168,10 @@ window.Inkbound = window.Inkbound || {};
   function render(container, state, card, onComplete) {
     const cfg = card.arenaConfig || {};
     const chNo = state.currentChapterNo || state.chapterIndex + 1;
-    const includeSealPlate = chNo >= 5;
+    const arenaType = cfg.arenaType || "stealth_hunt";
+    const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
+    const twistId = activeTwist ? activeTwist.id : "";
+
     const hasLuminous = ns.State.hasRelic(state, "luminous_ink");
     const pulseMaxCooldown = hasLuminous ? 2400 : 3400;
 
@@ -125,29 +182,43 @@ window.Inkbound = window.Inkbound || {};
       enemy: "#A63A3A",
     };
 
-    const fragmentTarget = Number(cfg.fragmentCount || 3);
-    const hazardTarget = Number(cfg.hazardCount || 3);
-    const enemyTarget = Number(cfg.enemyCount || 3);
-    const timeLimit = Number(cfg.timeLimitSec || 42);
+    const enemyTarget = Math.min(5, Number(cfg.enemyCount || 3) + (twistId === "dire_ambush" ? 1 : 0));
+    let timeLimit = Number(cfg.timeLimitSec || 42);
+    if (twistId === "dire_ambush") timeLimit = Math.max(25, timeLimit - 5);
     const enemySpeed = Number(cfg.enemySpeed || 1.5);
+    const detectRadius = twistId === "mist_veil" ? 95 : 170;
 
-    const mapData = buildReachableMap(
+    const mapData = buildMissionMap(
+      arenaType,
       Date.now() % 100000 + chNo * 97,
-      hazardTarget,
-      fragmentTarget,
-      includeSealPlate
+      cfg,
+      twistId === "trap_blast"
     );
+
+    const missionTitle =
+      arenaType === "bridge_rush"
+        ? "화염 추격 질주"
+        : arenaType === "seal_purge"
+        ? "결계 석판 정화"
+        : "은신 파편 회수";
+
+    const missionHint =
+      arenaType === "bridge_rush"
+        ? "왼쪽에서 밀려오는 붕괴 장벽을 피해 파편 2개를 낚아채 우측 출구로 돌파하세요!"
+        : arenaType === "seal_purge"
+        ? "파편 수집 + 청록 결계 석판 3곳 위에서 잠시 머물러 정화(100%)하면 출구가 열립니다!"
+        : "적의 붉은 감지 반경을 피해 원고 파편을 모아 우측 출구로 빠져나가세요!";
 
     container.innerHTML = "";
 
     const heading = document.createElement("h3");
     heading.className = "stage-heading";
-    heading.textContent = `2D 현실 강림 · ${cfg.mapTheme || card.title}`;
+    heading.textContent = `2D ${missionTitle} · ${cfg.mapTheme || card.title}`;
     container.appendChild(heading);
 
     const sub = document.createElement("p");
     sub.className = "stage-sub";
-    sub.textContent = `${cfg.objectiveText || "원고 파편을 모아 탈출 관문으로 이동하세요"}${includeSealPlate ? " (청록 봉인 석판도 밟아 해제해야 합니다)" : ""} · 보라색 비밀 파편은 영감+1 보너스!`;
+    sub.textContent = missionHint + (activeTwist ? ` [수식어: ${activeTwist.name}]` : "");
     container.appendChild(sub);
 
     const wrap = document.createElement("div");
@@ -181,11 +252,14 @@ window.Inkbound = window.Inkbound || {};
 
     const ctx = canvas.getContext("2d");
     const keys = { up: false, down: false, left: false, right: false };
+    let baseSpeed = hasLuminous ? 3.3 : 2.75;
+    if (twistId === "blood_focus") baseSpeed *= 1.25;
+
     const player = {
       x: 1 * TILE + TILE / 2,
       y: 5 * TILE + TILE / 2,
       radius: 12,
-      speed: hasLuminous ? 3.3 : 2.75,
+      speed: baseSpeed,
       invulnMs: 0,
       hitsTaken: 0,
     };
@@ -205,8 +279,10 @@ window.Inkbound = window.Inkbound || {};
     }
 
     let timeLeft = timeLimit;
+    let collapseX = arenaType === "bridge_rush" ? -20 : -999;
     let pulseCooldownMs = 0;
     let pulseVisualMs = 0;
+    let blastVisualMs = 0;
     let rafId = null;
     let lastTs = performance.now();
     let ended = false;
@@ -326,6 +402,7 @@ window.Inkbound = window.Inkbound || {};
           prose: (cfg.flawlessProse || "") + secretProse,
           badge: `2D 무피격 완파${gotSecret ? " · 비밀 파편" : ""}`,
           isPayoff: false,
+          tone: "triumph",
         });
       } else if (cleared) {
         state.arenaStats.clears += 1;
@@ -333,6 +410,7 @@ window.Inkbound = window.Inkbound || {};
           prose: (cfg.clearProse || "") + secretProse,
           badge: `2D 돌파 (피격 ${player.hitsTaken}회)${gotSecret ? " · 비밀 파편" : ""}`,
           isPayoff: false,
+          tone: player.hitsTaken > 0 ? "wound" : "triumph",
         });
       } else {
         if (player.hitsTaken === 0) {
@@ -342,6 +420,7 @@ window.Inkbound = window.Inkbound || {};
           prose: (cfg.hurtProse || "") + secretProse,
           badge: `2D 간신히 탈출 (파편 ${collected}/${totalFrag})`,
           isPayoff: false,
+          tone: "wound",
         });
       }
     }
@@ -352,6 +431,17 @@ window.Inkbound = window.Inkbound || {};
       if (player.invulnMs > 0) player.invulnMs -= dtMs;
       if (pulseCooldownMs > 0) pulseCooldownMs = Math.max(0, pulseCooldownMs - dtMs);
       if (pulseVisualMs > 0) pulseVisualMs = Math.max(0, pulseVisualMs - dtMs);
+      if (blastVisualMs > 0) blastVisualMs = Math.max(0, blastVisualMs - dtMs);
+
+      if (arenaType === "bridge_rush") {
+        collapseX += (dtMs / 1000) * 14.5;
+        if (player.invulnMs <= 0 && player.x - player.radius < collapseX) {
+          player.hitsTaken += 1;
+          player.invulnMs = 1100;
+          ns.State.applyStatDelta(state, -2, 0);
+          player.x = Math.min(canvas.width - 40, Math.max(player.x, collapseX + 26));
+        }
+      }
 
       let dx = 0;
       let dy = 0;
@@ -381,11 +471,26 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
-      if (mapData.sealPlate && !mapData.sealPlate.activated) {
-        if (Math.hypot(player.x - mapData.sealPlate.x, player.y - mapData.sealPlate.y) < player.radius + 15) {
-          mapData.sealPlate.activated = true;
+      // 결계 석판 정화 (머무르면 게이지 상승)
+      mapData.sealPlates.forEach((sp) => {
+        if (!sp.activated && Math.hypot(player.x - sp.x, player.y - sp.y) < player.radius + 18) {
+          sp.progress = Math.min(100, sp.progress + (dtMs / 750) * 100);
+          if (sp.progress >= 100) {
+            sp.activated = true;
+          }
         }
-      }
+      });
+
+      // 기폭 인장 (trap_blast 수식어 효과)
+      mapData.blastSeals.forEach((bs) => {
+        if (!bs.used && Math.hypot(player.x - bs.x, player.y - bs.y) < player.radius + 15) {
+          bs.used = true;
+          blastVisualMs = 500;
+          enemies.forEach((en) => {
+            en.stunMs = 2800;
+          });
+        }
+      });
 
       if (player.invulnMs <= 0) {
         for (let i = 0; i < mapData.hazards.length; i++) {
@@ -407,7 +512,7 @@ window.Inkbound = window.Inkbound || {};
         const distToPlayer = Math.hypot(player.x - en.x, player.y - en.y);
         let mvx = en.vx;
         let mvy = en.vy;
-        if (distToPlayer < 170 && distToPlayer > 1) {
+        if (distToPlayer < detectRadius && distToPlayer > 1) {
           mvx = ((player.x - en.x) / distToPlayer) * enemySpeed;
           mvy = ((player.y - en.y) / distToPlayer) * enemySpeed;
         }
@@ -431,14 +536,14 @@ window.Inkbound = window.Inkbound || {};
 
       const collectedCount = mapData.fragments.filter((f) => f.collected).length;
       const allCollected = collectedCount >= mapData.fragments.length;
-      const sealOk = !mapData.sealPlate || mapData.sealPlate.activated;
+      const sealsOk = mapData.sealPlates.every((sp) => sp.activated);
 
       if (state.stats.hp <= 0 || player.hitsTaken >= 3 || timeLeft <= 0) {
         finishStage(false);
         return;
       }
 
-      if (allCollected && sealOk && Math.hypot(player.x - exitPos.x, player.y - exitPos.y) < player.radius + 16) {
+      if (allCollected && sealsOk && Math.hypot(player.x - exitPos.x, player.y - exitPos.y) < player.radius + 16) {
         finishStage(true);
       }
     }
@@ -460,21 +565,58 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
-      // 봉인 석판 (5장 이후)
-      if (mapData.sealPlate) {
-        const sp = mapData.sealPlate;
+      // 붕괴 화염 장벽 (bridge_rush)
+      if (arenaType === "bridge_rush" && collapseX > 0) {
+        const grad = ctx.createLinearGradient(0, 0, collapseX, 0);
+        grad.addColorStop(0, "rgba(166, 58, 58, 0.85)");
+        grad.addColorStop(1, "rgba(230, 90, 50, 0.55)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, collapseX, canvas.height);
+        ctx.strokeStyle = "#FDBA74";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 15, 0, Math.PI * 2);
+        ctx.moveTo(collapseX, 0);
+        ctx.lineTo(collapseX, canvas.height);
+        ctx.stroke();
+      }
+
+      // 결계 석판 (seal_purge)
+      mapData.sealPlates.forEach((sp) => {
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 17, 0, Math.PI * 2);
         ctx.fillStyle = sp.activated ? "rgba(45, 212, 191, 0.45)" : "rgba(45, 212, 191, 0.14)";
         ctx.fill();
         ctx.strokeStyle = sp.activated ? "#5EEAD4" : "#2DD4BF";
         ctx.lineWidth = 2.5;
         ctx.stroke();
+        if (!sp.activated && sp.progress > 0) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 20, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * sp.progress) / 100);
+          ctx.strokeStyle = "#FDE047";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
         ctx.fillStyle = "#CCFBF1";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(sp.activated ? "해제" : "석판", sp.x, sp.y + 3);
-      }
+        ctx.fillText(sp.activated ? "정화됨" : "석판", sp.x, sp.y + 3);
+      });
+
+      // 기폭 인장 (trap_blast)
+      mapData.blastSeals.forEach((bs) => {
+        if (bs.used) return;
+        ctx.beginPath();
+        ctx.arc(bs.x, bs.y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+        ctx.fill();
+        ctx.strokeStyle = "#FACC15";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#FEF08A";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("✸", bs.x, bs.y + 4);
+      });
 
       // 위험지대
       mapData.hazards.forEach((h) => {
@@ -489,8 +631,8 @@ window.Inkbound = window.Inkbound || {};
 
       // 탈출 관문
       const collectedCount = mapData.fragments.filter((f) => f.collected).length;
-      const sealOk = !mapData.sealPlate || mapData.sealPlate.activated;
-      const unlocked = collectedCount >= mapData.fragments.length && sealOk;
+      const sealsOk = mapData.sealPlates.every((sp) => sp.activated);
+      const unlocked = collectedCount >= mapData.fragments.length && sealsOk;
       ctx.beginPath();
       ctx.arc(exitPos.x, exitPos.y, 16, 0, Math.PI * 2);
       ctx.fillStyle = unlocked ? "rgba(198, 156, 71, 0.45)" : "rgba(120, 130, 145, 0.25)";
@@ -503,7 +645,7 @@ window.Inkbound = window.Inkbound || {};
       ctx.textAlign = "center";
       ctx.fillText(unlocked ? "출구" : "봉인", exitPos.x, exitPos.y + 4);
 
-      // 필수 원고 파편
+      // 필수 파편
       mapData.fragments.forEach((f) => {
         if (f.collected) return;
         ctx.fillStyle = palette.accent;
@@ -513,7 +655,7 @@ window.Inkbound = window.Inkbound || {};
         ctx.strokeRect(f.x - 9, f.y - 11, 18, 22);
       });
 
-      // 비밀 원고 파편
+      // 비밀 파편
       if (mapData.secretFragment && !mapData.secretFragment.collected) {
         const sf = mapData.secretFragment;
         ctx.fillStyle = "#A78BFA";
@@ -532,7 +674,20 @@ window.Inkbound = window.Inkbound || {};
         ctx.stroke();
       }
 
+      if (blastVisualMs > 0) {
+        ctx.fillStyle = `rgba(250, 204, 21, ${(blastVisualMs / 500) * 0.25})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // 적 + 감지 반경(은신 모드)
       enemies.forEach((en) => {
+        if (arenaType === "stealth_hunt" && en.stunMs <= 0) {
+          ctx.beginPath();
+          ctx.arc(en.x, en.y, detectRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(225, 77, 92, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
         ctx.beginPath();
         ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
         ctx.fillStyle = en.stunMs > 0 ? "#6C7A89" : palette.enemy;
@@ -550,8 +705,10 @@ window.Inkbound = window.Inkbound || {};
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      const sealText = mapData.sealPlate ? ` · 석판: <strong>${mapData.sealPlate.activated ? "해제" : "미해제"}</strong>` : "";
-      const secretText = mapData.secretFragment && mapData.secretFragment.collected ? " · ★비밀파편 획득" : "";
+      const sealText = mapData.sealPlates.length > 0
+        ? ` · 정화: <strong>${mapData.sealPlates.filter((s) => s.activated).length}/${mapData.sealPlates.length}</strong>`
+        : "";
+      const secretText = mapData.secretFragment && mapData.secretFragment.collected ? " · ★비밀파편" : "";
       hud.innerHTML = `
         <span>파편: <strong>${collectedCount}/${mapData.fragments.length}</strong>${sealText}${secretText}</span>
         <span>체력: <strong>${state.stats.hp}</strong> (피격 ${player.hitsTaken}/3)</span>
