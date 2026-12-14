@@ -1,0 +1,26 @@
+{
+  "name": "집필자의 세계 — INKBOUND",
+  "short_name": "집필자의세계",
+  "description": "소설을 쓰면 그 문장이 현실로 구현되어 주인공으로 플레이하는 로그라이크 웹앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#131B26",
+  "theme_color": "#131B26",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

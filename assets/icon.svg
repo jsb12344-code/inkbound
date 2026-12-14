@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#131B26"/>
+  <rect x="44" y="44" width="424" height="424" rx="72" fill="none" stroke="#2F4057" stroke-width="8"/>
+  <!-- 종이 원고지 시트 -->
+  <rect x="128" y="96" width="256" height="320" rx="16" fill="#FBF9F3"/>
+  <line x1="164" y1="156" x2="348" y2="156" stroke="#D8CFBA" stroke-width="8" stroke-linecap="round"/>
+  <line x1="164" y1="196" x2="316" y2="196" stroke="#D8CFBA" stroke-width="8" stroke-linecap="round"/>
+  <line x1="164" y1="236" x2="336" y2="236" stroke="#D8CFBA" stroke-width="8" stroke-linecap="round"/>
+  <line x1="164" y1="276" x2="280" y2="276" stroke="#2B6E63" stroke-width="8" stroke-linecap="round"/>
+  <!-- 만년필 금촉 -->
+  <g transform="translate(300 288) rotate(-35)">
+    <path d="M 0 -92 L 38 14 L 16 74 L -16 74 L -38 14 Z" fill="#C69C47" stroke="#182232" stroke-width="7" stroke-linejoin="round"/>
+    <line x1="0" y1="-92" x2="0" y2="-10" stroke="#182232" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="-6" r="10" fill="#182232"/>
+    <rect x="-24" y="74" width="48" height="22" rx="6" fill="#A63A3A"/>
+  </g>
+</svg>

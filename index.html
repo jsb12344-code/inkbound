@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>집필자의 세계 — INKBOUND: 살아있는 원고</title>
+  <meta name="theme-color" content="#131B26">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="집필자의세계">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <header class="top-bar no-print">
+    <div class="brand-lockup">
+      <h1 class="brand-title">집필자의 세계</h1>
+      <span class="brand-sub">INKBOUND · 문장이 현실이 되는 로그라이크</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-sm" id="btn-install-pwa">앱으로 설치</button>
+      <button type="button" class="btn btn-sm" id="btn-open-gas-modal">온라인 연동 설정</button>
+      <button type="button" class="btn btn-sm" id="btn-home">서재로 돌아가기</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- 1. 인트로 / 새 집필 & 서재 -->
+    <section id="view-intro" class="intro-grid">
+      <div class="hero-desk">
+        <h2>당신이 고른 문장이 현실이 되고, 살아남은 기록이 한 권의 소설이 됩니다.</h2>
+        <p class="hero-lead">
+          매 장(총 5장)마다 로그라이크 집필 카드를 고르면, 내용에 따라 서사·복선 분기, 전술 주사위, 또는 2D 실시간 무대가 열립니다.
+          직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 탈고 시 5축 비평 점수와 함께 파일 저장·온라인 공유가 가능합니다.
+        </p>
+
+        <div class="field-group" style="margin-bottom:10px;">
+          <label>1. 집필할 장르 선택</label>
+        </div>
+        <div id="genre-list" class="genre-list"></div>
+
+        <div class="setup-fields">
+          <div class="field-group">
+            <label for="input-hero-name">2. 주인공 이름</label>
+            <input id="input-hero-name" type="text" value="서진" maxlength="16" placeholder="예: 서진">
+          </div>
+          <div class="field-group">
+            <label for="input-pen-name">3. 작가 필명</label>
+            <input id="input-pen-name" type="text" value="청명" maxlength="20" placeholder="예: 청명">
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:8px;">
+          <label>4. 주인공 특성 선택</label>
+        </div>
+        <div id="preset-row" class="preset-row"></div>
+
+        <button type="button" class="btn btn-primary" id="btn-start-run" style="width:100%;padding:13px;">
+          만년필 들고 원고 집필 시작하기
+        </button>
+      </div>
+
+      <aside class="library-panel">
+        <h3>출간 서재 & 명예의 전당</h3>
+        <div class="library-tabs">
+          <button type="button" class="btn btn-sm btn-primary" id="tab-local">내 서재 (이 브라우저)</button>
+          <button type="button" class="btn btn-sm" id="tab-online">온라인 도서관</button>
+        </div>
+        <div id="shelf-list" class="shelf-list"></div>
+      </aside>
+    </section>
+
+    <!-- 2. 집필 & 현실 플레이 2단 화면 -->
+    <section id="view-play" class="workspace-grid hidden">
+      <article id="play-manuscript" class="manuscript-sheet" aria-label="실시간 원고지"></article>
+      <aside class="desk-stage" aria-label="현실 반영 플레이 무대">
+        <div id="play-status-strip" class="status-strip"></div>
+        <div id="foreshadow-tray" class="foreshadow-tray"></div>
+        <div id="play-stage-content"></div>
+      </aside>
+    </section>
+
+    <!-- 3. 탈고 & 평론 & 공유 화면 -->
+    <section id="view-eval" class="evaluation-layout hidden">
+      <article id="eval-manuscript" class="manuscript-sheet" aria-label="완성된 소설 원고"></article>
+      <aside class="critique-panel">
+        <div id="eval-score-header" class="score-header"></div>
+
+        <div id="eval-title-row" class="setup-fields no-print" style="grid-template-columns:1fr auto;align-items:end;margin-bottom:16px;">
+          <div class="field-group">
+            <label for="input-custom-title">소설 제목 다듬기</label>
+            <input id="input-custom-title" type="text" maxlength="50">
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-apply-title">제목 확정</button>
+        </div>
+
+        <div id="eval-axes" class="axis-list"></div>
+        <div id="eval-critics" class="critics-box"></div>
+
+        <div class="export-actions no-print">
+          <button type="button" class="btn btn-paper btn-sm" id="btn-dl-txt">.txt 저장</button>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-dl-md">.md 저장</button>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-dl-html">전자책 .html 저장</button>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-print-pdf">PDF 책자 인쇄</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-link">공유 링크 복사</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-publish-online">온라인 도서관 · 드라이브 출간</button>
+          <button type="button" class="btn btn-sm" id="btn-new-from-eval">새 소설 집필하기</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Google Apps Script 연동 모달 -->
+  <div id="gas-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="Google Apps Script 연동 설정">
+    <div class="modal-box">
+      <h3>Google Apps Script 온라인 연동 설정</h3>
+      <p class="stage-sub">
+        <code>gas/Code.gs</code>와 <code>gas/Index.html</code>을 Google Apps Script 웹앱으로 배포한 뒤 얻은 URL을 입력하면,
+        출간한 소설이 구글 스프레드시트 공유 도서관과 구글 드라이브(<code>Inkbound_출간소설</code> 폴더)에 자동 저장됩니다.
+      </p>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label for="input-gas-url">웹앱 URL (선택 사항)</label>
+        <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-sm" id="btn-close-gas-modal">닫기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-gas-url">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- file:// 및 웹앱 호환 클래식 스크립트 로딩 -->
+  <script defer src="src/data/genres.js"></script>
+  <script defer src="src/core/proseStitcher.js"></script>
+  <script defer src="src/core/state.js"></script>
+  <script defer src="src/core/evaluator.js"></script>
+  <script defer src="src/modes/narrativeMode.js"></script>
+  <script defer src="src/modes/tacticalMode.js"></script>
+  <script defer src="src/modes/arena2dMode.js"></script>
+  <script defer src="src/platform/shareAndDrive.js"></script>
+  <script defer src="src/app.js"></script>
+</body>
+</html>

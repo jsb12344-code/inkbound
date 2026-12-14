@@ -1,0 +1,4767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>집필자의 세계 — INKBOUND: 살아있는 원고</title>
+  <meta name="theme-color" content="#131B26">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="집필자의세계">
+  <style>
+:root {
+  --desk-night: #131B26;
+  --desk-panel: #1C2736;
+  --desk-elevated: #233144;
+  --desk-border: #2F4057;
+  --paper-sheet: #FBF9F3;
+  --paper-edge: #E5DEC9;
+  --ink-primary: #182232;
+  --ink-muted: #546273;
+  --ink-light: #EAF0F6;
+  --ink-light-muted: #9FB0C4;
+  --gold-nib: #C69C47;
+  --gold-soft: rgba(198, 156, 71, 0.16);
+  --crimson-seal: #A63A3A;
+  --crimson-soft: rgba(166, 58, 58, 0.18);
+  --jade-foreshadow: #2B6E63;
+  --jade-soft: rgba(43, 110, 99, 0.14);
+  --font-serif: "Gowun Batang", "Noto Serif KR", Georgia, serif;
+  --font-sans: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--desk-night);
+  color: var(--ink-light);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-nib);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 상단 바 */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px;
+  background: rgba(19, 27, 38, 0.94);
+  border-bottom: 1px solid var(--desk-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--paper-sheet);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.brand-sub {
+  font-size: 0.85rem;
+  color: var(--gold-nib);
+}
+
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 버튼 시스템 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 6px;
+  border: 1px solid var(--desk-border);
+  background: var(--desk-elevated);
+  color: var(--ink-light);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: #2B3B52;
+  border-color: var(--gold-nib);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--gold-nib);
+  color: #131B26;
+  border-color: var(--gold-nib);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #D6AD5A;
+  border-color: #D6AD5A;
+}
+
+.btn-danger {
+  background: var(--crimson-soft);
+  border-color: var(--crimson-seal);
+  color: #F7D4D4;
+}
+
+.btn-paper {
+  background: #EFE9DA;
+  color: var(--ink-primary);
+  border-color: #D0C7B0;
+}
+
+.btn-paper:hover:not(:disabled) {
+  background: #E5DEC9;
+  border-color: var(--ink-primary);
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.82rem;
+}
+
+/* 메인 컨테이너 */
+.app-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 20px 24px calc(40px + env(safe-area-inset-bottom));
+}
+
+/* 인트로 / 서재 허브 */
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.hero-desk {
+  background: var(--desk-panel);
+  border: 1px solid var(--desk-border);
+  border-radius: 10px;
+  padding: 32px;
+}
+
+.hero-desk h2 {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  line-height: 1.35;
+  margin: 0 0 14px;
+  color: var(--paper-sheet);
+}
+
+.hero-lead {
+  color: var(--ink-light-muted);
+  font-size: 1rem;
+  max-width: 62ch;
+  margin: 0 0 24px;
+}
+
+.genre-list {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.genre-option {
+  text-align: left;
+  width: 100%;
+  padding: 16px 18px;
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  border-radius: 8px;
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.genre-option:hover {
+  border-color: var(--gold-nib);
+}
+
+.genre-option.selected {
+  border-color: var(--gold-nib);
+  background: rgba(198, 156, 71, 0.11);
+}
+
+.genre-option-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--paper-sheet);
+  margin-bottom: 4px;
+}
+
+.genre-option-sub {
+  font-size: 0.88rem;
+  color: var(--ink-light-muted);
+}
+
+.setup-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink-light-muted);
+  margin-bottom: 6px;
+}
+
+.field-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--desk-border);
+  background: var(--desk-night);
+  color: var(--paper-sheet);
+  font-size: 0.95rem;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.preset-btn {
+  text-align: left;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--desk-border);
+  background: var(--desk-night);
+  color: var(--ink-light);
+  cursor: pointer;
+}
+
+.preset-btn.selected {
+  border-color: var(--gold-nib);
+  background: var(--gold-soft);
+}
+
+.preset-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--paper-sheet);
+}
+
+.preset-stats {
+  font-size: 0.78rem;
+  color: var(--gold-nib);
+  margin-bottom: 4px;
+}
+
+.preset-desc {
+  font-size: 0.8rem;
+  color: var(--ink-light-muted);
+  line-height: 1.4;
+}
+
+/* 우측 서재 패널 */
+.library-panel {
+  background: var(--desk-panel);
+  border: 1px solid var(--desk-border);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.library-panel h3 {
+  font-family: var(--font-serif);
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+  color: var(--paper-sheet);
+}
+
+.library-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.shelf-list {
+  display: grid;
+  gap: 10px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.shelf-item {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.shelf-meta h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--paper-sheet);
+}
+
+.shelf-meta p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-light-muted);
+}
+
+/* 2단 집필-현실 플레이 작업대 */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(340px, 1fr) minmax(380px, 1.05fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* 좌측 살아있는 원고지 */
+.manuscript-sheet {
+  background: var(--paper-sheet);
+  color: var(--ink-primary);
+  border: 1px solid var(--paper-edge);
+  border-radius: 8px;
+  padding: 32px 34px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  min-height: 620px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.manuscript-header {
+  border-bottom: 2px solid var(--paper-edge);
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.manuscript-genre-tag {
+  font-size: 0.82rem;
+  color: var(--jade-foreshadow);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.manuscript-title {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--ink-primary);
+}
+
+.manuscript-byline {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.manuscript-body {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.88;
+  max-width: 66ch;
+}
+
+.manuscript-chapter-mark {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--crimson-seal);
+  margin: 22px 0 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--paper-edge);
+}
+
+.manuscript-para {
+  margin: 0 0 14px;
+  text-indent: 0.8em;
+}
+
+.manuscript-para.latest {
+  background: rgba(198, 156, 71, 0.13);
+  border-left: 3px solid var(--gold-nib);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  text-indent: 0;
+}
+
+.foreshadow-inline {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--jade-soft);
+  color: var(--jade-foreshadow);
+  border: 1px solid rgba(43, 110, 99, 0.35);
+}
+
+.payoff-inline {
+  background: rgba(198, 156, 71, 0.25);
+  color: #6B4D10;
+  border-color: var(--gold-nib);
+}
+
+/* 우측 현실 무대 */
+.desk-stage {
+  background: var(--desk-panel);
+  border: 1px solid var(--desk-border);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+.status-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-pill {
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-light-muted);
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--paper-sheet);
+}
+
+.stat-value.hp { color: #F28B82; }
+.stat-value.ink { color: #8AB4F8; }
+.stat-value.tension { color: var(--gold-nib); }
+
+.foreshadow-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(19, 27, 38, 0.7);
+  border: 1px solid var(--desk-border);
+  margin-bottom: 18px;
+  font-size: 0.82rem;
+}
+
+.fp-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(43, 110, 99, 0.26);
+  border: 1px solid #459D8F;
+  color: #C7EFE8;
+}
+
+.fp-chip.paid {
+  background: rgba(198, 156, 71, 0.25);
+  border-color: var(--gold-nib);
+  color: #FCE6B0;
+  text-decoration: line-through;
+}
+
+.stage-heading {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--paper-sheet);
+  margin: 0 0 6px;
+}
+
+.stage-sub {
+  font-size: 0.88rem;
+  color: var(--ink-light-muted);
+  margin: 0 0 16px;
+}
+
+/* 로그라이크 카드 선택 */
+.cards-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.draft-card {
+  text-align: left;
+  width: 100%;
+  padding: 16px 18px;
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  border-radius: 8px;
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.draft-card:hover {
+  border-color: var(--gold-nib);
+  background: #182332;
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--paper-sheet);
+}
+
+.mode-badge {
+  font-size: 0.76rem;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mode-narrative { background: rgba(43, 110, 99, 0.32); color: #AEEBE0; }
+.mode-tactical { background: rgba(166, 58, 58, 0.32); color: #F9C6C6; }
+.mode-arena2d { background: rgba(198, 156, 71, 0.28); color: #FBE4AD; }
+
+.card-summary {
+  font-size: 0.88rem;
+  color: var(--ink-light-muted);
+  margin: 0 0 8px;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--gold-nib);
+}
+
+/* 서사 / 전술 / 2D 플레이 패널 */
+.choice-list {
+  display: grid;
+  gap: 10px;
+}
+
+.choice-btn {
+  text-align: left;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  border-radius: 8px;
+  color: var(--ink-light);
+  cursor: pointer;
+}
+
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--gold-nib);
+  background: #1A2637;
+}
+
+.choice-btn.payoff-choice {
+  border-color: var(--gold-nib);
+  background: rgba(198, 156, 71, 0.14);
+}
+
+.choice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.choice-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--ink-light-muted);
+}
+
+.tactical-box {
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.dice-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  margin: 14px 0;
+  border-radius: 8px;
+  background: rgba(28, 39, 54, 0.9);
+  border: 1px solid var(--desk-border);
+}
+
+.dice-readout {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--gold-nib);
+}
+
+.stance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* 2D 캔버스 무대 */
+.arena-wrap {
+  background: var(--desk-night);
+  border: 1px solid var(--desk-border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.arena-hud {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.86rem;
+  margin-bottom: 10px;
+  color: var(--paper-sheet);
+}
+
+#arena-canvas {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--desk-border);
+  border-radius: 6px;
+  background: #0E141D;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(2, 40px);
+  gap: 4px;
+}
+
+.dpad button,
+#arena-pulse-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.dpad .up { grid-column: 2; grid-row: 1; }
+.dpad .left { grid-column: 1; grid-row: 2; }
+.dpad .down { grid-column: 2; grid-row: 2; }
+.dpad .right { grid-column: 3; grid-row: 2; }
+
+/* 탈고 및 평론 성적표 */
+.evaluation-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.critique-panel {
+  background: var(--desk-panel);
+  border: 1px solid var(--desk-border);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--desk-border);
+  margin-bottom: 18px;
+}
+
+.grade-seal {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  border: 2px solid var(--crimson-seal);
+  background: var(--crimson-soft);
+  color: #FCE2E2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  flex-shrink: 0;
+}
+
+.grade-seal strong {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.grade-seal span {
+  font-size: 0.72rem;
+}
+
+.axis-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.axis-row {
+  background: var(--desk-night);
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--desk-border);
+}
+
+.axis-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+}
+
+.axis-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #273446;
+  overflow: hidden;
+}
+
+.axis-fill {
+  height: 100%;
+  background: var(--gold-nib);
+}
+
+.critics-box {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.critic-card {
+  background: var(--desk-night);
+  border-left: 3px solid var(--gold-nib);
+  padding: 10px 12px;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.88rem;
+}
+
+.critic-name {
+  font-weight: 700;
+  color: var(--gold-nib);
+  margin-bottom: 3px;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.toast-banner {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--paper-sheet);
+  color: var(--ink-primary);
+  border: 2px solid var(--gold-nib);
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  z-index: 60;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 18, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal-box {
+  background: var(--desk-panel);
+  border: 1px solid var(--desk-border);
+  border-radius: 10px;
+  max-width: 560px;
+  width: 100%;
+  padding: 24px;
+}
+
+.modal-box h3 {
+  font-family: var(--font-serif);
+  margin: 0 0 10px;
+}
+
+@media (max-width: 960px) {
+  .intro-grid,
+  .workspace-grid,
+  .evaluation-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .manuscript-sheet {
+    max-height: none;
+    min-height: 360px;
+  }
+
+  .preset-row,
+  .setup-fields,
+  .stance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .status-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+
+  .top-bar,
+  .desk-stage,
+  .no-print,
+  .export-actions,
+  .toast-banner,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  .app-shell,
+  .evaluation-layout {
+    display: block !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .manuscript-sheet {
+    background: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .critique-panel {
+    page-break-before: always;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 1px solid #CCCCCC !important;
+  }
+
+  .axis-row,
+  .critic-card {
+    background: #F9F9F9 !important;
+    color: #111111 !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="top-bar no-print">
+    <div class="brand-lockup">
+      <h1 class="brand-title">집필자의 세계</h1>
+      <span class="brand-sub">INKBOUND · 문장이 현실이 되는 로그라이크</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-sm" id="btn-install-pwa">앱으로 설치</button>
+      <button type="button" class="btn btn-sm" id="btn-open-gas-modal">온라인 연동 설정</button>
+      <button type="button" class="btn btn-sm" id="btn-home">서재로 돌아가기</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- 1. 인트로 / 새 집필 & 서재 -->
+    <section id="view-intro" class="intro-grid">
+      <div class="hero-desk">
+        <h2>당신이 고른 문장이 현실이 되고, 살아남은 기록이 한 권의 소설이 됩니다.</h2>
+        <p class="hero-lead">
+          매 장(총 5장)마다 로그라이크 집필 카드를 고르면, 내용에 따라 서사·복선 분기, 전술 주사위, 또는 2D 실시간 무대가 열립니다.
+          직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 탈고 시 5축 비평 점수와 함께 파일 저장·온라인 공유가 가능합니다.
+        </p>
+
+        <div class="field-group" style="margin-bottom:10px;">
+          <label>1. 집필할 장르 선택</label>
+        </div>
+        <div id="genre-list" class="genre-list"></div>
+
+        <div class="setup-fields">
+          <div class="field-group">
+            <label for="input-hero-name">2. 주인공 이름</label>
+            <input id="input-hero-name" type="text" value="서진" maxlength="16" placeholder="예: 서진">
+          </div>
+          <div class="field-group">
+            <label for="input-pen-name">3. 작가 필명</label>
+            <input id="input-pen-name" type="text" value="청명" maxlength="20" placeholder="예: 청명">
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:8px;">
+          <label>4. 주인공 특성 선택</label>
+        </div>
+        <div id="preset-row" class="preset-row"></div>
+
+        <button type="button" class="btn btn-primary" id="btn-start-run" style="width:100%;padding:13px;">
+          만년필 들고 원고 집필 시작하기
+        </button>
+      </div>
+
+      <aside class="library-panel">
+        <h3>출간 서재 & 명예의 전당</h3>
+        <div class="library-tabs">
+          <button type="button" class="btn btn-sm btn-primary" id="tab-local">내 서재 (이 브라우저)</button>
+          <button type="button" class="btn btn-sm" id="tab-online">온라인 도서관</button>
+        </div>
+        <div id="shelf-list" class="shelf-list"></div>
+      </aside>
+    </section>
+
+    <!-- 2. 집필 & 현실 플레이 2단 화면 -->
+    <section id="view-play" class="workspace-grid hidden">
+      <article id="play-manuscript" class="manuscript-sheet" aria-label="실시간 원고지"></article>
+      <aside class="desk-stage" aria-label="현실 반영 플레이 무대">
+        <div id="play-status-strip" class="status-strip"></div>
+        <div id="foreshadow-tray" class="foreshadow-tray"></div>
+        <div id="play-stage-content"></div>
+      </aside>
+    </section>
+
+    <!-- 3. 탈고 & 평론 & 공유 화면 -->
+    <section id="view-eval" class="evaluation-layout hidden">
+      <article id="eval-manuscript" class="manuscript-sheet" aria-label="완성된 소설 원고"></article>
+      <aside class="critique-panel">
+        <div id="eval-score-header" class="score-header"></div>
+
+        <div id="eval-title-row" class="setup-fields no-print" style="grid-template-columns:1fr auto;align-items:end;margin-bottom:16px;">
+          <div class="field-group">
+            <label for="input-custom-title">소설 제목 다듬기</label>
+            <input id="input-custom-title" type="text" maxlength="50">
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-apply-title">제목 확정</button>
+        </div>
+
+        <div id="eval-axes" class="axis-list"></div>
+        <div id="eval-critics" class="critics-box"></div>
+
+        <div class="export-actions no-print">
+          <button type="button" class="btn btn-paper btn-sm" id="btn-dl-txt">.txt 저장</button>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-dl-md">.md 저장</button>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-dl-html">전자책 .html 저장</button>
+          <button type="button" class="btn btn-paper btn-sm" id="btn-print-pdf">PDF 책자 인쇄</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-link">공유 링크 복사</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-publish-online">온라인 도서관 · 드라이브 출간</button>
+          <button type="button" class="btn btn-sm" id="btn-new-from-eval">새 소설 집필하기</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Google Apps Script 연동 모달 -->
+  <div id="gas-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="Google Apps Script 연동 설정">
+    <div class="modal-box">
+      <h3>Google Apps Script 온라인 연동 설정</h3>
+      <p class="stage-sub">
+        <code>gas/Code.gs</code>와 <code>gas/Index.html</code>을 Google Apps Script 웹앱으로 배포한 뒤 얻은 URL을 입력하면,
+        출간한 소설이 구글 스프레드시트 공유 도서관과 구글 드라이브(<code>Inkbound_출간소설</code> 폴더)에 자동 저장됩니다.
+      </p>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label for="input-gas-url">웹앱 URL (선택 사항)</label>
+        <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-sm" id="btn-close-gas-modal">닫기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-gas-url">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- file:// 및 웹앱 호환 클래식 스크립트 로딩 -->
+<script>
+// === src/data/genres.js ===
+// 자동 생성된 3대 장르 시나리오 데이터 (UTF-8)
+window.Inkbound = window.Inkbound || {};
+window.Inkbound.GENRES = [
+  {
+    "chapters": [
+      {
+        "cards": [
+          {
+            "draftProse": "축축한 밤안개가 블랙우드 대저택의 철문을 삼킨 가운데, {hero}의 구두 밑창이 빗물에 젖은 잿빛 대리석을 밟았다. 촛불조차 켜지지 않은 현관 홀 한가운데, 은으로 세공된 회중시계 하나가 사슬이 끊어진 채 차가운 바닥 위에 놓여 있었다. 낡은 시곗바늘은 정확히 열한 시 오십구 분에 멈춰 있었고, 유리를 스친 {hero}의 손끝으로 기묘할 만큼 서늘한 진동이 전해졌다. 묵직한 참나무 문 너머에서는 누군가 책장을 넘기는 듯한 마른 소리가 간헐적으로 새어 나오고 있었다.",
+            "foreshadowPlant": {
+              "id": "gothic_watch",
+              "label": "멈춘 은회중시계의 태엽"
+            },
+            "id": "gothic_c1_1",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "멈춘 은회중시계의 뒷면을 열어 새겨진 문장을 해독한다",
+                  "outcomeProse": "시계 덮개를 젖히자 닳아 없어진 가문 문장 아래로 푸른 약품 자국과 짧은 라틴어 맹세가 드러났다. {hero}의 시선이 태엽 틈새에 끼인 가느다란 은빛 핀을 포착하는 순간, 머리 위로 흐르던 안개가 잠시 걷히며 2층 서고로 향하는 계단이 선명히 보였다. 기록할 가치가 있는 단서를 챙긴 {hero}의 눈빛이 한층 날카로워졌다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 0,
+                  "label": "녹슨 현관의 황동 종을 잡아당겨 저택 내부의 반응을 살핀다",
+                  "outcomeProse": "거친 쇠줄을 잡아당기자 저택 천장을 울리는 둔탁한 종소리가 어둠 속으로 퍼져 나갔다. 메아리가 잦아들기 무섭게 이층 난간에서 차가운 돌풍이 쏟아지며 {hero}의 뺨을 날카롭게 스쳤다. 긁힌 상처에서 붉은 핏방울이 맺혔지만, {hero}의 귀에는 그 바람 끝에 섞인 잠긴 빗장의 위치가 분명히 들렸다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 0,
+                  "label": "현관의 은촛대를 챙겨 조심스럽게 서고 복도로 올라간다",
+                  "outcomeProse": "{hero}의 손이 낡은 은촛대의 자루를 쥐자, 식어 있던 심지에 푸르스름한 불꽃이 스르르 피어올랐다. 은은한 불빛이 계단의 부서진 디딤돌과 함정 철선을 미리 비추어 준 덕분에 한숨 돌릴 여유가 생겼다. 어둠에 익숙해진 {hero}의 호흡이 점차 고요해졌다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "현관 바닥의 멈춘 은회중시계와 어두운 이층 계단이 {hero}의 앞을 가로막고 있다. 이 저택의 첫 단서를 어떻게 파헤칠 것인가?"
+            },
+            "summary": "안개 낀 블랙우드 대저택 현관에서 멈춘 은회중시계를 발견하고 저택 내부로 발을 들인다.",
+            "tensionDelta": 1,
+            "title": "안개 낀 현관과 멈춘 회중시계"
+          },
+          {
+            "draftProse": "나선형 층계를 올라선 {hero}의 앞에 잿빛 참나무로 짜인 거대한 서고의 문이 모습을 드러냈다. 손잡이 주변에는 마른 피처럼 검붉게 굳은 밀랍이 덕지덕지 붙어 있었고, 문지방 옆 작은 독서대에는 사서가 급히 적어 내려간 듯한 가죽 출납부가 찢긴 채 방치되어 있었다. 공기는 오래된 양피지와 젖은 잿더미 냄새로 무거웠으며, 문틈 너머에서는 쇠사슬이 끌리는 듯한 낮은 울림이 이어졌다. {hero}의 손이 차가운 손잡이 위로 다가가자 문틀에 새겨진 기하학 문양이 희미한 빛을 내며 경고를 보냈다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c1_2",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "독서대 위의 찢긴 출납부와 금서 목록을 면밀히 대조한다",
+                  "outcomeProse": "{hero}의 손가락이 바스러질 듯한 종이 끝을 넘기자, 백 년 전 마지막으로 대출된 금서 『칠흑의 계보』와 함께 서고 비밀 칸의 번호가 적힌 메모가 떨어졌다. 푸른 안료로 적힌 사서의 추신을 가슴 깊이 새긴 {hero}에게, 잠긴 문 너머의 구조가 머릿속 지도처럼 그려지기 시작했다. 서고의 깊은 비밀을 엿본 {hero}의 손끝에 차분한 확신이 실렸다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "밀랍 봉인을 단검으로 긁어내고 문짝을 힘껏 밀어 연다",
+                  "outcomeProse": "굳은 밀랍을 깎아내자 벼락처럼 튕겨 나온 반동이 {hero}의 손목을 거세게 후려쳤다. 고통을 삼키며 어깨로 문을 밀어젖히자 경첩이 비명을 지르며 열렸고, 그 틈에서 튀어나온 봉인 가루가 바닥에 푸른 궤적을 남겼다. 부상은 쓰렸으나 {hero}의 발걸음은 마침내 봉인된 서고 안쪽으로 들어섰다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "문 아래 틈새로 빛을 비추어 자물쇠의 기계 장치를 살펴본다",
+                  "outcomeProse": "은촛대를 낮게 기울이자 자물쇠 내부의 톱니가 낡아 헛돌고 있음이 드러났다. {hero}의 차분한 손놀림이 빗장의 유격을 맞추자 문이 소리 없이 반쯤 열렸다. 서두르지 않은 덕분에 {hero}는 서고 내부에 도사린 낯선 기척을 먼저 살필 수 있었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "봉인된 서고의 문 앞에서 찢긴 출납부와 단단한 밀랍 인장을 마주한 {hero}. 어떤 방식으로 서고의 첫 관문을 열 것인가?"
+            },
+            "summary": "봉인된 서고 문 앞에서 사서의 찢긴 출납부를 살피며 문 너머로 진입할 방법을 찾는다.",
+            "tensionDelta": 2,
+            "title": "봉인된 서고의 문턱"
+          },
+          {
+            "draftProse": "서고 안쪽은 천장까지 솟은 흑단 서가들이 미로처럼 얽혀 한 치 앞을 가늠하기 어려웠다. {hero}의 발소리가 잦아드는 순간, 책장 사이 짙은 그림자가 짐승의 형상으로 부풀어 오르며 붉은 두 눈을 번뜩였다. 낮은 으르렁거림이 고서들의 먼지를 털어내며 턱밑까지 파고들었고, 그 짐승의 발치에는 반쯤 깨진 수정 병 속에서 흘러나온 푸른 봉인 잉크가 별빛처럼 일렁이고 있었다. 피할 틈도 없이 도약하는 그림자 사냥개를 향해 {hero}의 시선이 날카롭게 고정되었다.",
+            "foreshadowPlant": {
+              "id": "gothic_ink",
+              "label": "푸른 봉인 잉크의 비밀"
+            },
+            "id": "gothic_c1_3",
+            "mode": "tactical",
+            "summary": "서고의 어둠 속에서 깨어난 그림자 사냥개와 격돌해 푸른 봉인 잉크 병을 손에 넣는다.",
+            "tacticalConfig": {
+              "damageOnFail": 3,
+              "enemyName": "복도의 그림자 사냥개",
+              "failProse": "사냥개의 발톱이 허공을 가르며 {hero}의 외투와 팔목을 깊게 베고 지나갔다. 차가운 어둠의 기운이 상처를 파고들어 숨이 턱 막혔지만, {hero}의 손만은 바닥에 구르던 푸른 봉인 잉크 병을 놓치지 않고 끝내 움켜쥐었다.",
+              "greatProse": "{hero}의 몸이 비단처럼 미끄러지며 사냥개의 도약을 완전히 흘려보냈다. 역습으로 내리꽂은 일격이 그림자의 핵을 꿰뚫자 짐승은 한 줌의 잿빛 연기로 흩어졌고, {hero}의 손에는 온전한 푸른 봉인 잉크 병과 함께 적의 약점이 담긴 문장이 고스란히 남았다.",
+              "rewriteProse": "절체절명의 순간, {hero}의 펜끝이 허공에 푸른 궤적을 그리며 사냥개의 앞발이 딛을 그림자 자체를 지워 버렸다. 발판을 잃고 고꾸라진 짐승이 순식간에 검은 먼지로 부서지는 동안, {hero}는 아무 상처도 없이 푸른 봉인 잉크를 품에 거두었다.",
+              "statUsed": "prowess",
+              "successProse": "짧은 공방 끝에 {hero}의 단검이 사냥개의 목덜미를 스치며 어둠의 응집을 끊어 놓았다. 비명을 지르며 물러난 짐승의 뒤편에서, {hero}의 손끝이 깨지지 않은 푸른 봉인 잉크 병을 무사히 회수했다.",
+              "targetScore": 8,
+              "threatDesc": "칠흑의 털을 곤두세운 그림자 사냥개가 붉은 송곳니를 드러낸 채 서고 통로로 맹렬히 돌진해 온다."
+            },
+            "tensionDelta": 2,
+            "title": "깨어난 그림자 사냥개"
+          }
+        ],
+        "chapterNo": 1,
+        "stageLabel": "제1장 · 발단"
+      },
+      {
+        "cards": [
+          {
+            "draftProse": "서고 중앙 열람실에 들어서자, 긴 오크나무 탁자 위에서 칠지 황동 촛대 하나가 기름도 없이 새까만 불꽃을 피우고 있었다. {hero}의 발걸음이 가까워질수록 촛대의 일곱 가지에 새겨진 눈동자 각인들이 일제히 붉게 달아오르며 귓가에 속삭임을 불어넣었다. 죽은 자들의 목소리가 얽힌 환각은 열람실 벽면을 피로 물들이며 {hero}의 이성을 집어삼키려 들었다. 정신을 놓으면 그대로 영원히 서고의 장서 일부가 될 것만 같은 압박감 속에서, {hero}의 의지가 불꽃과 맞섰다.",
+            "foreshadowPlant": {
+              "id": "gothic_candle",
+              "label": "저주받은 황동 촛대의 각인"
+            },
+            "id": "gothic_c2_1",
+            "mode": "tactical",
+            "summary": "열람실에서 정신을 갉아먹는 저주받은 황동 촛대의 환각을 뚫고 촛대의 각인을 파악한다.",
+            "tacticalConfig": {
+              "damageOnFail": 3,
+              "enemyName": "환각을 부르는 저주받은 촛대",
+              "failProse": "촛대의 검은 불꽃이 한 번에 번쩍이며 {hero}의 머릿속으로 비명 소리를 쏟아부었다. 관자놀이를 짓누르는 격통에 무릎이 꺾였으나, 흐려지는 시야 끝에서 {hero}의 눈동자가 촛대 받침에 새겨진 봉인 각인을 끝내 기억에 새겼다.",
+              "greatProse": "{hero}의 냉철한 음성이 환각의 주문을 거꾸로 읊어 대자, 일곱 개의 검은 불꽃이 순식간에 잦아들며 촛대가 잠잠해졌다. 온전한 정신을 지켜낸 {hero}의 손바닥 위로 황동 촛대에 감춰져 있던 고대의 각인과 작은 불씨 조각이 순순히 떨어져 내렸다.",
+              "rewriteProse": "환각이 만든 핏빛 장막 위로 {hero}의 의지가 새로운 문장을 덧씌우자, 거짓된 비명 소리가 일제히 유리처럼 깨져 나갔다. 흔들림 없이 촛대 앞에 선 {hero}의 시선이 그 밑둥의 숨겨진 각인을 고스란히 읽어 냈다.",
+              "statUsed": "wit",
+              "successProse": "{hero}의 시선이 촛대의 일곱 불꽃 가운데 진짜 심지를 정확히 짚어내어 손끝으로 눌러 껐다. 환각이 연기와 함께 걷힌 자리에서, {hero}는 황동 촛대 기둥에 음각된 비밀 문양을 차분히 스케치해 두었다.",
+              "targetScore": 9,
+              "threatDesc": "저주받은 황동 촛대가 검은 불꽃을 흔들며 열람실 전체에 끔찍한 과거의 환각과 정신 침식을 퍼뜨린다."
+            },
+            "tensionDelta": 2,
+            "title": "저주받은 촛대의 속삭임"
+          },
+          {
+            "draftProse": "열람실 안쪽 철제 독서대 위에 무거운 쇠사슬로 결박된 거대한 가죽 책 한 권이 놓여 있었다. 표지에 박힌 은못들은 핏자국으로 검게 녹슬어 있었고, 반쯤 벌어진 책장 사이에서는 『칠흑의 계보』라는 제목이 소름 끼치는 선혈 빛으로 빛나고 있었다. {hero}의 숨결이 닿자 금서의 책장이 저절로 펄럭이며 누군가 피로 적어 내려간 마지막 백작의 고백이 드러났다. 사슬이 팽팽하게 당겨지는 소리와 함께, 금서 자체가 {hero}의 대답을 기다리는 듯 미묘한 열기를 뿜었다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c2_2",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "피로 쓴 글씨 아래 숨겨진 은화살표와 주석을 해독한다",
+                  "outcomeProse": "핏빛 잉크의 번짐을 역추적한 {hero}의 손끝이 여백 속에 숨어 있던 얇은 은판 지도를 찾아냈다. 지도는 이 서고 바닥 아래로 이어지는 지하 납골당의 비밀 입구와 사슬의 해제 순서를 소상히 가리키고 있었다. 결정적인 기록을 확보한 {hero}의 입가에 옅은 안도가 스쳤다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 2,
+                  "label": "녹슨 쇠사슬을 힘으로 끊고 금서의 숨겨진 속지를 꺼낸다",
+                  "outcomeProse": "사슬이 찢어지는 순간 금서에서 뿜어진 붉은 충격파가 {hero}의 가슴을 거세게 밀쳐 냈다. 입술에 비린 맛이 돌았지만, 완전히 풀려난 책장 속에서 두툼한 양피지 두루마리와 푸른 봉인 가루가 쏟아져 나왔다. 값비싼 대가를 치렀으나 {hero}의 손에는 강력한 기록의 원천이 쥐어졌다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 0,
+                  "label": "책을 건드리지 않고 독서대 받침 아래의 먼지 궤적을 살핀다",
+                  "outcomeProse": "{hero}의 시선이 책 대신 독서대 다리 밑에 깔린 낡은 양탄자를 향하자, 바닥 돌판이 회전하는 축의 틈새가 드러났다. 저주의 반동을 전혀 건드리지 않고 숨을 고른 덕분에 {hero}의 체력이 한결 가벼워졌다. 서고의 이면으로 내려갈 안전한 길이 조용히 열렸다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "피로 쓴 금서가 독서대 위에서 불길한 빛을 내뿜는다. 위험을 무릅쓰고 금서의 비밀을 파헤칠 것인가, 아니면 주변의 흔적을 쫓을 것인가?"
+            },
+            "summary": "철제 독서대에 묶인 피로 쓴 금서의 서문을 읽고 지하로 내려갈 단서를 모은다.",
+            "tensionDelta": 1,
+            "title": "피로 쓴 금서의 서문"
+          },
+          {
+            "arenaConfig": {
+              "clearProse": "쓰러지는 서가와 잿빛 돌덩이 사이를 뚫고 {hero}의 발걸음이 지하 계단 입구에 도달했다. 흩어졌던 양피지 조각들이 손안에서 하나로 맞춰지며 지하 납골당으로 이어지는 은빛 나침반이 되었다.",
+              "enemyCount": 2,
+              "enemySpeed": 1.4,
+              "flawlessProse": "무너지는 서가 사이를 한 치의 흔들림 없이 빠져나온 {hero}의 손에 모든 양피지 조각이 완벽하게 모였다. 단 한 번의 스침도 허용하지 않은 움직임 앞에 그림자 사냥개들조차 발톱을 거두며 물러섰다.",
+              "fragmentCount": 3,
+              "hazardCount": 3,
+              "hurtProse": "날아든 나무 파편과 그림자의 발톱에 어깨가 찢겼지만, {hero}의 집념은 흩어진 양피지 조각을 끝내 놓치지 않았다. 거친 숨을 몰아쉬며 지하 계단으로 몸을 던진 {hero}의 등 뒤로 거대한 서가가 굉음을 내며 무너졌다.",
+              "mapTheme": "안개 낀 잿빛 서고 회랑",
+              "objectiveText": "움직이는 서가와 그림자 사냥개를 피해 흩어진 양피지 조각을 모아 지하 계단으로 탈출하라.",
+              "timeLimitSec": 38
+            },
+            "draftProse": "금서의 결박이 흔들린 여파로 거대한 잿빛 서고 전체가 삐걱거리며 살아 움직이기 시작했다. 높은 책장들이 통로를 막아서며 무너져 내리고, 천장에서 쏟아진 검은 안개 속에서 그림자 사냥개들이 다시 사냥을 개시했다. 바닥 여기저기 흩어진 양피지 조각들을 회수하지 못하면 지하 납골당의 봉인을 열 방법이 사라지는 상황이었다. {hero}의 몸이 무너지는 서가 사이의 좁은 회랑을 향해 민첩하게 내달렸다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c2_3",
+            "mode": "arena2d",
+            "summary": "무너지는 서고 회랑에서 사냥개들을 따돌리며 양피지 조각을 모아 지하 계단으로 탈출한다.",
+            "tensionDelta": 3,
+            "title": "무너지는 회랑의 서가"
+          }
+        ],
+        "chapterNo": 2,
+        "stageLabel": "제2장 · 조우"
+      },
+      {
+        "cards": [
+          {
+            "arenaConfig": {
+              "clearProse": "살을 에는 냉기와 망령의 추격을 따돌린 {hero}의 손에 네 개의 성물 파편이 모두 모였다. 파편들이 공명하며 내뿜은 따뜻한 황금빛이 납골당의 서리를 조용히 밀어냈다.",
+              "enemyCount": 3,
+              "enemySpeed": 1.6,
+              "flawlessProse": "{hero}의 발끝이 얼음 함정과 잿빛 망령들 사이를 춤추듯 스쳐 지나가며 모든 성물 파편을 완벽히 거두어 들였다. 차가운 납골당 한복판에서조차 {hero}의 호흡은 한 번도 흐트러지지 않았다.",
+              "fragmentCount": 4,
+              "hazardCount": 4,
+              "hurtProse": "얼어붙은 서리 가시가 종아리를 베고 망령의 손길이 등 뒤를 할퀴었지만, {hero}는 쓰러지는 순간에도 성물 파편을 가슴에 품었다. 차가운 석조 기둥을 짚고 일어선 {hero}의 눈빛이 더욱 독하게 타올랐다.",
+              "mapTheme": "얼어붙은 지하 납골당",
+              "objectiveText": "서리 함정과 잿빛 망령들을 피해 지하 납골당의 성물 파편을 모두 회수하라.",
+              "timeLimitSec": 40
+            },
+            "draftProse": "서고 아래로 이어진 좁은 돌계단을 내려가자, 백 년의 침묵을 머금은 지하 납골당의 혹독한 냉기가 {hero}의 뺨을 찔렀다. 벽면의 감실마다 놓인 유골함에서 하얀 입김 같은 잿빛 영혼들이 피어올라 텅 빈 통로를 배회하기 시작했다. 바닥의 대리석 틈새에서는 면도날 같은 서리 가시가 예고 없이 솟구쳤고, 그 너머에는 시계탑으로 향하는 문을 여는 성물 파편들이 은은한 빛을 발하고 있었다. {hero}의 외투 자락이 차가운 바람에 휘날리며 질주가 시작되었다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c3_1",
+            "mode": "arena2d",
+            "summary": "지하 납골당의 서리 함정과 잿빛 망령들을 피해 시계탑으로 가는 성물 파편을 모은다.",
+            "tensionDelta": 3,
+            "title": "지하 납골당의 냉기"
+          },
+          {
+            "draftProse": "성물 파편들이 가리키는 납골당 중앙의 거대한 백은 석관 앞에서, 비명처럼 무거운 금속 마찰음이 울려 퍼졌다. 석관 뚜껑을 밀치고 일어선 것은 낡은 판금 갑주를 두른 고대의 파수꾼이었으며, 그 투구 틈에서는 푸른 도깨비불 두 줄기가 매섭게 빛나고 있었다. 두 손으로 거대한 양손 장검을 고쳐 잡은 파수꾼이 묵직한 발걸음으로 다가오자 바닥의 돌판이 거미줄처럼 금이 갔다. {hero}의 손이 허리춤의 무기를 단단히 움켜쥐며 거인의 틈을 노렸다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c3_2",
+            "mode": "tactical",
+            "summary": "납골당 중앙에서 깨어난 백은 갑주 파수꾼과의 정면 승부를 통해 시계탑 통로를 확보한다.",
+            "tacticalConfig": {
+              "damageOnFail": 4,
+              "enemyName": "납골당의 백은 파수꾼",
+              "failProse": "갑주 기사의 대검이 뿜어낸 횡베기가 {hero}의 옆구리를 스치며 거친 굉음을 냈다. 벽면에 부딪힌 충격으로 입술이 터졌으나, {hero}의 눈은 기사가 회수하지 못한 갑주 이음새의 치명적인 균열을 정확히 포착해 냈다.",
+              "greatProse": "{hero}의 예리한 일격이 백은 갑주의 정중앙 이음새를 정확히 파고들자, 파수꾼의 투구 속 푸른 불꽃이 한 번에 꺼져 버렸다. 묵직한 갑주가 소리 없이 무릎을 꿇은 자리에서, {hero}는 시계탑으로 통하는 은열쇠를 상처 하나 없이 거두었다.",
+              "rewriteProse": "거대한 대검이 내리꽂히기 직전, {hero}의 문장이 기사의 발밑 돌판에 새겨진 소환의 술식을 지워 버렸다. 동력을 잃고 허공에서 굳어 버린 백은 갑주를 스쳐 지나가며 {hero}의 발걸음이 다음 관문으로 향했다.",
+              "statUsed": "prowess",
+              "successProse": "{hero}의 연속된 회피와 반격 끝에 파수꾼의 오른팔 관절이 부서져 내렸다. 무너진 갑주 뒤로 숨겨져 있던 시계탑의 비밀 승강기가 모습을 드러내자 {hero}의 긴장된 숨결이 비로소 풀렸다.",
+              "targetScore": 9,
+              "threatDesc": "죽음을 모르는 백은 갑주의 파수꾼이 육중한 장검을 치켜들고 납골당 바닥을 부수며 다가온다."
+            },
+            "tensionDelta": 2,
+            "title": "석관의 파수꾼"
+          },
+          {
+            "draftProse": "승강기 옆에 자리한 갈라진 대리석 제단 위에는 두 개의 열쇠 구멍이 나란히 뚫린 검은 철제 보석함이 놓여 있었다. 함 주변에는 저택 가문의 사서와 연금술사들이 남긴 경고 문구가 이중 삼중으로 얽혀 있어, 잘못된 구멍을 건드리는 순간 치명적인 독가스가 뿜어져 나올 태세였다. {hero}의 눈앞에 놓인 이 보석함 안에는 시계탑 꼭대기의 저주를 견딜 수 있는 고대의 수호 인장이 잠들어 있음이 분명했다. 제단 위 촛불이 마지막으로 한 번 크게 일렁이며 {hero}의 판단을 재촉했다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c3_3",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "제단에 새겨진 라틴어 문장과 가문 계보를 맞춰 열쇠를 고른다",
+                  "outcomeProse": "{hero}의 손가락이 제단 비문의 숨은 두운을 짚어내자, 오른쪽 열쇠 구멍이 진짜 장치임이 명백해졌다. 딸깍하는 경쾌한 소리와 함께 뚜껑이 열리며 맑은 잉크와 성수 한 병이 모습을 드러냈다. 지혜로 함정을 비껴간 {hero}의 가방이 한결 든든해졌다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 1,
+                  "label": "단검을 틈새에 끼워 철제 보석함의 경첩을 통째로 비틀어 연다",
+                  "outcomeProse": "철판이 휘어지며 열리는 순간 내부의 독침 장치가 작동해 {hero}의 팔뚝에 얇은 생채기를 남겼다. 쓰라린 고통을 참아내며 보석함 속 낡은 잉크병과 부적을 꺼낸 {hero}의 손등 위로 붉은 기운이 스며들었다. 거칠었지만 결국 원하는 도구는 손에 넣었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 2,
+                  "inkDelta": 2,
+                  "label": "사서의 찢긴 출납부에 적힌 비밀 칸 번호대로 장치를 조작한다",
+                  "outcomeProse": "1장에서 챙겨 둔 출납부의 뒷면 도식과 제단의 눈금이 거짓말처럼 완벽히 일치했다. {hero}의 손이 세 번의 순서대로 돌기들을 누르자 독가스 장치가 완전히 해제되었을 뿐 아니라, 숨겨진 이중 바닥에서 고순도 은빛 잉크와 치유의 영약까지 함께 솟아올랐다. 치밀하게 모은 단서가 {hero}에게 가장 완벽한 보답을 건넨 순간이었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "이중 함정이 걸린 검은 철제 보석함이 제단 위에 놓여 있다. {hero}의 눈앞에 놓인 선택지 가운데 어떤 방식으로 수호 인장을 확보할 것인가?"
+            },
+            "summary": "납골당 깊은 곳의 제단에서 함정이 걸린 보석함을 열어 시계탑을 오를 준비를 마친다.",
+            "tensionDelta": 2,
+            "title": "갈라진 제단과 두 번째 열쇠"
+          }
+        ],
+        "chapterNo": 3,
+        "stageLabel": "제3장 · 시련"
+      },
+      {
+        "cards": [
+          {
+            "arenaConfig": {
+              "clearProse": "거대한 톱니의 진동과 그림자 사냥개들의 추격을 뚫고 {hero}의 발길이 시계탑 상층 종루에 다다랐다. 모은 봉인 나사들이 손안에서 묵직한 은빛 광채를 내며 결전의 준비를 알렸다.",
+              "enemyCount": 3,
+              "enemySpeed": 1.8,
+              "flawlessProse": "{hero}의 시선이 톱니바퀴의 주기를 한 박자 먼저 읽어낸 덕분에, 사냥개들의 매복과 증기 분출을 단 한 차례도 맞지 않고 정상을 밟았다. 손에 쥔 네 개의 봉인 나사가 차가운 밤공기 속에서 맑은 공명을 울렸다.",
+              "fragmentCount": 4,
+              "hazardCount": 5,
+              "hurtProse": "휘몰아치는 톱니 틈새에 옷자락이 찢기고 사냥개의 이빨에 팔을 스쳤으나, {hero}의 두 손은 마지막 봉인 나사까지 악착같이 회수했다. 종루의 차가운 바람이 피 묻은 {hero}의 이마를 거세게 때렸다.",
+              "mapTheme": "톱니가 맞물린 시계탑 내부",
+              "objectiveText": "회전하는 톱니 함정과 그림자 사냥개들을 피해 시계탑 봉인 나사를 회수하라.",
+              "timeLimitSec": 42
+            },
+            "draftProse": "비밀 승강기가 멎은 곳은 대저택에서 가장 높은 잿빛 시계탑의 심장부였다. 집채만 한 청동 톱니바퀴들이 굉음을 내며 맞물려 돌아가고 있었고, 부서진 난간 사이로는 폭풍우가 몰아치는 밤하늘이 아찔하게 내려다보였다. 톱니의 그림자마다 몸을 숨긴 사냥개들이 침입자를 향해 붉은 눈을 번뜩였으며, 발판 곳곳에서는 뜨거운 증기와 쇠사슬이 불규칙하게 터져 나왔다. 시계탑 꼭대기 종루로 오르기 위해 {hero}의 몸이 굉음 속으로 거침없이 몸을 던졌다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c4_1",
+            "mode": "arena2d",
+            "summary": "시계탑 내부의 거대 톱니바퀴와 그림자 사냥개 떼를 뚫고 상층 봉인 나사를 수거한다.",
+            "tensionDelta": 3,
+            "title": "시계탑의 나선 계단"
+          },
+          {
+            "draftProse": "종루의 차가운 철제 발판 위로 올라서자, 찢어진 벨벳 예복을 걸친 기괴한 망령이 허공에 떠서 피로 쓴 금서의 사본을 펼쳐 들고 있었다. 백 년 전 이 저택에 영원한 자정의 저주를 내린 블랙우드 가주의 타락한 영혼이었다. 망령이 손가락을 튕기자 종루에 걸린 쇠사슬들이 일제히 뱀처럼 꿈틀거리며 사방에서 죄어 왔고, 저주의 주문이 시계탑의 유리창을 깨뜨릴 듯 울려 퍼졌다. 저택의 모든 비극을 끝내기 위해 {hero}의 정신이 극한까지 날카롭게 벼려졌다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c4_2",
+            "mode": "tactical",
+            "summary": "시계탑 종루에서 저주의 원흉인 블랙우드 가주의 타락한 망령과 정면으로 대결한다.",
+            "tacticalConfig": {
+              "damageOnFail": 4,
+              "enemyName": "블랙우드 가주의 타락한 망령",
+              "failProse": "망령이 읊은 금서의 역주문이 {hero}의 고막을 찢으며 검은 그림자 창이 어깨를 꿰뚫었다. 비틀거리며 난간을 붙잡았지만, 피로 물든 {hero}의 눈동자는 여전히 망령이 쥔 금서의 약한 매듭을 놓치지 않고 있었다.",
+              "greatProse": "{hero}의 냉철한 반박 주문이 망령의 영창을 정면으로 꺾어 버리자, 피로 물들었던 시계탑의 공기가 단숨에 정화되었다. 공허한 비명을 남기고 무너진 망령의 예복 사이로 금서의 마지막 장이 고요히 내려앉았고, {hero}의 숨결은 티끌 하나 없이 온전했다.",
+              "rewriteProse": "망령의 주문이 절정에 달한 순간, {hero}의 펜이 공중에 기록된 가주의 죄목 한 줄을 통째로 지우고 참회의 문장으로 고쳐 썼다. 금서가 푸른 불꽃에 휩싸여 주인의 손을 배반하자, 망령은 반격조차 못 한 채 안개 속으로 흩어졌다.",
+              "statUsed": "wit",
+              "successProse": "{hero}의 기지가 사슬의 궤적을 역이용해 망령의 주문 영창을 끊어 놓았다. 타락한 가주가 뒤로 물러나며 거품처럼 사라진 자리에, 저주를 끝낼 수 있는 금서의 마지막 백지가 떨어져 내렸다.",
+              "targetScore": 10,
+              "threatDesc": "블랙우드 가주의 타락한 망령이 피로 쓴 금서를 들어 올리며 시계탑 전체의 시간을 영원히 정지시키려 한다."
+            },
+            "tensionDelta": 3,
+            "title": "붉은 안개의 영주 망령"
+          },
+          {
+            "draftProse": "타락한 가주의 망령이 남긴 금서의 마지막 백지가 종루 중앙의 석판 위에 조용히 펼쳐졌다. 종이 끝에서는 여전히 붉은 핏방울이 번지며 새로운 주인의 서명을 갈구했고, 종이의 공백을 올바른 인장으로 덮지 못하면 백 년 전의 저주가 다시 첫 장부터 되풀이될 기세였다. 차가운 밤바람이 책장을 뒤집으려 들 때마다 종루의 커다란 종이 불길하게 웅웅거리며 진동했다. {hero}의 손끝이 떨리는 백지 위에서 마지막 인장을 어떻게 남길지 결단해야 했다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c4_3",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "진정의 주문을 암송하며 백지 위의 붉은 혈흔을 지워 나간다",
+                  "outcomeProse": "{hero}의 낮은 영창이 이어지자 금서의 붉은 글씨들이 한 자씩 빛을 잃으며 종이 위에서 사라졌다. 완벽하게 봉인되지는 않았으나 저주의 기세가 한풀 꺾이며 시계판으로 통하는 철문이 무겁게 열렸다. {hero}의 눈앞에 이제 마침내 마지막 시계 심장부가 드러났다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 1,
+                  "label": "자신의 피를 한 방울 떨어뜨려 금서의 계약을 강제로 덮어쓴다",
+                  "outcomeProse": "단검으로 손끝을 베어 붉은 방울을 떨어뜨리자 금서가 격렬한 진동과 함께 {hero}의 생명력을 빨아들였다. 어지럼증이 몰려왔지만 계약의 주도권을 빼앗은 덕분에 붉은 백지가 순식간에 잿빛으로 굳어 버렸다. 쓰라린 대가 끝에 {hero}는 금서의 속박을 부수고 시계 심장부로 나아갔다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 2,
+                  "label": "1장에서 얻은 푸른 봉인 잉크를 쏟아 금서의 저주를 역전시킨다",
+                  "outcomeProse": "{hero}의 손에서 기울어진 병으로부터 푸른 봉인 잉크가 흘러내려 백지의 붉은 핏자국을 순식간에 덮어 삼켰다. 푸른빛이 종루 전체를 환하게 비추자 백 년 묵은 저주의 문장들이 순식간에 안식의 비문으로 바뀌며 따뜻한 마력이 {hero}의 지친 몸을 감쌌다. 처음 서고에서 챙겼던 푸른 잉크의 비밀이 마침내 완벽한 해답으로 꽃피운 순간이었다.",
+                  "requireForeshadowId": "gothic_ink",
+                  "statCheck": null
+                }
+              ],
+              "prompt": "피로 얼룩진 금서의 마지막 백지가 종루 석판 위에서 진동하고 있다. {hero}의 선택으로 금서의 결말을 어떻게 봉인할 것인가?"
+            },
+            "summary": "망령이 남긴 금서의 마지막 백지를 마주하고 푸른 봉인 잉크 혹은 결단을 통해 저주를 뒤집는다.",
+            "tensionDelta": 2,
+            "title": "금서의 마지막 장과 푸른 인장"
+          }
+        ],
+        "chapterNo": 4,
+        "stageLabel": "제4장 · 절정"
+      },
+      {
+        "cards": [
+          {
+            "draftProse": "종루 안쪽의 거대한 시계판 뒤편으로 들어서자, 수십 개의 황동 태엽과 은빛 진자가 얼어붙은 거대한 시계 심장부가 모습을 드러냈다. 거대한 시침과 분침은 여전히 자정 일 분 전, 열한 시 오십구 분에 걸린 채 삐걱거리며 발작처럼 떨리고 있었다. 중심축의 홈은 텅 비어 있었고, 자정의 종이 울리기 전에 멈춰 버린 시간의 톱니를 다시 굴리지 않으면 대저택 전체가 잿빛 안개 속에 영원히 가라앉을 운명이었다. 폭풍의 중심처럼 고요한 시계 심장부에서 {hero}의 숨소리가 유난히 크게 울렸다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c5_1",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "남은 톱니들의 각도를 수작업으로 계산해 중심축을 강제로 맞춘다",
+                  "outcomeProse": "{hero}의 시선이 얽힌 톱니바퀴 수십 개의 미세한 어긋남을 짚어내어 지렛대로 하나씩 밀어 맞췄다. 묵직한 굉음과 함께 거대 진자가 느리게 흔들리기 시작했고, 시계탑 전체에 오래된 심장 박동 같은 리듬이 되살아났다. 비록 아슬아슬했으나 {hero}의 계산은 시간을 다시 움직이게 만들었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 2,
+                  "inkDelta": 1,
+                  "label": "현관에서 쥔 멈춘 은회중시계의 태엽을 심장부 중심축에 끼워 맞춘다",
+                  "outcomeProse": "{hero}의 손이 품속에서 꺼낸 은회중시계의 작은 태엽이 거대 시계의 중심축에 닿자마자 황금빛 빛줄기가 폭포처럼 쏟아졌다. 백 년 전 멈췄던 두 시계가 하나로 맞물려 돌아가며 시계탑을 짓누르던 빙결의 기운이 일거에 산산조각 났다. 첫 발을 내디딜 때부터 지녀 온 작은 회중시계가 마침내 {hero}에게 기적 같은 시간의 열쇠가 되어 주었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 2,
+                  "label": "열람실 황동 촛대의 각인과 불꽃으로 얼어붙은 축을 녹여낸다",
+                  "outcomeProse": "{hero}의 손끝에서 떠오른 황동 촛대의 푸른 불꽃이 시계 심장부를 감싼 백 년의 성에를 순식간에 증발시켰다. 녹아내린 축이 매끄럽게 맞물리며 자정을 향해 분침이 힘차게 미끄러졌고, 불꽃에 깃든 마력이 {hero}의 소진된 기력까지 되살려 주었다. 열람실에서 견뎌 낸 환각의 기억이 이 순간을 위한 찬란한 불씨가 된 것이었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "자정 일 분 전에 멈춘 시계탑의 심장부가 {hero}의 손길을 기다린다. 멈춰 버린 백 년의 시간을 어떻게 다시 굴릴 것인가?"
+            },
+            "summary": "시계탑 심장부의 멈춘 거대 시계 앞에서 지금까지 모은 복선이나 지혜로 시간을 되돌린다.",
+            "tensionDelta": 2,
+            "title": "자정 1분 전, 태엽의 선택"
+          },
+          {
+            "draftProse": "분침이 마침내 정각을 향해 한 칸 움직이는 찰나, 시계판 뒤편의 어둠이 거대한 파도처럼 솟구쳐 올라 탑 내부를 집어삼켰다. 백 년 동안 저주를 지탱해 온 그림자 사냥개들의 군주가 시커먼 안개 갑옷을 두른 채 마지막 분노를 터뜨렸다. 사방의 벽이 짐승의 송곳니처럼 일그러지며 포효했고, 놈의 앞발이 딛는 곳마다 황동 톱니들이 부서져 불꽃을 튀겼다. 자정의 종이 온전히 울릴 때까지 이 괴물의 돌격을 막아내는 것만이 {hero}에게 남은 마지막 관문이었다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c5_2",
+            "mode": "tactical",
+            "summary": "시간의 복원을 막으려 덤벼드는 그림자 사냥개의 군주와 시계 심장부에서 최후의 결전을 벌인다.",
+            "tacticalConfig": {
+              "damageOnFail": 5,
+              "enemyName": "어둠의 태엽을 지키는 그림자 군주",
+              "failProse": "그림자 군주의 거대한 발톱이 {hero}의 방어를 뚫고 가슴에 깊은 상처를 남겼다. 피를 토하며 톱니 축에 등을 기댔으나, {hero}의 손이 막 꺾어 버린 시계 추의 진동이 괴물의 중심을 뒤흔들며 빈틈을 만들어 냈다.",
+              "greatProse": "{hero}의 움직임이 시계 추의 완벽한 박자와 하나가 되어, 그림자 군주의 돌진을 정면에서 베어 갈랐다. 굉음과 함께 자정의 첫 종소리가 울려 퍼지자 괴물은 한 줄기 비명조차 남기지 못한 채 여명 빛 속으로 증발했고, {hero}의 외투에는 먼지 한 점 묻지 않았다.",
+              "rewriteProse": "괴물이 입을 벌려 시간마저 삼키려는 찰나, {hero}의 마지막 일필이 저주 연대기의 결말을 '해방'이라는 단어로 덧썼다. 잉크 빛에 휩싸인 그림자 군주가 허공에서 정지하더니, 거대한 종소리의 여운과 함께 별빛처럼 부서져 내렸다.",
+              "statUsed": "prowess",
+              "successProse": "치열한 난투 끝에 {hero}의 검날이 그림자 군주의 붉은 눈동자를 꿰뚫었다. 자정의 종이 장엄하게 울리기 시작하자 빛을 잃은 괴물이 연기처럼 흩어졌고, {hero}의 앞에 탈출로가 열렸다.",
+              "targetScore": 11,
+              "threatDesc": "거대한 그림자 사냥개의 군주가 시계탑 심장부를 통째로 삼킬 듯한 검은 포효와 함께 돌진한다."
+            },
+            "tensionDelta": 3,
+            "title": "시간을 삼키는 그림자 짐승의 군주"
+          },
+          {
+            "arenaConfig": {
+              "clearProse": "무너지는 시계탑 지붕과 마지막 안개를 뚫고 {hero}의 두 발이 대저택 정원의 촉촉한 잔디를 밟았다. 손안에서 빛나는 다섯 개의 봉인 파편 뒤로, 백 년 만에 비친 붉은 여명이 저택의 잿빛을 서서히 씻어 내렸다.",
+              "enemyCount": 4,
+              "enemySpeed": 2.0,
+              "flawlessProse": "붕괴하는 첨탑의 파편과 최후의 잔영들을 단 한 번의 상처 없이 빠져나온 {hero}의 손에 모든 봉인 파편이 모였다. 대저택 위로 찬란한 새벽빛이 쏟아지는 순간, 멈춰 있던 은회중시계가 비로소 경쾌한 초침 소리를 내기 시작했다.",
+              "fragmentCount": 5,
+              "hazardCount": 6,
+              "hurtProse": "추락하는 돌조각에 어깨를 맞고 검은 안개에 살갗이 데었으나, {hero}의 발걸음은 끝내 지붕 끝을 박차고 뛰어내렸다. 거친 호흡을 내뱉으며 잿빛 저택을 돌아본 {hero}의 손 위로, 마침내 저주가 풀린 고성의 첫 아침 햇살이 쏟아졌다.",
+              "mapTheme": "붕괴하는 잿빛 시계탑 지붕",
+              "objectiveText": "무너지는 시계탑 지붕에서 마지막 봉인 파편들을 모으며 새벽빛이 비치는 탈출구로 빠져나가라.",
+              "timeLimitSec": 45
+            },
+            "draftProse": "자정을 알리는 열두 번의 종소리가 폭풍을 가르자, 저주를 품고 있던 시계탑이 제 역할을 다한 듯 거대한 굉음과 함께 무너지기 시작했다. 부서진 지붕 기와 위로 마지막 봉인 파편들이 별처럼 흩날렸고, 소멸해 가는 어둠의 잔영들이 {hero}의 발목을 끝까지 붙잡으려 사방에서 몰려들었다. 동쪽 지평선 너머로 어스름한 새벽빛이 잿빛 안개를 밀어내고 있었다. 모든 기록의 끝을 맺기 위해 {hero}의 그림자가 무너지는 첨탑 위를 내달렸다.",
+            "foreshadowPlant": null,
+            "id": "gothic_c5_3",
+            "mode": "arena2d",
+            "summary": "저주가 풀리며 무너지는 시계탑 지붕에서 마지막 파편을 수거해 대저택 밖 새벽빛으로 탈출한다.",
+            "tensionDelta": 2,
+            "title": "새벽빛이 스미는 시계탑 탈출"
+          }
+        ],
+        "chapterNo": 5,
+        "stageLabel": "제5장 · 결말"
+      }
+    ],
+    "id": "gothic",
+    "openingPrologue": "서늘한 밤안개가 블랙우드 가문의 잿빛 대저택을 감싼 그날 밤, {hero}의 품속에는 발신인 없는 붉은 밀랍 편지와 고성의 열쇠 한 자루가 들려 있었다. 백 년 전 자정 1분 전에 모든 시계가 멈춰 버린 이곳에서는, 피로 쓰인 금서와 봉인된 서고의 진실을 쫓던 자들이 모두 안개 속으로 사라졌다는 소문만 무성했다. 묵직한 철문 너머에서 들려오는 젖은 잿더미의 냄새와 기묘한 톱니바퀴의 진동 앞에서, {hero}의 시선이 마침내 굳게 닫힌 서고의 거대한 첨탑을 올려다보았다. 이제 멈춰 있던 저택의 연대기를 다시 써 내려갈 유일한 기록자는 {hero}뿐이었다.",
+    "protagonistPresets": [
+      {
+        "desc": "찢어진 고문서와 마모된 각인의 흔적을 누구보다 예리하게 읽어 내는 서지 복원가.",
+        "hp": 15,
+        "ink": 5,
+        "name": "에드거",
+        "prowess": 2,
+        "wit": 4
+      },
+      {
+        "desc": "저주받은 유물과 성당 지하의 어둠을 검과 성수로 제압해 온 성물 감시자.",
+        "hp": 18,
+        "ink": 3,
+        "name": "라비니아",
+        "prowess": 4,
+        "wit": 2
+      },
+      {
+        "desc": "금기의 잉크와 약초, 은빛 태엽의 조화를 자유자재로 다루는 은둔한 연금술사.",
+        "hp": 16,
+        "ink": 4,
+        "name": "모르간",
+        "prowess": 3,
+        "wit": 3
+      }
+    ],
+    "subtitle": "저주받은 고성과 은회중시계, 금서를 둘러싼 고딕 미스터리 판타지",
+    "themePalette": {
+      "accent": "#C69C47",
+      "bg": "#151924",
+      "enemy": "#A63A3A",
+      "wall": "#313A4F"
+    },
+    "title": "잿빛 서고의 연대기",
+    "titleTemplates": [
+      "{hero}의 잿빛 서고 연대기",
+      "멈춘 시계탑과 {hero}의 밤",
+      "{hero}, 피로 쓴 금서를 여는 자",
+      "안개 낀 대저택과 {hero}의 맹세",
+      "푸른 봉인 너머, {hero}의 마지막 기록"
+    ]
+  },
+  {
+    "chapters": [
+      {
+        "cards": [
+          {
+            "draftProse": "산성비가 진동하는 네온사인 사이로 흘러내리자 제9구역 뒷골목의 아스팔트가 붉고 푸른 기름띠로 번들거렸다. {hero}는 불법 메모리 클리닉 '블랙 시냅스'의 철문 앞에서 삐걱거리는 구형 티타늄 의체의 관절을 한 번 꺾어 풀고 안으로 들어섰다. 낡은 냉각수 냄새와 타다 만 신경 접속선 냄새가 코끝을 찌르는 가운데, 시술대 너머의 의사가 차가운 고글 너머로 {hero}를 쏘아보았다.",
+            "foreshadowPlant": null,
+            "id": "cp_c1_1",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": {
+                    "id": "cyber_chip",
+                    "label": "깨진 백업 기억 칩"
+                  },
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "기억 추출 단말기를 역추적해 카인이 남긴 물건을 요구한다 (재치 판정)",
+                  "outcomeProse": "{hero}는 시술대 옆에 놓인 구식 디코더의 단자 배열을 빠르게 훑어보며 단호한 어조로 카인의 거래 내역을 들이밀었다. 의사는 잠시 망설이더니 서랍 깊숙이 숨겨 두었던 금 간 메모리 카트리지 하나를 꺼내 {hero}의 손바닥에 던져 주었다. 깨진 백업 기억 칩이 차가운 손끝에 닿는 순간, 잃어버린 진실의 파편이 묵직하게 맥박쳤다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "의체의 손아귀로 셔터를 부수고 진료 기록 장부를 빼앗는다 (무력 판정)",
+                  "outcomeProse": "{hero}가 티타늄 의체 손가락에 힘을 주자 낡은 철제 셔터가 찢어지는 금속음과 함께 찌그러졌다. 놀란 의사가 마취총을 쏴 {hero}의 어깨를 스쳤지만, {hero}는 통증을 무시하고 흩어진 종이 장부와 암호화된 거래 명세를 낚아챘다. 빗물보다 끈적한 피가 낡은 코트 소매를 타고 흘렀으나, 기업 데이터 타워로 향하는 첫 좌표는 확보했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": -1,
+                  "label": "크레딧 대신 낡은 생체 안정제를 건네며 조용히 물러난다",
+                  "outcomeProse": "{hero}는 다툼을 피하기 위해 품속에 챙겨 둔 낡은 안정제 앰플을 진열대 위에 올려놓았다. 의사는 말없이 턱짓으로 뒷문을 가리키며, 카인이 이틀 전 기업 드론의 추격을 피해 암시장 터미널 쪽으로 도주했다는 짧은 정보만 흘렸다. 싸움 없이 체력을 아낀 {hero}는 다시 산성비 내리는 네온 골목으로 몸을 숨겼다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "불법 메모리 클리닉의 의사는 시치미를 떼며 카인의 흔적을 감추려 한다. {hero}는 어떤 방식으로 첫 단서를 쥐겠는가?"
+            },
+            "summary": "불법 메모리 클리닉에서 사라진 동료 카인의 첫 흔적과 백업 칩을 찾는다.",
+            "tensionDelta": 1,
+            "title": "블랙 시냅스의 불빛 아래"
+          },
+          {
+            "draftProse": "클리닉을 빠져나온 {hero}의 망막 디스플레이 위로 네온 암시장의 낡은 공중전화형 데이터 키오스크가 희미한 시안색 신호를 쏘았다. 비에 젖어 누전된 전선들이 빗물 웅덩이 위에서 푸른 스파크를 튀기며 위태롭게 신음하고 있었다. {hero}는 빗속을 스치는 낯선 그림자들을 경계하며, 암호화된 암시장 네트워크에 접속할 단말기 앞에 섰다.",
+            "foreshadowPlant": null,
+            "id": "cp_c1_2",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": {
+                    "id": "cyber_cipher",
+                    "label": "네온 암시장 백도어 암호"
+                  },
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "구형 의체의 신경 포트를 단말기에 직결해 암호를 긁어낸다 (재치 판정)",
+                  "outcomeProse": "{hero}가 목 뒤의 낡은 신경 포트를 단말기 케이블에 꽂자 찌릿한 역전류가 척추를 타고 흘렀다. 두개골 안쪽이 타들어 가는 듯한 통증 속에서도 {hero}는 암시장 브로커들이 공유하는 은밀한 백도어 암호 문자열을 통째로 복사해 냈다. 빗물에 젖은 코트를 털어내며 케이블을 뽑자, 타워의 보안망을 비틀 수 있는 열쇠 하나가 머릿속에 선명히 새겨졌다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "암시장 정보상에게 낡은 기억 칩의 시리얼 넘버만 떼어 판다",
+                  "outcomeProse": "{hero}는 키오스크 뒤편의 어두운 환기구로 다가가 숨어 있던 정보상에게 칩 외곽의 시리얼 조각만 떼어 거래했다. 정보상은 혀를 차며 헬리오스 기업 보안부가 제9구역 전역에 수배령을 내렸다는 최신 동향을 속삭였다. 완벽한 암호는 얻지 못했으나, {hero}는 다가올 포위망의 방향을 미리 가늠할 수 있었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 2,
+                  "inkDelta": 0,
+                  "label": "근처 노점의 전자 차폐 천막 아래서 의체의 습기를 말리며 숨을 고른다",
+                  "outcomeProse": "{hero}는 무리하게 접속하는 대신, 김이 모락모락 피어오르는 국수 노점의 전자 차폐 천막 안으로 몸을 피했다. 따뜻한 합성 육수 한 사발을 들이켜며 젖은 티타늄 의체의 과열과 누전을 진정시키자 몸이 한결 가벼워졌다. 빗소리 너머로 기업 드론의 날카로운 모터 소리가 점차 가까워지는 것을 느낀 {hero}는 조용히 허리의 장비를 점검했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "스파크가 튀는 암시장 데이터 키오스크 앞에서, {hero}는 위험을 감수하고 네트워크에 침투할 것인가?"
+            },
+            "summary": "네온 암시장의 누전된 키오스크에서 기업 보안망의 단서와 암시장 암호를 탐문한다.",
+            "tensionDelta": 1,
+            "title": "산성비와 누전된 암호"
+          },
+          {
+            "draftProse": "골목 끝 막다른 전봇대 위에서 붉은 광학 렌즈가 {hero}의 실루엣을 포착하고 날카로운 경보음을 토해냈다. 헬리오스 코퍼레이션의 정찰 드론 '하운드-04'가 빗줄기를 가르며 수직 하강했고, 차가운 레이저 조준선이 {hero}의 가슴 위를 훑고 지나갔다. 낡은 의체의 유압 장치가 비명을 지르는 가운데, {hero}는 저 쇳덩어리가 지원 신호를 송출하기 전에 침묵시켜야 했다.",
+            "foreshadowPlant": {
+              "id": "cyber_signal",
+              "label": "드론 피아식별 무력화 신호"
+            },
+            "id": "cp_c1_3",
+            "mode": "tactical",
+            "summary": "골목을 봉쇄한 기업 정찰 드론 하운드-04의 스캔망을 뚫고 식별 신호를 탈취한다.",
+            "tacticalConfig": {
+              "damageOnFail": 3,
+              "enemyName": "기업 정찰 드론 하운드-04",
+              "failProse": "{hero}가 차폐벽 뒤로 몸을 날린 순간, 드론의 고열 플라즈마 탄환이 어깨 장갑을 찢고 폭발했다. 붉은 경보등이 골목을 비추는 와중에 {hero}는 억지로 기체를 떼어내 부수고, 타버린 기체 잔해 속에서 드론의 피아식별 무력화 신호 로그만을 간신히 뽑아낸 채 피를 흘리며 빗속으로 달아났다.",
+              "greatProse": "{hero}는 드론이 초점을 맞추기 전, 빗물 웅덩이에 떨어진 고압선을 의체 발끝으로 차 올려 드론의 센서를 한 번에 마비시켰다. 추락한 드론의 코어에서 깔끔하게 피아식별 무력화 신호까지 추출한 {hero}는 어떠한 생채기도 없이 짙은 안개 속으로 사라졌다.",
+              "rewriteProse": "{hero}는 급박한 순간 머릿속에 스친 네온 반사각을 계산해 낡은 철제 간판을 꺾어 드론의 광학 센서를 되비추었다. 스스로의 레이저에 눈이 먼 드론이 벽면에 처박히자, {hero}는 잔해에서 피아식별 무력화 신호를 챙겨 유유히 골목을 빠져나갔다.",
+              "statUsed": "wit",
+              "successProse": "{hero}가 재빠르게 전파 교란 펄스를 방출하자 하운드-04의 비행 자세가 크게 흔들렸다. 균형을 잃고 낮게 스쳐 가는 드론을 티타늄 주먹으로 내려쳐 박살 낸 {hero}는, 꺼져가는 메모리 블록에서 드론 피아식별 무력화 신호를 회수하고 다음 구역으로 발걸음을 옮겼다.",
+              "targetScore": 8,
+              "threatDesc": "하운드-04가 붉은 표적 레이저로 {hero}를 고정하고 본부로 위치 좌표를 송신하려 한다."
+            },
+            "tensionDelta": 2,
+            "title": "하운드-04의 붉은 눈동자"
+          }
+        ],
+        "chapterNo": 1,
+        "stageLabel": "제1장 · 발단"
+      },
+      {
+        "cards": [
+          {
+            "draftProse": "암시장 지하 배수로로 이어지는 철제 계단 아래, 두터운 방탄 코트를 걸친 용병 해결사 '크롬 턱'이 묵직한 유압 망치를 어깨에 걸친 채 길을 막고 있었다. 헬리오스 사의 현상금 명단에 {hero}의 낡은 식별 번호가 올라갔다는 소식이 벌써 바닥까지 퍼진 모양이었다. {hero}는 습기 찬 콘크리트 벽에 기대어 구형 티타늄 의체의 리미터를 강제로 해제했다.",
+            "foreshadowPlant": null,
+            "id": "cp_c2_1",
+            "mode": "tactical",
+            "summary": "지하 통로를 막아선 용병 해결사 크롬 턱과 구형 의체의 힘으로 격돌한다.",
+            "tacticalConfig": {
+              "damageOnFail": 4,
+              "enemyName": "용병 해결사 크롬 턱",
+              "failProse": "크롬 턱의 육중한 망치가 콘크리트 바닥을 부수며 튀어 오른 파편이 {hero}의 옆구리를 깊게 베었다. 충격에 무릎을 꿇은 {hero}는 필사적으로 상대의 무릎 관절 실린더를 걷어차 빈틈을 만들고, 거친 숨을 몰아쉬며 어두운 배수로 안쪽으로 몸을 굴려 도망쳤다.",
+              "greatProse": "망치가 내리꽂히는 찰나 {hero}는 반 박자 빠르게 안쪽으로 파고들어 티타늄 팔꿈치로 크롬 턱의 턱밑 신경 접합부를 정통으로 강타했다. 굉음과 함께 거구가 쓰러지자, {hero}는 차가운 눈빛으로 쓰러진 용병의 단말기에서 감시망 해제 코드까지 챙겨 유유히 지나갔다.",
+              "rewriteProse": "{hero}는 정면 힘겨루기 대신 배수로 천장의 녹슨 증기 밸브를 뜯어내어 뜨거운 증기를 크롬 턱의 안면에 뿜어냈다. 시야를 잃고 헛스윙을 날리는 틈을 타 {hero}는 상대의 다리를 걸어 넘어뜨리고 민첩하게 지하 통로를 통과했다.",
+              "statUsed": "prowess",
+              "successProse": "{hero}의 구형 의체가 쇳소리를 내며 회전하자, 묵직한 정권이 크롬 턱의 방탄 조끼를 울리며 그를 뒤로 밀어냈다. 비틀거리며 균형을 잃은 용병을 뒤로한 채, {hero}는 묵직한 통증만 팔에 남긴 채 어두운 통로 끝으로 내달렸다.",
+              "targetScore": 9,
+              "threatDesc": "크롬 턱이 육중한 유압 망치를 휘두르며 {hero}의 구형 의체를 단번에 부수려 덤벼든다."
+            },
+            "tensionDelta": 2,
+            "title": "지하 배수로의 강철 문지기"
+          },
+          {
+            "draftProse": "배수로 끝의 녹슨 해치를 밀어 올리자, 과거 카인이 비밀 아지트로 쓰던 폐기 서버실이 모습을 드러냈다. 먼지 쌓인 랙 사이에서 아직도 미약한 녹색 불빛을 깜빡이는 보조 단말기 하나가 {hero}를 맞이했다. 천장에서 떨어지는 빗물 방울이 서버 본체 위로 떨어질 때마다 짧은 정전기가 일어났고, {hero}는 조심스럽게 동료가 남긴 마지막 기록에 손을 뻗었다.",
+            "foreshadowPlant": null,
+            "id": "cp_c2_2",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": {
+                    "id": "cyber_key",
+                    "label": "옛 동료의 마스터 액세스 키"
+                  },
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "냉각수 탱크 바닥의 이중 잠금함을 해체해 유품을 꺼낸다 (재치 판정)",
+                  "outcomeProse": "{hero}는 단말기 화면에 뜬 숫자 배열이 단순한 오류 코드가 아니라 냉각수 탱크의 물리적 다이얼 암호임을 알아차렸다. 탱크 바닥의 묵직한 방수 케이스를 열어젖히자, 옛 동료 카인이 목숨을 걸고 훔쳐낸 마스터 액세스 키가 은은한 푸른빛을 발하고 있었다. {hero}는 차가운 금속 키를 품 깊숙이 넣으며 반드시 기업 타워의 꼭대기에 닿겠다고 다짐했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": -1,
+                  "label": "서버실의 비상 발전기를 돌려 의체 배터리를 급속 충전한다",
+                  "outcomeProse": "{hero}는 잠금함을 억지로 여는 대신, 아직 온기가 남아 있는 비상 리튬 전지에 의체의 충전 케이블을 연결했다. 윙윙거리는 충전음과 함께 방전 직전이던 보조 근육과 생체 유지 장치가 빠르게 생기를 되찾았다. 액세스 키는 찾지 못했지만, {hero}는 다가올 추격전을 버텨낼 충분한 힘을 회복했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 2,
+                  "label": "폭파 트랩이 걸린 중앙 서버 코어를 통째로 뜯어낸다 (무력 판정)",
+                  "outcomeProse": "{hero}가 두 손으로 서버 랙의 메인 기판을 억지로 뜯어내자, 매설되어 있던 소형 방어 폭발물이 짧은 섬광과 함께 터졌다. 화상 자국이 팔뚝에 번졌지만 {hero}는 망가진 기판 사이에서 헬리오스 데이터 타워의 내부 구조도와 경비 교대 데이터를 건져 올렸다. 매캐한 연기 속에서 {hero}는 쓰린 팔을 움켜쥔 채 다음 출구를 향해 걸음을 옮겼다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                }
+              ],
+              "prompt": "먼지 쌓인 카인의 은신처에서 {hero}는 어떤 단서와 자원을 우선적으로 확보하겠는가?"
+            },
+            "summary": "옛 동료 카인의 폐기 서버실에서 그의 유품과 기업 데이터 타워의 단서를 탐색한다.",
+            "tensionDelta": 1,
+            "title": "침묵한 서버실의 유산"
+          },
+          {
+            "arenaConfig": {
+              "clearProse": "{hero}는 사방에서 조여오는 추적 드론의 스포트라이트를 피해 수로 기둥 사이를 미끄러지듯 빠져나갔다. 파편화된 기억 데이터 조각들을 모두 회수한 {hero}는 뒤쪽에서 터지는 전기 스파크를 등진 채 지상으로 올라가는 비상 사다리를 붙잡았다.",
+              "enemyCount": 3,
+              "enemySpeed": 1.5,
+              "flawlessProse": "{hero}는 구형 의체의 움직임을 극한까지 조율하며 드론들의 교차 사격과 감전 웅덩이를 단 한 번의 스침도 없이 피해 냈다. 모든 암호 데이터 파편을 손에 쥔 {hero}가 해치를 닫고 나가는 순간까지, 드론들은 텅 빈 수로만을 허무하게 비추고 있었다.",
+              "fragmentCount": 4,
+              "hazardCount": 4,
+              "hurtProse": "추적 드론의 전기 충격탄이 빗물 웅덩이와 맞닿으며 {hero}의 다리 의체에 날카로운 과부하를 일으켰다. 절뚝거리는 다리를 끌면서도 {hero}는 기어이 마지막 메모리 파편을 낚아채고, 찢어진 방수 코트를 휘날리며 빗속 배수구 밖으로 굴러 나왔다.",
+              "mapTheme": "침수된 제9구역 암거 수로",
+              "objectiveText": "추적 드론 편대와 감전 수로를 피해 흩어진 기억 데이터 파편을 회수하라",
+              "timeLimitSec": 40
+            },
+            "draftProse": "서버실 외벽을 뚫고 들어온 헬리오스 추적 드론 세 기가 좁은 지하 암거 수로를 붉은 탐색광으로 뒤덮었다. 충격으로 흩어진 카인의 암호 데이터 파편들이 빗물과 섞여 반짝이는 가운데, 수로 바닥 곳곳에서는 끊어진 고압선이 스파크를 뿜고 있었다. {hero}는 숨을 죽이고 차가운 물보라 속으로 몸을 던졌다.",
+            "foreshadowPlant": null,
+            "id": "cp_c2_3",
+            "mode": "arena2d",
+            "summary": "기업 추적 드론과 누전 위험이 도사린 암거 수로에서 흩어진 데이터 파편을 수거해 탈출한다.",
+            "tensionDelta": 2,
+            "title": "붉은 탐색광 아래의 수로"
+          }
+        ],
+        "chapterNo": 2,
+        "stageLabel": "제2장 · 조우"
+      },
+      {
+        "cards": [
+          {
+            "arenaConfig": {
+              "clearProse": "산성비가 뺨을 때리는 고층 지붕 위에서 {hero}는 순찰 드론들의 사각지대를 노려 중계 노드 파편들을 하나씩 뽑아냈다. 마지막 노드를 회수하고 타워 외벽의 환풍구로 뛰어든 {hero}는 거친 숨을 고르며 내부 침투에 성공했다.",
+              "enemyCount": 3,
+              "enemySpeed": 1.7,
+              "flawlessProse": "{hero}는 낙뢰처럼 번쩍이는 고압 송전선의 주기를 완벽히 읽어내며 빗속의 네온 지붕을 한 마리 그림자처럼 누볐다. 드론의 센서조차 눈치채지 못한 채 모든 중계 파편을 회수한 {hero}는 티타늄 발끝에 소리 하나 남기지 않고 타워의 보안 외벽 안쪽으로 미끄러져 들어갔다.",
+              "fragmentCount": 4,
+              "hazardCount": 5,
+              "hurtProse": "미끄러운 철판 지붕 위에서 발이 삐끗한 순간, 순찰 드론의 포획 와이어가 {hero}의 왼쪽 어깨를 깊게 긁고 지나갔다. 의체 외피가 뜯겨 나가는 굉음 속에서도 {hero}는 남은 파편들을 품에 우겨넣고, 비명을 삼키며 타워 환풍구 창살을 들이받아 안으로 추락했다.",
+              "mapTheme": "산성비 젖은 네온 고층 지붕",
+              "objectiveText": "고압 송전선과 감시 드론을 피해 타워 진입용 중계 노드를 모두 확보하라",
+              "timeLimitSec": 38
+            },
+            "draftProse": "지하에서 지상으로 솟아오른 {hero}의 눈앞에 구름을 찌를 듯 솟은 헬리오스 기업 데이터 타워의 하단 외벽이 거대한 비석처럼 서 있었다. 인접한 낡은 빌딩의 네온 지붕 위에서는 고압 송전선이 산성비를 맞아 파직거리며 울부짖고, 촘촘한 드론 순찰망이 타워로 건너가는 공중 다리를 감시하고 있었다. {hero}는 타워의 외벽 보안을 뚫기 위해 지붕 위에 흩어진 중계 노드 파편들을 먼저 모아야 했다.",
+            "foreshadowPlant": null,
+            "id": "cp_c3_1",
+            "mode": "arena2d",
+            "summary": "타워 외벽 앞 네온 지붕 위에서 송전선과 드론을 피해 침투용 중계 노드를 회수한다.",
+            "tensionDelta": 2,
+            "title": "네온 지붕 위의 빗속 질주"
+          },
+          {
+            "draftProse": "환풍구를 타고 떨어진 타워 하층부 복도에는 차가운 오존 냄새가 진동하고 있었다. 어둠 속에서 검은 전술 슈트를 입은 기업 기억 소거 팀장 '블랙웰'이 걸어 나오며 손목의 신경 교란기를 가동했다. 날카로운 초저주파가 {hero}의 구형 의체 프로세서와 두뇌를 동시에 갉아먹기 시작했고, 시야가 순식간에 노이즈로 갈라졌다.",
+            "foreshadowPlant": null,
+            "id": "cp_c3_2",
+            "mode": "tactical",
+            "summary": "기억 소거 팀장 블랙웰의 신경 교란 공격을 정신력과 전술적 판단으로 돌파한다.",
+            "tacticalConfig": {
+              "damageOnFail": 4,
+              "enemyName": "기억 소거 팀장 블랙웰",
+              "failProse": "블랙웰의 신경 교란파가 {hero}의 전두엽 칩을 직격하자 코피가 쏟아지며 시야가 새하얗게 마비되었다. {hero}는 기억이 찢겨 나가는 고통 속에서 간신히 예비 아날로그 격발 장치를 눌러 연막탄을 터뜨렸고, 혼란을 틈타 피투성이가 된 채 보안 엘리베이터 통로로 몸을 던졌다.",
+              "greatProse": "{hero}는 의식 속 노이즈가 밀려오는 찰나, 구형 의체의 무선 수신 회로를 역으로 끊어버리고 로컬 감각만으로 블랙웰의 교란기 주파수를 역산해 역충격을 꽂아 넣었다. 자신의 장비에서 뿜어진 역전류에 블랙웰이 비명을 지르며 쓰러지는 동안, {hero}는 흩어진 기밀 카드키를 여유롭게 주워 들었다.",
+              "rewriteProse": "노이즈가 의식을 삼키려던 순간, {hero}는 귓속에 울리던 옛 동료와의 대화를 떠올리며 수동 리듬에 맞춰 단말기를 두드려 방해 전파를 상쇄했다. 허를 찔린 블랙웰이 멈칫한 사이, {hero}는 그의 무릎 뒤를 노려 쓰러뜨리고 냉정하게 복도를 돌파했다.",
+              "statUsed": "wit",
+              "successProse": "{hero}는 머리가 깨질 듯한 환청을 이 악물고 버텨내며 비상 회로의 차단기를 내려 복도의 모든 무선 중계기를 꺼버렸다. 교란기의 출력이 급격히 떨어지자, {hero}는 당황한 블랙웰의 턱을 티타늄 주먹으로 밀쳐 내고 다음 구역으로 나아갔다.",
+              "targetScore": 10,
+              "threatDesc": "블랙웰이 신경 교란기를 최대 출력으로 가동해 {hero}의 기억과 의체 제어권을 동시에 지우려 한다."
+            },
+            "tensionDelta": 2,
+            "title": "지워지는 기억의 회랑"
+          },
+          {
+            "draftProse": "블랙웰을 따돌리고 도달한 타워 중앙 엘리베이터 승강장은 두꺼운 방폭 셔터와 다중 암호화 방화벽으로 굳게 닫혀 있었다. 벽면의 LED 표시등은 붉은 경계 태세를 깜빡이며 인가되지 않은 모든 접속을 거부했다. 상층부로 올라갈 시간은 점점 줄어들고, 멀리서 추가 병력의 군화 소리가 묵직하게 울려 퍼졌다. {hero}는 땀과 빗물이 뒤섞인 손으로 제어 패널을 마주했다.",
+            "foreshadowPlant": null,
+            "id": "cp_c3_3",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 1,
+                  "label": "[복선 회수] 제1구역 암시장에서 빼낸 백도어 암호를 패널에 주입한다",
+                  "outcomeProse": "{hero}는 제1구역의 누전된 키오스크에서 목숨 걸고 긁어낸 네온 암시장 백도어 암호를 제어 패널에 조용히 입력했다. 기업 내부망의 구형 유지보수 경로가 순식간에 열리며 붉던 경계등이 맑은 푸른빛으로 바뀌었고, 승강장 셔터가 소리 없이 미끄러져 올라갔다. 경보 한 번 울리지 않고 상층부 엘리베이터에 올라탄 {hero}는 비로소 짧은 안도의 한숨을 내쉬었다.",
+                  "requireForeshadowId": "cyber_cipher",
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 1,
+                  "label": "구형 티타늄 의체의 유압 출력을 120%로 끌어올려 방폭 셔터를 뜯어낸다 (무력 판정)",
+                  "outcomeProse": "{hero}는 과부하 경고음을 무시하고 두 손을 방폭 셔터 틈새에 찔러 넣었다. 구형 의체의 팔 관절에서 검은 윤활유와 불꽃이 튀어 오르며 팔 전체에 묵직한 파열음이 번졌지만, 마침내 강철 셔터가 비틀리며 사람이 빠져나갈 틈이 벌어졌다. 피와 기름이 섞인 손을 털며 엘리베이터 통로로 뛰어든 {hero}의 숨소리가 거칠게 흔들렸다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 0,
+                  "label": "외부 환기 샤프트를 타고 맨손으로 40층 높이를 기어오른다",
+                  "outcomeProse": "{hero}는 패널 해킹을 포기하고 차가운 바람이 몰아치는 어두운 환기 샤프트 안으로 몸을 밀어 넣었다. 날카로운 금속 핀에 긁히고 손가락 끝이 찢어지는 고통을 견디며 한 층씩 기어오른 {hero}는 마침내 중층부 보안 회랑의 철망을 뜯고 발을 디뎠다. 체력은 꽤 소진되었으나, 기업의 추격조는 아직도 하층 승강장을 뒤지고 있을 터였다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "붉은 경계등이 번쩍이는 타워 하층부 승강장 앞에서, {hero}는 상층부로 오를 길을 어떻게 열겠는가?"
+            },
+            "summary": "굳게 닫힌 데이터 타워 승강장의 방화벽을 뚫고 상층부로 진입한다.",
+            "tensionDelta": 1,
+            "title": "방화벽 너머의 엘리베이터"
+          }
+        ],
+        "chapterNo": 3,
+        "stageLabel": "제3장 · 시련"
+      },
+      {
+        "cards": [
+          {
+            "arenaConfig": {
+              "clearProse": "{hero}는 바닥을 가르는 붉은 레이저 격자를 피해 유리 칸막이 사이를 몸을 낮춘 채 통과했다. 핵심 서버 코어 접근 조각들을 모두 탈취한 {hero}가 마지막 보안문을 잠그자, 뒤늦게 들이닥친 드론들이 강화유리 너머에서 헛되이 레이저를 쏘아댔다.",
+              "enemyCount": 4,
+              "enemySpeed": 1.8,
+              "flawlessProse": "{hero}는 마치 이 회랑의 모든 보안 패턴을 꿰뚫고 있는 것처럼 흐르는 움직임으로 4기의 드론과 레이저 망을 비껴갔다. 티끌만 한 흠집도 없이 모든 서버 코어 파편을 손에 넣은 {hero}는 차가운 미소를 지으며 다음 구역의 잠금장치를 향해 걸음을 옮겼다.",
+              "fragmentCount": 5,
+              "hazardCount": 5,
+              "hurtProse": "사각지대에서 튀어나온 드론의 진압봉이 {hero}의 옆구리를 후려쳤고, 튕겨 나간 몸이 레이저 경계선 끝을 스치며 코트에 불이 붙었다. 불길을 손바닥으로 짓뭉개며 마지막 파편까지 움켜쥔 {hero}는 비틀거리면서도 기어코 보안 격벽 너머로 굴러 들어갔다.",
+              "mapTheme": "데이터 타워 중간층 보안 회랑",
+              "objectiveText": "레이저 트랩과 드론 편대를 피해 서버 코어 접근 조각을 탈취하라",
+              "timeLimitSec": 40
+            },
+            "draftProse": "데이터 타워 중간층에 들어서자 차가운 은빛 유리로 마감된 끝없는 보안 회랑이 {hero}를 압도했다. 천장에서는 붉은 레이저 격자가 일정한 박자로 바닥을 훑고 지나갔고, 최신형 기업 추적 드론 네 기가 회랑 교차로를 빈틈없이 순찰하고 있었다. {hero}는 데이터 금고 문을 열기 위해 회랑 각 구석의 서버 터미널에 흩어진 코어 접근 조각들을 탈취해야 했다.",
+            "foreshadowPlant": null,
+            "id": "cp_c4_1",
+            "mode": "arena2d",
+            "summary": "레이저 트랩과 4기의 드론이 순찰하는 타워 중간층 보안 회랑에서 코어 접근 조각을 모은다.",
+            "tensionDelta": 2,
+            "title": "은빛 회랑의 레이저 격자"
+          },
+          {
+            "draftProse": "금고 구역의 마지막 교차로에서 바닥이 울릴 만큼 거대한 그림자가 길을 가로막았다. 헬리오스 최정예 중장갑 수호 유닛 '세라핌-IX'가 하얀 강화 외골격의 팔에 회전식 펄스 캐논을 장착하며 {hero}를 향해 서서히 포신을 돌렸다. 낡은 구형 티타늄 의체로는 정면 승부가 무모해 보였으나, 이제 물러설 길은 없었다.",
+            "foreshadowPlant": null,
+            "id": "cp_c4_2",
+            "mode": "tactical",
+            "summary": "타워의 중장갑 수호 유닛 세라핌-IX의 포격 속에서 약점을 찾아 돌파한다.",
+            "tacticalConfig": {
+              "damageOnFail": 5,
+              "enemyName": "강화 수호 유닛 세라핌-IX",
+              "failProse": "세라핌-IX의 펄스 캐논이 내뿜은 충격파에 {hero}는 공중으로 튕겨 나가 강화유리 벽면에 처박혔다. 뼈와 금속이 맞부딪히는 극심한 고통 속에서도 {hero}는 바닥에 떨어진 고압 케이블을 상대의 발목에 감아 움직임을 묶고, 피를 토하며 간신히 금고 복도 안쪽으로 기어들어 갔다.",
+              "greatProse": "{hero}는 펄스 캐논의 예열음이 최고조에 달한 0.2초를 놓치지 않고 기체의 가랑이 사이로 미끄러져 들어가 등 뒤의 냉각 핀을 통째로 뽑아버렸다. 과열 폭발을 일으킨 세라핌-IX가 육중한 무릎을 꿇자, {hero}는 흩날리는 스파크를 뒤로한 채 상처 하나 없이 데이터 금고 앞에 섰다.",
+              "rewriteProse": "{hero}는 정면의 두꺼운 장갑을 때리는 대신, 회랑 천장의 스프링클러 배관을 쏘아 터뜨린 뒤 물에 젖은 세라핌-IX의 고압 접합부에 구형 의체의 잔여 전력을 전부 방전시켰다. 거대한 기계가 감전되어 멈춰 서자, {hero}는 묵직한 한숨을 내쉬며 전진했다.",
+              "statUsed": "prowess",
+              "successProse": "{hero}는 탄막 사이를 굴러 세라핌-IX의 우측 관절 틈새에 쇠지렛대를 꽂아 넣고 온몸의 체중을 실어 비틀었다. 둔탁한 파열음과 함께 수호 유닛의 조준 시스템이 꺾이자, {hero}는 찰나의 빈틈을 파고들어 거체를 밀쳐 내고 금고 문 앞으로 돌진했다.",
+              "targetScore": 10,
+              "threatDesc": "세라핌-IX가 펄스 캐논을 예열하며 좁은 복도 전체를 화력으로 쓸어버리려 한다."
+            },
+            "tensionDelta": 3,
+            "title": "하얀 거인 세라핌-IX"
+          },
+          {
+            "draftProse": "마침내 당도한 헬리오스 핵심 데이터 금고 앞, 육중한 합금 문 중앙에는 생체 신경 패턴과 기억 데이터 서명을 동시에 요구하는 이중 잠금장치가 차가운 빛을 뿜고 있었다. 이 문 너머에는 제9구역 주민들의 기억을 불법으로 수확해 온 기업의 모든 원장 데이터와 카인이 사라진 진짜 이유가 잠들어 있었다. {hero}는 묵직하게 뛰는 심장 소리를 들으며 잠금장치 앞에 손을 댔다.",
+            "foreshadowPlant": null,
+            "id": "cp_c4_3",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 2,
+                  "label": "[복선 회수] 클리닉에서 챙긴 깨진 백업 기억 칩을 잠금장치에 삽입한다",
+                  "outcomeProse": "{hero}가 클리닉에서 되찾은 깨진 백업 기억 칩을 슬롯에 꽂아 넣자, 손상된 파편 속에서도 카인의 생체 기억 서명이 기적처럼 되살아나 잠금장치와 공명했다. 화면 위로 카인이 마지막으로 남긴 \"타워의 주인은 기억을 팔았지만 진실은 지우지 못했다\"는 암호화 로그가 떠오르며 육중한 금고 문이 웅장한 소리와 함께 열렸다. 온몸의 긴장이 풀리며 새로운 의지가 차오른 {hero}는 열린 금고 안으로 당당히 걸어 들어갔다.",
+                  "requireForeshadowId": "cyber_chip",
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "단말기 코어를 우회해 2차 검증 회로를 수동으로 교차 접속한다 (재치 판정)",
+                  "outcomeProse": "{hero}는 미세 공구로 잠금장치 하단 덮개를 뜯어낸 뒤, 구형 의체의 클럭 주파수를 맞춰 2차 검증 회로의 신호를 속여 넘겼다. 경고등이 두 번 깜빡이다 곧 녹색으로 돌아서며 금고의 빗장이 풀렸고, {hero}는 카인이 숨겨 둔 기밀 문서가 최상층 아카이브로 이관되었다는 사실만 파악한 채 문 안으로 진입했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 0,
+                  "label": "금고 옆 비상 환기덕트를 폭파해 억지로 진입로를 뚫는다",
+                  "outcomeProse": "{hero}는 남아 있던 마지막 열폭발 카트리지를 합금 문 경첩 부위에 부착하고 격발시켰다. 굉음과 함께 튕겨 나간 문짝 파편이 {hero}의 팔을 스쳐 상처를 남겼으나, 자욱한 연기 너머로 데이터 금고 내부가 드러났다. 경보가 타워 최상층까지 울려 퍼지기 시작한 가운데, {hero}는 이를 악물고 최후의 층으로 향했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "이중 잠금장치가 버티는 데이터 금고 앞에서, {hero}는 어떤 수단으로 문을 열고 진실을 마주하겠는가?"
+            },
+            "summary": "이중 잠금된 기업 데이터 금고를 열어 카인의 실종과 기억 거래의 진실을 확인한다.",
+            "tensionDelta": 2,
+            "title": "기억 금고의 진실"
+          }
+        ],
+        "chapterNo": 4,
+        "stageLabel": "제4장 · 절정"
+      },
+      {
+        "cards": [
+          {
+            "draftProse": "엘리베이터가 멈춘 타워 최상층 중앙 아카이브는 거대한 유리 돔 아래 산성비가 쏟아지는 제9구역 전체를 내려다보고 있었다. 방 중앙에는 수천 개의 신경 데이터 크리스탈이 푸른 별빛처럼 빛나고, 그 앞에 헬리오스 총괄 디렉터 '바르가스'의 대형 홀로그램이 차가운 미소를 띤 채 {hero}를 기다리고 있었다. 디렉터는 기억을 돈으로 바꾸는 이 도시의 질서에 순응할 것을 제안하며 최후의 거래를 내밀었다.",
+            "foreshadowPlant": null,
+            "id": "cp_c5_1",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 2,
+                  "inkDelta": 2,
+                  "label": "[복선 회수] 옛 동료의 마스터 액세스 키로 제9구역 전역에 기억 진실을 폭로한다",
+                  "outcomeProse": "{hero}는 바르가스의 화려한 제안을 일언지하에 거절하고, 카인이 목숨과 바꾼 마스터 액세스 키를 중앙 아카이브의 메인 브로드캐스트 슬롯에 꽂아 넣었다. 순간 유리 돔 너머 제9구역의 모든 네온 전광판과 시민들의 단말기 위로 헬리오스가 훔친 기억 거래 장부와 카인의 증언이 일제히 폭포수처럼 쏟아졌다. 경악으로 일그러진 디렉터의 홀로그램 뒤로, 최상위 방어 AI가 마지막 반격을 개시하며 붉은 경보가 울렸다.",
+                  "requireForeshadowId": "cyber_key",
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "디렉터의 제안을 거절하고 아카이브의 중앙 냉각 파이프를 파쇄한다 (무력 판정)",
+                  "outcomeProse": "{hero}는 말없이 티타늄 주먹을 휘둘러 아카이브 중앙을 가로지르는 초저온 냉각 파이프를 박살 냈다. 영하의 냉기가 뿜어져 나오며 {hero}의 손등까지 얼어붙었지만, 과열된 서버 크리스탈들이 연쇄적으로 단락을 일으키며 기업의 기억 독점 시스템이 무너지기 시작했다. 비명을 지르는 홀로그램이 깜빡이며 사라지자, 제어권을 잃은 방어 AI가 {hero}를 향해 적대 모드를 발동했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "기억 데이터를 인질로 삼아 제9구역 주민들의 부채와 수배 기록만 말소한다",
+                  "outcomeProse": "{hero}는 타워 전체를 파괴하는 대신, 단말기 앞에 앉아 제9구역에 걸린 모든 불법 기억 담보와 현상 수배 기록을 영구 삭제하는 데 집중했다. 바르가스의 홀로그램이 노기를 띠며 퇴로를 봉쇄하려 들었지만, 이미 {hero}와 수많은 주민들의 족쇄는 풀린 뒤였다. 이제 {hero}는 붕괴하는 네트워크의 마지막 파도를 뚫고 살아서 나가기만 하면 되었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "아카이브의 푸른 빛 속에서, {hero}는 헬리오스의 기억 제국에 어떤 최후의 선택을 내리겠는가?"
+            },
+            "summary": "타워 최상층 중앙 아카이브에서 헬리오스 디렉터의 제안을 마주하고 최후의 결단을 내린다.",
+            "tensionDelta": 2,
+            "title": "유리 돔 아래의 최후 거래"
+          },
+          {
+            "draftProse": "아카이브의 모든 서버 랙이 붉은빛으로 물들며 타워 전체를 통제하는 최상위 방어 AI '아르카디아'가 모습을 드러냈다. 수십 가닥의 고압 데이터 케이블이 살아있는 촉수처럼 바닥을 기어오며 {hero}의 구형 의체를 포박하려 들었고, 천장의 방어 포탑들이 일제히 조준점을 맞췄다. {hero}는 의식이 타버릴 수도 있는 역추적 공격 속에서 AI의 논리 코어를 단칼에 끊어야 했다.",
+            "foreshadowPlant": null,
+            "id": "cp_c5_2",
+            "mode": "tactical",
+            "summary": "타워 최상위 방어 AI 아르카디아의 역추적과 데이터 촉수를 논리적 허점으로 격파한다.",
+            "tacticalConfig": {
+              "damageOnFail": 5,
+              "enemyName": "최상위 방어 AI 아르카디아",
+              "failProse": "아르카디아의 역추적 전류가 {hero}의 신경망을 강타하자, 구형 의체가 굉음을 내며 바닥에 나뒹굴었다. 온몸의 관절에서 연기가 피어오르는 끔찍한 상태에서도 {hero}는 예비 수동 폭약을 메인 서버 기둥에 꽂아 폭발시켰고, 무너지는 파편 사이로 피투성이가 된 채 옥상 비상구를 향해 기어 나갔다.",
+              "greatProse": "{hero}는 아르카디아가 논리 모순을 처리하지 못하도록 카인의 생체 해시와 불법 복제 로그를 동시에 덮어쓰는 역설 루프를 주입했다. 천장을 찌르던 전자기 굉음이 단숨에 멈추고 모든 방어 포탑이 고개를 숙이자, {hero}는 흠집 하나 없는 몸으로 아카이브를 걸어 나와 옥상 활주로를 열었다.",
+              "rewriteProse": "케이블에 발목이 잡힌 일촉즉발의 순간, {hero}는 의체 내부의 낡은 구형 펌웨어 버그를 역이용해 아르카디아의 연결 포트로 오염된 아날로그 노이즈를 밀어 넣었다. 최신형 AI가 구식 에러 코드에 갇혀 자가 재부팅에 빠진 틈을 타, {hero}는 케이블을 끊어내고 당당히 옥상 문을 열어젖혔다.",
+              "statUsed": "wit",
+              "successProse": "{hero}는 포탑의 사선을 피해 기둥 뒤로 몸을 숨긴 뒤, 메인 제어 콘솔의 수동 퓨즈를 전부 뽑아 던졌다. 시스템 부하를 견디지 못한 아르카디아의 연산 속도가 급격히 떨어지자, {hero}는 마지막 보안 프로토콜을 강제 종료시키고 빗물이 들이치는 옥상으로 발을 내디뎠다.",
+              "targetScore": 11,
+              "threatDesc": "아르카디아가 데이터 케이블과 방어 포탑을 총동원해 {hero}의 의식을 네트워크 속에 가두려 한다."
+            },
+            "tensionDelta": 3,
+            "title": "아르카디아의 붉은 그물"
+          },
+          {
+            "arenaConfig": {
+              "clearProse": "폭주하는 드론 편대와 낙뢰가 빗속에서 섬광을 터뜨렸지만, {hero}는 끝까지 무너지지 않고 마지막 코어 데이터 파편을 챙겨 비상 글라이더에 몸을 실었다. 무너지는 타워의 네온 불빛을 뒤로한 채, {hero}는 다시 제9구역의 어둡지만 자유로운 밤하늘 속으로 날아올랐다.",
+              "enemyCount": 4,
+              "enemySpeed": 2.0,
+              "flawlessProse": "산성비와 번개가 교차하는 절체절명의 옥상 위에서 {hero}는 구형 티타늄 의체의 모든 한계를 뛰어넘는 완벽한 기동을 보여주었다. 추격 드론의 한 발도 허락하지 않고 마지막 데이터 코어를 품에 안은 {hero}는, 빗속의 네온 안개를 가르며 전설처럼 어둠 속으로 사라졌다.",
+              "fragmentCount": 5,
+              "hazardCount": 6,
+              "hurtProse": "옥상 끝자락에서 낙뢰와 드론의 합동 포격이 {hero}의 등 뒤를 강타해 낡은 티타늄 등판이 찢어져 나갔다. 하지만 {hero}는 끝내 마지막 파편을 놓지 않은 채 빗물 고인 옥상 난간을 박차고 뛰어내렸고, 거친 착지 충격 속에서도 살아남아 제9구역의 새벽을 맞이했다.",
+              "mapTheme": "붕괴하는 데이터 타워 옥상 활주로",
+              "objectiveText": "폭주하는 추격 드론과 산성비 낙뢰를 뚫고 마지막 코어 파편을 모아 탈출하라",
+              "timeLimitSec": 42
+            },
+            "draftProse": "시스템 붕괴가 시작된 헬리오스 데이터 타워의 옥상은 쏟아지는 산성비와 유리 파편, 그리고 불타오르는 서버 열기로 지옥도 그 자체였다. 제어를 잃고 폭주한 추격 드론 네 기가 무차별 레이저를 쏘아대는 가운데, 거대한 피뢰침 위로 푸른 낙뢰가 쉴 새 없이 내리꽂혔다. {hero}는 카인의 진실이 담긴 마지막 데이터 코어 파편들을 전부 모아 이 타워에서 살아 나가야 했다.",
+            "foreshadowPlant": null,
+            "id": "cp_c5_3",
+            "mode": "arena2d",
+            "summary": "붕괴하는 데이터 타워 옥상에서 폭주 드론과 낙뢰를 피해 마지막 데이터 코어를 들고 탈출한다.",
+            "tensionDelta": 2,
+            "title": "빗속 옥상의 마지막 비행"
+          }
+        ],
+        "chapterNo": 5,
+        "stageLabel": "제5장 · 결말"
+      }
+    ],
+    "id": "cyberpunk",
+    "openingPrologue": "산성비가 끊임없이 흘러내리는 제9구역의 밤, 번져가는 네온사인의 붉은 빛 아래 차가운 아스팔트가 기름띠처럼 번들거렸다. 삐걱거리는 구형 티타늄 의체를 이끌고 살아가는 {hero}의 망막 위로, 오래전 기업 데이터 타워에 삼켜졌던 옛 동료 카인의 암호화된 호출 신호가 희미하게 깜빡였다. 기억마저 돈으로 사고파는 이 차가운 도시에서, {hero}는 낡은 방수 코트 깃을 세운 채 어둠이 가장 짙은 뒷골목으로 발걸음을 내디뎠다.",
+    "protagonistPresets": [
+      {
+        "desc": "구형 티타늄 의체를 달고 제9구역 뒷골목을 전전하는 전직 기업 보안 요원",
+        "hp": 17,
+        "ink": 3,
+        "name": "한도윤",
+        "prowess": 4,
+        "wit": 2
+      },
+      {
+        "desc": "암호화된 기억 칩과 네온 암시장의 백도어 암호를 다루는 불법 메모리 해커",
+        "hp": 14,
+        "ink": 5,
+        "name": "서리나",
+        "prowess": 2,
+        "wit": 4
+      },
+      {
+        "desc": "사라진 동료의 흔적을 쫓아 클리닉과 데이터 타워 사이를 오가는 기억 거래상",
+        "hp": 16,
+        "ink": 4,
+        "name": "강태오",
+        "prowess": 3,
+        "wit": 3
+      }
+    ],
+    "subtitle": "기억 거래상과 구형 의체, 기업 추격 드론이 교차하는 네온 사이버펑크 누아르",
+    "themePalette": {
+      "accent": "#38BDF8",
+      "bg": "#0F1722",
+      "enemy": "#E14D5C",
+      "wall": "#223447"
+    },
+    "title": "비 내리는 제9구역",
+    "titleTemplates": [
+      "{hero}의 빗속 네온 진혼곡",
+      "{hero}, 깨진 기억 칩 위의 도주자",
+      "제9구역의 그림자: {hero}의 밤",
+      "{hero}와 침묵한 데이터 타워의 기록",
+      "산성비 아래 남은 {hero}의 마지막 암호"
+    ]
+  },
+  {
+    "chapters": [
+      {
+        "cards": [
+          {
+            "draftProse": "달빛이 짙은 안개를 뚫고 대나무 잎 위로 부서져 내리던 밤, {hero}는 낡은 사당의 돌계단 옆에서 핏물에 젖은 낡은 검집 하나를 발견했다. 반쯤 빠진 칼날에는 청명문의 비전 문양이 새겨져 있었으나, 허리께가 어긋난 채 날카롭게 부러져 있었다. 부러진 검끝을 어루만지던 {hero}의 귓가로 멀리서 댓잎을 밟고 지나가는 서늘한 파공음이 스쳐 지나갔다.",
+            "foreshadowPlant": {
+              "id": "murim_sword",
+              "label": "검집에 숨긴 부러진 청명검"
+            },
+            "id": "murim_ch1_c1",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "부러진 청명검을 천으로 감싸 품속 검집에 숨긴다",
+                  "outcomeProse": "{hero}는 사당의 기름등불 아래에서 검날에 맺힌 핏자국을 닦아내고, 부러진 단면의 날카로움을 손끝으로 가늠했다. 단조의 결을 살피자 단순한 충돌이 아니라 강력한 내공이 검신을 비틀어 끊어 놓았음이 분명했고, {hero}는 이 부러진 명검이 훗날 진실을 가를 열쇠가 되리라 직감했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "사당의 비석 뒤에 남은 혈흔의 방향을 추적한다",
+                  "outcomeProse": "{hero}는 몸을 낮추고 이끼 낀 비석 뒤로 이어진 붉은 방울의 자취를 살폈다. 핏자국은 남쪽 죽림 깊숙한 곳으로 뻗어 있었고, 그 끝자락에 누군가 급히 내달리다 떨군 쇠못 하나가 달빛을 머금고 빛났다. {hero}는 부러진 검을 허리에 차고 차분히 안개 속으로 발을 내디뎠다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "죽림 위쪽의 기척을 향해 내공을 실어 댓잎을 튕긴다",
+                  "outcomeProse": "{hero}가 손끝의 기운을 모아 댓잎을 날리자 어둠 속에서 짧은 신음이 터져 나왔지만, 동시에 상대가 쏜 작은 표창 하나가 어깨를 스치고 지나갔다. 쓰라린 상처가 남았으나 {hero}는 놈이 서둘러 도주하며 남긴 걸음의 보폭에서 혈교 특유의 보법을 단숨에 읽어냈다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                }
+              ],
+              "prompt": "검집 속에 남은 부러진 청명검을 손에 쥔 순간, 안개 너머 대나무 숲에서 누군가의 인기척이 느껴진다. {hero}는 어떻게 첫 수를 두겠는가?"
+            },
+            "summary": "안개 낀 죽림 사당에서 부러진 청명검을 발견하고 습격자의 흔적을 쫓기 시작한다.",
+            "tensionDelta": 1,
+            "title": "부러진 청명검의 자취"
+          },
+          {
+            "draftProse": "사당을 벗어난 {hero}가 대나무 숲의 갈림길에 다다르자, 서늘한 밤안개 사이로 붉은 매화 꽃잎을 닮은 독침이 굵은 대나무 마디에 깊숙이 박혀 있는 것이 보였다. 독침 끝에서 배어 나온 검붉은 액체가 나무의 결을 까맣게 태우며 매캐한 냄새를 풍기고 있었다. 숲의 사방에서 댓가지가 휘어지는 소리가 울려 퍼지며 {hero}의 퇴로를 서서히 조여 오고 있었다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch1_c2",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "나무에 박힌 독침의 각도와 독성을 살펴 매복 위치를 역산한다",
+                  "outcomeProse": "{hero}는 숨을 죽이고 대나무 껍질을 파고든 독침의 기울기를 눈대중으로 재어 보았다. 쏘아진 각도와 검붉은 독액의 점도로 보아 암살자는 바람이 불어오는 서쪽 능선 위에 몸을 숨기고 있었으며, {hero}는 들키지 않은 채 그 사각지대로 몸을 틀어 빠져나갈 길을 확보했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 1,
+                  "inkDelta": 0,
+                  "label": "호흡을 가다듬고 안개가 깔린 낮은 도랑으로 몸을 숨긴다",
+                  "outcomeProse": "{hero}는 소리를 내지 않고 축축한 도랑의 그림자 속으로 미끄러져 들어가 지친 호흡을 고르게 가다듬었다. 머리 위로 매서운 바람이 스쳐 지나갔지만 추격자들은 차가운 안개에 시야를 가린 채 헛손질을 하며 멀어져 갔고, {hero}는 한숨을 돌리며 체력을 추슬렀다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "소맷자락으로 손을 감싼 채 매화 독침을 뽑아 챙긴다",
+                  "outcomeProse": "{hero}가 비단 소매로 손을 감싸고 대나무에서 독침을 뽑아내자, 독침 끝에 남아 있던 독기가 피부를 살짝 스쳐 손등이 얼얼하게 저려 왔다. 그러나 손바닥 위에 올려둔 매화 문양의 은침에는 혈교 밀정만이 쓰는 은밀한 각인이 새겨져 있어, {hero}는 통증을 참으며 이를 소매 깊숙이 갈무리했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "죽림 갈림길에서 독침의 자취와 사방의 포위망을 마주한 {hero}. 무엇을 확인하고 움직이겠는가?"
+            },
+            "summary": "대나무에 박힌 매화 독침을 통해 혈교 암살자의 흔적을 파악한다.",
+            "tensionDelta": 1,
+            "title": "댓잎에 스민 매화 독침"
+          },
+          {
+            "draftProse": "죽림을 빠져나가려는 찰나, 검은 복면으로 얼굴을 가린 혈교 척후병이 거친 숨결을 몰아쉬며 {hero}의 앞길을 가로막았다. 놈의 양손에는 달빛조차 삼킬 듯 시커먼 단도 두 자루가 들려 있었고, 어깨에는 방금 전 사당에서 날아온 것과 같은 매화 문양의 화살통이 매여 있었다. {hero}는 신발 밑창으로 젖은 땅을 굳게 딛고 서서 다가오는 살기를 정면으로 받아냈다.",
+            "foreshadowPlant": {
+              "id": "murim_needle",
+              "label": "척후병의 화살통에서 빼낸 매화 독침 각인"
+            },
+            "id": "murim_ch1_c3",
+            "mode": "tactical",
+            "summary": "죽림 출구에서 혈교 척후병과 맞붙어 첫 번째 실전 대결을 벌인다.",
+            "tacticalConfig": {
+              "damageOnFail": 3,
+              "enemyName": "혈교 죽림 척후병",
+              "failProse": "{hero}가 단도의 궤적을 막아 내려던 찰나, 놈이 왼손을 비틀며 찔러 넣은 이차 타격이 옆구리를 깊게 베고 지나갔다. 붉은 피가 도복 자락을 적시는 가운데 {hero}는 이를 악물고 반격의 발길질로 겨우 놈을 밀쳐낸 뒤 어둠 속으로 몸을 굴려 달아났다.",
+              "greatProse": "{hero}는 척후병이 단도를 휘두르기도 전에 품속 검집으로 놈의 손목을 정확히 내리쳐 무기를 떨어뜨렸다. 순식간에 제압당한 척후병이 비명을 지르기도 전에 {hero}가 혈도를 짚어 기절시켰고, 놈의 품에서 매화 독침이 담긴 쇠통과 조잡한 약도를 손쉽게 회수했다.",
+              "rewriteProse": "한 차례 불리했던 교차점에서 {hero}는 놈의 보폭이 오른쪽으로 쏠리는 버릇을 읽어내고 보법을 단번에 고쳐 잡았다. 역습으로 놈의 어깨를 쳐내어 쓰러뜨린 {hero}는 차분히 호흡을 정리하며 객잔을 향한 산길로 발걸음을 옮겼다.",
+              "statUsed": "prowess",
+              "successProse": "칼날과 검집이 부딪치며 맑은 쇳소리가 죽림을 울렸고, {hero}는 틈을 노려 척후병의 명치를 강하게 가격했다. 놈이 피를 토하며 뒤로 나자빠지자 {hero}는 지체하지 않고 놈의 허리춤에서 매화 문양 독침 통을 챙겨 어둠 속으로 몸을 숨겼다.",
+              "targetScore": 8,
+              "threatDesc": "혈교 척후병이 쌍단도를 엇갈려 쥐고 좁은 대나무 틈새로 번개처럼 쇄도해 온다. 막아서지 못하면 치명상을 피하기 어렵다."
+            },
+            "tensionDelta": 2,
+            "title": "죽림의 검은 그림자"
+          }
+        ],
+        "chapterNo": 1,
+        "stageLabel": "제1장 · 발단"
+      },
+      {
+        "cards": [
+          {
+            "draftProse": "안개를 뚫고 산허리의 낡은 객잔 문 앞에 다다른 {hero}는 눅눅한 소나무 판자 너머로 새어 나오는 술 냄새와 시끌벅적한 말소리를 들었다. 그러나 허름한 무명옷을 입은 문지기가 등불을 높이 들어 {hero}의 도복 자락에 묻은 마른 핏자국과 젖은 신발을 매섭게 훑어보았다. 문지기 뒤편의 문틈으로는 객잔 안쪽에서 손님들의 동태를 살피는 또 다른 눈빛이 번뜩이고 있었다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch2_c1",
+            "mode": "tactical",
+            "summary": "산중 객잔 문 앞에서 의심의 눈초리를 보내는 문지기를 말과 기지로 돌파한다.",
+            "tacticalConfig": {
+              "damageOnFail": 3,
+              "enemyName": "객잔의 깐깐한 문지기",
+              "failProse": "{hero}의 어설픈 변명에 눈치를 챈 문지기가 갑자기 몽둥이를 휘두르며 경계 호각을 불어댔다. 몽둥이 끝이 어깨를 스치며 묵직한 타박상을 입은 {hero}는 들이닥친 험상궂은 사내들을 간신히 뿌리치고 측창을 넘어 객잔 안으로 기어들어갔다.",
+              "greatProse": "{hero}는 흐트러짐 없는 미소로 허리춤의 낡은 행상패를 내보이며 강호의 뜬소문을 태연하게 읊어 대자, 문지기가 오히려 고개를 숙이며 방 안쪽 상석으로 안내했다. 의심을 완전히 거둔 문지기에게서 {hero}는 혈교 무리들이 한 식경 전 객잔을 훑고 지나갔다는 귀한 정보까지 자연스럽게 얻어냈다.",
+              "rewriteProse": "말문이 막힐 뻔한 찰나, {hero}는 취객인 척 비틀거리며 문지기의 손목에 쥔 낡은 술병을 가리켜 화제를 단번에 돌려세웠다. 경계가 느슨해진 틈을 타 은전 한 닢을 건네자 문지기는 못 이기는 척 비켜서며 {hero}를 객잔 안으로 들여보냈다.",
+              "statUsed": "wit",
+              "successProse": "{hero}가 비 오는 밤길에 멧돼지를 쫓다 옷을 버렸다며 능청스럽게 둘러대자 문지기는 잠시 눈을 가늘게 뜨더니 이내 고개를 끄덕였다. 까다로운 문턱을 무사히 넘은 {hero}는 삿갓을 눌러쓴 채 시끄러운 객잔 홀 안으로 조용히 스며들었다.",
+              "targetScore": 9,
+              "threatDesc": "문지기가 {hero}의 옷자락에 남은 혈흔과 날 선 기운을 알아채고 입장을 막아서며 날카롭게 신분을 캐묻는다."
+            },
+            "tensionDelta": 2,
+            "title": "등불 아래의 문턱"
+          },
+          {
+            "draftProse": "객잔 안쪽 구석 자리에는 밤이 깊도록 술잔을 기울이는 취객들이 웅성거리고 있었고, 술동이를 나르던 주모가 {hero}의 곁을 스치며 낮고 다급한 목소리로 속삭였다. 주모의 손에서 {hero}의 찻잔 아래로 미끄러져 들어온 것은 누렇게 바랜 비단 한 폭이었는데, 모서리가 짙은 핏자국으로 얼룩져 있었다. 홀 반대편 탁자에서는 검은 도포를 걸친 사내 둘이 취한 척 눈을 감은 채 {hero}의 손놀림을 예의주시하고 있었다.",
+            "foreshadowPlant": {
+              "id": "murim_letter",
+              "label": "객잔 주모가 건넨 피 묻은 비단 밀서"
+            },
+            "id": "murim_ch2_c2",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "비단 밀서를 소매 안으로 숨기고 주모의 눈짓이 가리키는 뒷문 쪽을 살핀다",
+                  "outcomeProse": "{hero}는 아무 일도 없다는 듯 차를 한 모금 마신 뒤 소매 끝으로 피 묻은 비단을 재빨리 거두어들였다. 주모가 고갯짓으로 가리킨 복도 끝 반쯤 열린 나무문 틈으로 혈교의 진법과 제단 위치가 적힌 짧은 암호 문구가 희미한 촛불에 비쳐 보였고, {hero}는 가슴속에 다음 행선지를 또렷이 새겼다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "취객들의 대화에 귀를 기울여 비단 밀서의 핏자국 주인을 추론한다",
+                  "outcomeProse": "{hero}는 술잔을 비우는 척 고개를 숙이고 옆 탁자 취객들이 주고받는 취중진담을 한 마디도 놓치지 않고 받아적듯 기억했다. 사흘 전 청명문의 사형이 객잔을 거쳐 북쪽 계곡으로 향했다는 말을 들은 {hero}는 비단에 남은 핏자국이 바로 사형의 것임을 확신했다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 1,
+                  "label": "검은 도포 사내들의 술병을 일부러 깨뜨려 시선을 끈 뒤 밀서를 확인한다",
+                  "outcomeProse": "{hero}가 발을 헛디딘 척 탁자를 쳐 술병을 산산조각 내자 검은 도포의 사내들이 즉시 단검을 뽑아 들며 달려들었다. 칼날이 팔뚝을 스쳐 붉은 피가 흘렀으나, 혼란에 휩싸인 홀 안에서 {hero}는 피 묻은 밀서에 적힌 제단의 좌표를 끝까지 읽어내고 뒤로 물러섰다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                }
+              ],
+              "prompt": "주모가 건넨 피 묻은 밀서와 객잔 사내들의 감시 속에서 {hero}는 어떤 방식으로 진실을 캐내겠는가?"
+            },
+            "summary": "객잔 주모로부터 피 묻은 비단 밀서를 건네받고 감시자들의 눈을 피해 단서를 확보한다.",
+            "tensionDelta": 2,
+            "title": "객잔의 밀서와 취객들"
+          },
+          {
+            "arenaConfig": {
+              "clearProse": "어둠에 잠긴 객잔 뒷마당에서 {hero}는 흩어진 비단 조각과 암호 쪽지를 모두 챙겨 담장 너머로 몸을 날렸다. 뒤쪽에서 쫓아오는 추격자들의 발걸음과 독 연기를 피해 지붕을 밟고 달린 {hero}는 마침내 북쪽 계곡을 향한 산길에 들어섰다.",
+              "enemyCount": 2,
+              "enemySpeed": 1.4,
+              "flawlessProse": "달빛조차 숨을 죽인 객잔 뒷마당에서 {hero}는 순찰 도는 혈교 암살자들의 시선과 바닥의 함정을 단 한 번도 건드리지 않고 유령처럼 통과했다. 필요한 단서를 모두 손에 넣은 {hero}는 옷자락 하나 더럽히지 않은 채 조용히 담장을 넘어 밤안개 속으로 사라졌다.",
+              "fragmentCount": 3,
+              "hazardCount": 3,
+              "hurtProse": "담장을 넘으려던 순간 어둠 속에 숨겨둔 쇠덫이 발목을 스치고 독 연기가 폐부로 스며들어 {hero}는 거친 기침을 내뱉었다. 간신히 쪽지들을 품에 쑤셔 넣은 {hero}는 피어오르는 통증을 참으며 뒷산 숲속으로 힘겹게 몸을 던졌다.",
+              "mapTheme": "어두운 객잔 뒷마당",
+              "objectiveText": "순찰하는 밀정을 피해 객잔 뒷마당에 흩어진 밀서 조각 3개를 모으고 탈출하라.",
+              "timeLimitSec": 38
+            },
+            "draftProse": "밀서의 진실이 드러나자마자 객잔의 촛불이 일제히 꺼졌고, 뒷마당으로 빠져나간 {hero}의 앞뒤로 붉은 눈빛을 번뜩이는 추격자들이 몰려들었다. 마당 곳곳에는 깨진 독항아리와 철질려가 어지럽게 널려 있어 발을 헛디디는 순간 곧바로 포위될 판이었다. {hero}는 바람에 날려 흩어진 밀서의 나머지 조각들을 주워 모으며 포위망을 뚫기로 결심했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch2_c3",
+            "mode": "arena2d",
+            "summary": "불 꺼진 객잔 뒷마당에서 밀정의 추격을 피해 밀서 조각을 회수하고 탈출한다.",
+            "tensionDelta": 2,
+            "title": "뒷마당의 암전 탈출"
+          }
+        ],
+        "chapterNo": 2,
+        "stageLabel": "제2장 · 조우"
+      },
+      {
+        "cards": [
+          {
+            "arenaConfig": {
+              "clearProse": "자욱한 안개 계곡을 가로지르며 {hero}는 독침 함정과 순찰병의 칼날 사이를 유연하게 빠져나와 표식들을 모두 수거했다. 안개가 걷히기 시작한 계곡 끝에 다다른 {hero}는 거친 숨을 고르며 저 멀리 붉은 횃불이 타오르는 혈교 외곽 요새를 응시했다.",
+              "enemyCount": 3,
+              "enemySpeed": 1.6,
+              "flawlessProse": "물안개가 자욱한 협곡에서도 {hero}의 발걸음은 댓잎 위를 걷는 학처럼 가벼웠다. 독침이 뿜어져 나오는 함정과 세 명의 순찰병을 완벽히 따돌리고 계곡의 비밀 표식을 모두 모은 {hero}는 상처 하나 없이 요새의 돌다리 앞에 섰다.",
+              "fragmentCount": 4,
+              "hazardCount": 4,
+              "hurtProse": "계곡 바위를 딛던 {hero}의 어깨에 숨어 있던 매화 독침이 스치며 어지럼증이 밀려왔고, 추격병의 검풍에 도복이 갈기갈기 찢겼다. 겨우 네 개의 표식을 손에 쥔 {hero}는 바위 뒤에 몸을 기대어 급히 지혈하며 요새로 향하는 숨은 샛길을 찾아냈다.",
+              "mapTheme": "안개 낀 독침 계곡",
+              "objectiveText": "매화 독침 함정과 순찰병을 피해 계곡의 혈교 표식 4개를 회수하라.",
+              "timeLimitSec": 40
+            },
+            "draftProse": "객잔을 벗어난 {hero}가 다다른 곳은 사방이 깎아지른 절벽과 독기로 가득한 안개 계곡이었다. 계곡의 이끼 낀 바위마다 혈교가 설치해 둔 매화 독침 발사기가 숨겨져 있었고, 검은 망토를 두른 순찰병들이 횃불을 든 채 바위 틈을 오가고 있었다. {hero}는 요새로 들어가는 암호 표식들을 챙기며 이 험준한 죽음의 계곡을 건너야만 했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch3_c1",
+            "mode": "arena2d",
+            "summary": "혈교의 독침 함정이 깔린 안개 계곡을 돌파해 암호 표식을 모은다.",
+            "tensionDelta": 2,
+            "title": "독침이 깔린 안개 계곡"
+          },
+          {
+            "draftProse": "계곡을 넘어 요새의 돌다리에 발을 올리자, 붉은 깃발 아래 버티고 선 매화 독침 사수대장이 차가운 눈으로 {hero}를 내려다보았다. 사수대장의 손목에 감긴 정교한 노궁에서는 언제든 수십 발의 매화 독침이 빗발처럼 쏟아질 듯 매서운 살기가 감돌았다. {hero}는 돌다리의 난간을 의지 삼아 숨을 길게 들이마시고 놈과의 정면 승부를 준비했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch3_c2",
+            "mode": "tactical",
+            "summary": "요새 입구를 지키는 매화 독침 사수대장과 숨 막히는 대결을 벌인다.",
+            "tacticalConfig": {
+              "damageOnFail": 4,
+              "enemyName": "매화 독침 사수대장",
+              "failProse": "{hero}가 파고들던 찰나 사수대장이 노궁의 빗장을 당기며 쏜 세 발의 독침이 허벅지와 팔을 꿰뚫고 지나갔다. 독기가 퍼지기 전 황급히 침을 뽑아낸 {hero}는 난간 아래로 몸을 날려 겨우 목숨을 건진 채 요새의 좁은 배수로로 기어들어갔다.",
+              "greatProse": "{hero}는 사수대장이 노궁의 방아쇠를 당기려는 순간, 땅바닥의 자갈을 걷어차 놈의 손목을 정확히 맞히고 이어진 신법으로 단숨에 턱을 올려쳤다. 노궁째로 부서진 사수대장이 돌다리 밑으로 나뒹굴자 {hero}는 망설임 없이 요새의 묵직한 철문을 열어젖혔다.",
+              "rewriteProse": "독침의 탄막에 갇힐 뻔한 위기에서 {hero}는 돌다리 기둥 뒤로 몸을 굽혀 놈의 시선을 가린 뒤 역풍을 이용해 모래를 흩뿌렸다. 당황한 사수대장이 빈틈을 보이자 {hero}는 지체 없이 쇄도해 놈의 가슴팍을 내리쳐 쓰러뜨리고 통과로를 확보했다.",
+              "statUsed": "prowess",
+              "successProse": "빗발처럼 날아오는 독침을 옷자락으로 쳐 내며 거리를 좁힌 {hero}는 사수대장의 노궁을 걷어차 부러뜨렸다. 무기가 사라진 놈을 제압해 기절시킨 {hero}는 허리춤의 독을 중화하는 해독환을 챙겨 요새 내부로 진입했다.",
+              "targetScore": 9,
+              "threatDesc": "사수대장이 연발 노궁을 겨누고 좁은 돌다리 위에서 독침 탄막을 펼치려 한다. 빈틈을 뚫지 못하면 벌집이 될 위기다."
+            },
+            "tensionDelta": 2,
+            "title": "사수대장의 연발 노궁"
+          },
+          {
+            "draftProse": "요새의 석실 입구에 도착한 {hero} 앞에는 기괴한 붉은 문양이 새겨진 거대한 청동 석문이 굳게 닫혀 있었다. 문 좌우의 홈에는 미세한 홈통이 파여 있었으며, 잘못 건드리면 천장에서 맹독성 화살이 쏟아지게 설계된 것이 한눈에 보였다. {hero}는 등불에 비친 석문의 흠집을 유심히 바라보며 이 관문을 열 방법을 고민했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch3_c3",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 2,
+                  "label": "죽림에서 얻은 매화 독침의 각인을 청동 석문의 홈에 맞추어 끼운다",
+                  "outcomeProse": "{hero}가 품속에서 꺼낸 매화 독침의 뒷면 각인은 석문 중앙의 움푹 파인 홈과 티끌 하나 어긋남 없이 맞물려 들어갔다. 묵직한 톱니바퀴가 돌아가는 소리와 함께 함정 장치가 모두 해제되었고, {hero}는 상처 하나 입지 않은 채 비밀 통로로 걸어 들어가며 숨겨진 내실의 약병까지 챙겼다.",
+                  "requireForeshadowId": "murim_needle",
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 0,
+                  "label": "석문 주변에 새겨진 팔괘의 순서를 계산해 수동으로 돌린다",
+                  "outcomeProse": "{hero}는 촛불을 가까이 대고 청동 문양에 마모된 손자국의 순서를 면밀히 분석해 올바른 배열을 찾아냈다. 문이 천천히 열리며 바깥의 찬 바람이 들이쳤지만, 계산에 골몰하느라 지친 {hero}는 한동안 바위에 기대어 호흡을 고른 뒤에야 발걸음을 뗄 수 있었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -2,
+                  "inkDelta": 0,
+                  "label": "내공을 끌어올려 석문의 빗장 부위를 강타해 부순다",
+                  "outcomeProse": "{hero}가 강맹한 장력을 실어 석문을 내리치자 빗장이 굉음과 함께 부서졌으나, 동시에 천장에서 떨어진 독화살 한 발이 어깨를 깊게 스치고 지나갔다. 쓰라린 어깨를 부여잡은 {hero}는 반쯤 열린 문틈을 비집고 어두운 제단 회랑으로 발을 내디뎠다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "함정이 도사린 청동 석문 앞에서 {hero}는 어떤 단서와 방법으로 문을 열겠는가?"
+            },
+            "summary": "혈교 요새의 봉인된 청동 석문을 해독하거나 강행 돌파해 암흑 제단 구역으로 진입한다.",
+            "tensionDelta": 2,
+            "title": "청동 석문의 비밀 문양"
+          }
+        ],
+        "chapterNo": 3,
+        "stageLabel": "제3장 · 시련"
+      },
+      {
+        "cards": [
+          {
+            "arenaConfig": {
+              "clearProse": "붉은 주술진이 바닥에 타오르는 회랑을 따라 {hero}는 진법의 핵심 부적들을 차례로 떼어 내며 돌파에 성공했다. 호위 무사들의 창끝을 피해 회랑 끝 계단에 올라선 {hero}는 마침내 거대한 암흑 제단이 자리한 지하 대전의 문턱에 닿았다.",
+              "enemyCount": 3,
+              "enemySpeed": 1.8,
+              "flawlessProse": "피의 진법이 사방에서 소용돌이치는 회랑이었으나, {hero}는 진눈(陣眼)이 뿜어내는 사악한 기류를 모두 피해 네 개의 부적을 단번에 회수했다. 단 한 번의 피해도 없이 진법을 무력화한 {hero}는 여유로운 몸놀림으로 지하 대전의 어둠 속으로 걸어 들어갔다.",
+              "fragmentCount": 4,
+              "hazardCount": 5,
+              "hurtProse": "진법의 붉은 기운이 폭발하며 {hero}의 발목을 붙잡았고, 회랑을 순찰하던 무사의 검날이 허리를 스쳐 깊은 상처를 남겼다. 피를 흘리면서도 네 개의 부적을 모두 찢어 낸 {hero}는 벽을 짚고 일어서며 간신히 대전으로 진입했다.",
+              "mapTheme": "혈교 진법의 붉은 회랑",
+              "objectiveText": "폭발하는 진법 장판과 호위 무사를 피해 진법 부적 4장을 회수하라.",
+              "timeLimitSec": 42
+            },
+            "draftProse": "석문을 지나자마자 {hero}의 눈앞에 핏빛 주사가 바닥을 수놓은 거대한 지하 회랑이 펼쳐졌다. 회랑 바닥에는 밟는 순간 붉은 화염과 독기를 뿜어내는 혈교의 진법이 숨 쉬듯 번쩍이고 있었고, 검은 갑옷을 걸친 호위 무사들이 무거운 미늘창을 끌며 복도를 지키고 있었다. {hero}는 진법을 깨뜨릴 핵심 부적들을 뜯어내며 이 저주받은 회랑을 통과해야 했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch4_c1",
+            "mode": "arena2d",
+            "summary": "혈교의 피의 진법이 작동하는 회랑에서 진법 부적을 회수해 진로를 연다.",
+            "tensionDelta": 3,
+            "title": "피의 진법이 숨 쉬는 회랑"
+          },
+          {
+            "draftProse": "회랑의 끝, 거대한 석조 기둥 아래에서 붉은 도포를 휘날리는 혈교의 진법 호법이 기괴한 염주를 굴리며 {hero}를 막아섰다. 호법이 입술을 달싹이자 허공에 떠 있던 붉은 구슬들이 사방으로 갈라지며 {hero}의 사지를 옭아맬 환각의 진법을 짜기 시작했다. 단순한 검술이 아닌, 진법의 허점을 꿰뚫어 봐야만 돌파할 수 있는 치열한 수 싸움의 순간이었다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch4_c2",
+            "mode": "tactical",
+            "summary": "진법의 허점을 노리는 혈교 호법과 두뇌와 기세로 맞서 싸운다.",
+            "tacticalConfig": {
+              "damageOnFail": 4,
+              "enemyName": "혈교의 진법 호법",
+              "failProse": "{hero}가 허상의 틈을 잘못 짚는 순간, 공중의 붉은 구슬이 터지며 사악한 진기가 가슴을 정면으로 강타했다. 피를 토하며 뒤로 밀려난 {hero}는 진법의 반동을 몸으로 받아낸 끝에, 간신히 호법이 방심한 틈을 타 기둥 뒤로 몸을 빼냈다.",
+              "greatProse": "{hero}는 사방에서 몰아치는 환각 속에서도 땅바닥의 그림자 방향이 어긋난 단 하나의 지점을 단번에 간파하고 부러진 칼등으로 붉은 구슬을 깨뜨렸다. 진법의 역류에 휩싸인 호법이 비명을 지르며 무릎을 꿇자 {hero}는 차갑게 고개를 돌리고 제단 아래로 내려섰다.",
+              "rewriteProse": "환각에 시야가 흐려지려던 찰나, {hero}는 숨을 멈추고 귓가에 닿는 바람의 진동만으로 진짜 호법의 위치를 다시 계산해 냈다. 곧바로 진법의 연결점을 끊어 버린 {hero}의 반격에 호법은 맥없이 쓰러졌고, 대전으로 향하는 길이 활짝 열렸다.",
+              "statUsed": "wit",
+              "successProse": "{hero}는 진법의 궤적을 머릿속으로 그려내며 붉은 구슬 두 개의 흐름을 엇갈리게 만들어 진기를 흩어 놓았다. 기세가 꺾인 호법이 당황하며 주문을 읊을 틈을 주지 않고 {hero}가 밀고 들어가 놈의 가슴을 가격해 제압했다.",
+              "targetScore": 10,
+              "threatDesc": "진법 호법이 사방에 붉은 환각 구슬을 띄워 {hero}의 정신을 교란하고, 치명적인 진기 폭발을 준비한다."
+            },
+            "tensionDelta": 3,
+            "title": "환각을 부리는 진법 호법"
+          },
+          {
+            "draftProse": "호법을 넘어 들어선 암흑 제단의 한쪽 벽면에는 청명문의 비전 검결이 피로 갈겨쓰인 채 남아 있었고, 제단 바닥에는 누군가 급히 태우려다 만 문서 뭉치가 흩어져 있었다. 불길에 그을린 제단 기둥 뒤편에서는 제단 주인이 읊조리는 음산한 기도가 들려왔으며, 이 모든 음모가 청명문 내부의 배신자와 맞닿아 있음을 암시하는 증거들이 {hero}의 눈앞에 놓여 있었다. {hero}는 마지막 대결에 앞서 제단 아래 숨겨진 진실의 한 조각을 손에 쥐어야 했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch4_c3",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 2,
+                  "inkDelta": 1,
+                  "label": "객잔 주모가 건넨 피 묻은 비단 밀서를 펴 제단의 암호와 대조한다",
+                  "outcomeProse": "{hero}가 품에서 꺼낸 피 묻은 비단 밀서의 마지막 줄을 제단 기둥에 새겨진 암호와 겹쳐 보자, 충격적인 진실이 한눈에 드러났다. 청명문 문주를 배신하고 밀정을 보낸 배후의 이름과 혈교 제단의 약점인 화혈(火穴)의 위치까지 모두 파악한 {hero}는 분노를 가라앉히고 내공을 최대로 끌어올려 상처를 치유했다.",
+                  "requireForeshadowId": "murim_letter",
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "불에 탄 문서 조각들을 긁어모아 청명문 내통자의 단서를 맞춘다",
+                  "outcomeProse": "{hero}는 재가 된 종이 사이에서 완전히 타지 않은 인장 조각 하나를 집어 들어 제단의 문양과 비교해 보았다. 비록 전체 문서는 소실되었으나 인장에 남은 반쪽 글씨만으로도 내통자의 정체를 짐작한 {hero}는 결의를 다지며 제단 위를 올려다보았다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "wit"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 1,
+                  "label": "제단 기둥의 핏자국을 따라가며 적의 내공 성질을 직접 몸으로 가늠한다",
+                  "outcomeProse": "{hero}가 벽면에 남은 검붉은 진기의 잔상을 손끝으로 짚자 남아 있던 사악한 기운이 손목을 타고 올라와 가벼운 내상을 입혔다. 그러나 상대가 사용하는 무공이 청명검법의 정수를 역행시킨 변칙 사술임을 꿰뚫어 본 {hero}는 핏물을 닦아내며 고개를 들었다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "거대한 암흑 제단 아래에서 충격적인 음모의 흔적을 마주한 {hero}. 마지막 결전 전에 무엇을 밝혀내겠는가?"
+            },
+            "summary": "제단 아래에서 청명문 배신자의 흔적과 객잔 밀서의 진실을 대조해 낸다.",
+            "tensionDelta": 3,
+            "title": "제단 아래의 배신자"
+          }
+        ],
+        "chapterNo": 4,
+        "stageLabel": "제4장 · 절정"
+      },
+      {
+        "cards": [
+          {
+            "draftProse": "검붉은 촛불이 일렁이는 거대한 암흑 제단 위, 검은 옥좌에서 천천히 일어선 혈교 부교주 흑살마군의 손에는 차가운 청명검의 반쪽 검신이 쥐어져 있었다. 마군의 입가에 서늘한 비웃음이 스치며 제단의 모든 횃불이 푸른빛으로 변했고, {hero}의 품속에서는 마치 주인을 부르듯 묵직한 진동이 울려 퍼졌다. 오랜 원한과 피의 역사가 이제 단 한 번의 부딪침으로 끝을 맺으려 하고 있었다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch5_c1",
+            "mode": "narrative",
+            "narrativeConfig": {
+              "choices": [
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 2,
+                  "inkDelta": 2,
+                  "label": "검집에 숨겨 온 부러진 청명검을 뽑아 마군이 쥔 반쪽 검신과 정면으로 마주 세운다",
+                  "outcomeProse": "{hero}가 품속 검집에서 부러진 청명검을 뽑아 들자, 마군의 손에 들린 나머지 검신과 공명하듯 맑고 거대한 검명이 지하 대전을 울렸다. 스승이 남긴 진짜 청명검의 의지가 부러진 날 끝에 깃들며 {hero}의 흐트러진 진기를 순식간에 회복시켰고, 당황한 마군의 눈빛이 흔들리는 순간 승기는 이미 {hero}에게로 기울었다.",
+                  "requireForeshadowId": "murim_sword",
+                  "statCheck": null
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": 0,
+                  "inkDelta": 1,
+                  "label": "마군이 쥔 검의 결을 노려보며 청명문 비전 보법으로 선제 거리를 잡는다",
+                  "outcomeProse": "{hero}는 마군의 손에 들린 반쪽 검이 지나치게 무겁다는 점을 간파하고, 가벼운 보법으로 제단의 촛불 그림자를 밟으며 사각지대로 파고들었다. 마군이 검을 휘두르기 전 유리한 고지를 선점한 {hero}는 차분히 숨을 고르며 일합의 기회를 노렸다.",
+                  "requireForeshadowId": null,
+                  "statCheck": "prowess"
+                },
+                {
+                  "giveForeshadow": null,
+                  "hpDelta": -1,
+                  "inkDelta": 0,
+                  "label": "마군의 도발에 맞서 제단의 기둥을 등지고 침착하게 방어 태세를 갖춘다",
+                  "outcomeProse": "마군이 뿜어내는 압도적인 살기가 제단 전체를 뒤흔들며 {hero}의 호흡을 거칠게 억눌러 어깨의 옛 상처가 터져 나왔다. 그러나 {hero}는 한 걸음도 물러서지 않고 두 발을 석판에 굳게 박은 채 놈의 첫 번째 검격을 정면으로 기다렸다.",
+                  "requireForeshadowId": null,
+                  "statCheck": null
+                }
+              ],
+              "prompt": "암흑 제단 위, 흑살마군과 마주 선 마지막 순간. {hero}는 어떤 기세와 패를 꺼내어 결전을 시작하겠는가?"
+            },
+            "summary": "암흑 제단 위에서 혈교 부교주 흑살마군과 마주 서며 마지막 결전의 서막을 연다.",
+            "tensionDelta": 3,
+            "title": "흑살마군과의 대면"
+          },
+          {
+            "draftProse": "흑살마군이 검은 도포를 휘날리며 제단 위에서 뛰어오르자, 부러진 청명검의 나머지 반쪽이 거대한 핏빛 검기를 머금고 {hero}의 정수리를 향해 내리꽂혔다. 사방의 돌기둥이 검압에 깎여 나가며 먼지가 폭풍처럼 일었고, 죽음의 그림자가 코앞까지 다가왔다. {hero}는 생애 모든 내공과 기예를 단 한 점에 모아 마군의 맹공을 정면으로 받아쳤다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch5_c2",
+            "mode": "tactical",
+            "summary": "혈교 부교주 흑살마군과 생사를 건 최종 결전을 치른다.",
+            "tacticalConfig": {
+              "damageOnFail": 5,
+              "enemyName": "혈교 부교주 흑살마군",
+              "failProse": "마군의 핏빛 검기가 {hero}의 방어를 뚫고 가슴을 깊게 가르며 제단 아래로 내동댕이쳤다. 입안 가득 피 맛이 고였으나 {hero}는 마지막 힘을 쥐어짜 제단의 중심 촛대를 무너뜨려 마군의 시야를 가린 채 놈의 심장에 비수를 꽂아 넣었다.",
+              "greatProse": "{hero}의 손끝에서 터져 나온 진기가 마군의 사악한 검기를 두 동강 내더니, 놈의 가슴 한가운데를 꿰뚫고 제단 석판까지 산산이 부수어 놓았다. 믿을 수 없다는 듯 눈을 크게 뜬 흑살마군이 부러진 검을 놓치며 쓰러지자, 지하 대전을 짓누르던 어둠의 기운이 일순간에 흩어졌다.",
+              "rewriteProse": "거대한 검압에 밀려 무너지려던 바로 그 찰나, {hero}는 마군의 검이 내려찍히는 힘을 그대로 흘려보내 제단 중앙의 화로와 부딪치게 만들었다. 불꽃이 사방으로 튀며 마군이 멈칫한 틈을 파고든 {hero}의 일격이 놈의 단전을 정확히 꿰뚫어 최종 승리를 거머쥐었다.",
+              "statUsed": "prowess",
+              "successProse": "수십 합이 오가는 혈투 끝에 {hero}는 마군의 사술에 빈틈이 생기는 순간을 놓치지 않고 놈의 손목을 부러뜨리며 치명적인 일격을 꽂아 넣었다. 피를 토하며 뒤로 넘어진 흑살마군이 제단 아래로 굴러떨어지자, {hero}는 거친 숨을 몰아쉬며 마침내 복수와 진실의 마침표를 찍었다.",
+              "targetScore": 11,
+              "threatDesc": "흑살마군이 혈교의 금지된 마공과 핏빛 검기를 동시에 펼쳐 제단 전체를 무너뜨릴 기세로 덮쳐 온다."
+            },
+            "tensionDelta": 4,
+            "title": "암흑 제단의 최종 결전"
+          },
+          {
+            "arenaConfig": {
+              "clearProse": "거대한 바위가 천장에서 쏟아지는 가운데 {hero}는 남은 단서와 유품들을 품에 꼭 안고 무너지는 출구로 몸을 던졌다. 등 뒤에서 암흑 제단이 완전히 무너져 내리는 굉음이 울려 퍼졌고, {hero}는 차가운 밤바람과 새벽빛이 스며드는 죽림 밖으로 마침내 걸어 나왔다.",
+              "enemyCount": 4,
+              "enemySpeed": 2.0,
+              "flawlessProse": "제단 전체가 땅속으로 꺼져 들어가는 아수라장 속에서도 {hero}는 흔들림 없는 신법으로 떨어지는 낙석과 잔당들의 마지막 발악을 완벽히 따돌렸다. 모든 증거와 청명검의 진실을 온전히 지켜낸 {hero}가 동트는 죽림의 언덕에 서자, 밤새 짙었던 안개가 햇살 아래 거짓말처럼 걷혀 나갔다.",
+              "fragmentCount": 5,
+              "hazardCount": 6,
+              "hurtProse": "무너지는 기둥 파편에 어깨를 부딪치고 잔당의 마지막 칼날이 등을 스쳤으나, {hero}는 끝까지 품속의 진실을 놓지 않고 출구 빛을 향해 기어 나왔다. 피투성이가 된 채 새벽 이슬이 맺힌 풀밭에 쓰러진 {hero}의 얼굴 위로 차갑지만 상쾌한 아침 햇살이 내려앉았다.",
+              "mapTheme": "붕괴하는 암흑 제단",
+              "objectiveText": "낙석과 혈교 잔당의 마지막 저지를 뚫고 청명문의 유품 5개를 챙겨 제단을 탈출하라.",
+              "timeLimitSec": 45
+            },
+            "draftProse": "흑살마군이 쓰러지면서 제단의 중심을 받치던 혈주(血柱)가 깨어지자, 거대한 지하 대전 전체가 지진처럼 요동치며 무너져 내리기 시작했다. 갈라진 바닥 틈으로 붉은 용암 같은 독수가 솟구치고, 살아남은 혈교 잔당들이 미친 듯이 출구를 막아서며 {hero}를 붙잡으려 달려들었다. {hero}는 흩어진 청명문의 유품과 진실의 기록들을 모아 동트기 전 이 지옥에서 반드시 살아 나가야 했다.",
+            "foreshadowPlant": null,
+            "id": "murim_ch5_c3",
+            "mode": "arena2d",
+            "summary": "무너지는 암흑 제단에서 청명문의 유품을 회수하고 혈교 잔당을 피해 탈출한다.",
+            "tensionDelta": 2,
+            "title": "붕괴하는 제단의 새벽빛"
+          }
+        ],
+        "chapterNo": 5,
+        "stageLabel": "제5장 · 결말"
+      }
+    ],
+    "id": "murim",
+    "openingPrologue": "안개가 사위를 삼킨 깊은 밤, 대나무 숲을 스치는 서늘한 바람 속에 피비린내가 실려 왔다. 한때 정파의 자랑이었던 청명문이 하룻밤 사이 자취를 감춘 뒤, 강호에는 주인 잃은 명검이 부러진 채 밤길을 떠돈다는 흉흉한 소문만이 감돌았다. 부러진 검끝에 얽힌 배신과 혈교의 음모를 쫓아 마침내 안개 낀 죽림에 발을 들인 {hero}의 앞길에, 달빛 아래 감춰진 잔혹한 진실이 서서히 모습을 드러내고 있었다.",
+    "protagonistPresets": [
+      {
+        "desc": "몰락한 청명문의 살아남은 제자. 부러진 검의 원한을 갚기 위해 어둠 속으로 걸어 들어갔다.",
+        "hp": 16,
+        "ink": 4,
+        "name": "백운현",
+        "prowess": 3,
+        "wit": 2
+      },
+      {
+        "desc": "강호의 암호와 밀서를 해독하는 떠돌이 문사. 날카로운 눈썰미로 혈교의 자취를 쫓는다.",
+        "hp": 14,
+        "ink": 5,
+        "name": "설아영",
+        "prowess": 2,
+        "wit": 4
+      },
+      {
+        "desc": "밤길을 떠돌며 험한 일을 도맡아 온 무명 낭인. 묵직한 기세로 앞길을 가로막는 적을 베어 넘긴다.",
+        "hp": 18,
+        "ink": 3,
+        "name": "적무성",
+        "prowess": 4,
+        "wit": 1
+      }
+    ],
+    "subtitle": "안개 낀 죽림과 부러진 명검, 객잔의 밀서가 얽힌 동양 무협 기담",
+    "themePalette": {
+      "accent": "#D4A34E",
+      "bg": "#141D1B",
+      "enemy": "#B84040",
+      "wall": "#2B3F3A"
+    },
+    "title": "월하검객록",
+    "titleTemplates": [
+      "{hero}의 월하검객록",
+      "안개 낀 죽림과 {hero}의 부러진 검",
+      "{hero}, 혈교의 암흑 제단을 베다",
+      "비단 밀서와 {hero}의 마지막 밤",
+      "달빛 아래 {hero}가 남긴 검명"
+    ]
+  }
+];
+
+
+// === src/core/proseStitcher.js ===
+// 문단 결합, 토큰 치환, 자동 제목 및 완결 문장 생성
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function applyTokens(text, heroName) {
+    const safeHero = heroName || "주인공";
+    return String(text || "").replace(/\{hero\}/g, safeHero);
+  }
+
+  function appendParagraph(state, chapterNo, stageLabel, rawText, badge, isPayoff) {
+    const text = applyTokens(rawText, state.heroName);
+    state.paragraphs.push({
+      chapterNo: chapterNo,
+      stageLabel: stageLabel,
+      text: text,
+      badge: badge || null,
+      isPayoff: Boolean(isPayoff),
+    });
+  }
+
+  function appendBridgeIfNeeded(state, nextChapterNo) {
+    const bridges = [
+      "잉크가 채 마르기도 전에, 다음 장의 페이지가 저절로 넘어가기 시작했다.",
+      "숨 가쁘게 이어진 사건의 여운이 잦아들 무렵, 새로운 그림자가 문장 너머에서 고개를 들었다.",
+      "이 모든 선택이 향하는 끝은 점점 선명해지고 있었다. 이제 돌이킬 수 없는 전환점이었다.",
+      "마지막 마침표가 눈앞에 어른거렸다. 지금까지 쌓아 온 모든 단서와 상처가 한 줄기로 모였다.",
+    ];
+    const line = bridges[(nextChapterNo - 2) % bridges.length];
+    if (line && nextChapterNo >= 2 && nextChapterNo <= 5) {
+      state.paragraphs.push({
+        chapterNo: nextChapterNo,
+        stageLabel: "",
+        text: line,
+        badge: null,
+        isPayoff: false,
+      });
+    }
+  }
+
+  function finalizeEpilogue(state) {
+    if (state.isDead) {
+      appendParagraph(
+        state,
+        state.chapterIndex + 1,
+        "비극적 절필",
+        `결국 {hero}의 심장 박동이 멈춤과 동시에, 원고지 위를 달리던 만년필 촉도 뚝 부러졌다. 미처 닫히지 못한 마지막 문장 위에 검은 잉크 방울만이 묵직한 침묵처럼 번져 나갔다.`,
+        "주인공 사망 · 미완의 유작",
+        false
+      );
+    } else if (state.foreshadowsPaidOff.length > 0) {
+      appendParagraph(
+        state,
+        state.maxChapters + 1,
+        "완결 · 에필로그",
+        `처음부터 심어 두었던 모든 기이한 단서들이 마침내 하나의 완벽한 고리로 맞물렸다. {hero}은(는) 자신이 살아온 이 치열한 이야기 끝에 조용히 마침표를 찍었고, 원고지의 마지막 줄은 황금빛으로 굳어 영원한 기록이 되었다.`,
+        "복선 완결",
+        true
+      );
+    } else {
+      appendParagraph(
+        state,
+        state.maxChapters + 1,
+        "완결 · 에필로그",
+        `수많은 선택과 위기를 정면으로 돌파한 {hero}은(는) 드디어 긴 여정의 끝에 다다랐다. 비록 모든 수수께끼가 풀린 것은 아니었으나, 잉크로 써 내려간 생생한 생존의 기록은 한 권의 소설로 온전히 남았다.`,
+        "탈고 완료",
+        false
+      );
+    }
+  }
+
+  function generateTitle(state, genre) {
+    if (state.customTitle && state.customTitle.trim()) {
+      return state.customTitle.trim();
+    }
+    const templates = (genre && genre.titleTemplates) || ["{hero}의 기록"];
+    const seed =
+      state.paragraphs.length +
+      state.foreshadowsPaidOff.length * 3 +
+      state.stats.tension;
+    const raw = templates[seed % templates.length];
+    const base = applyTokens(raw, state.heroName);
+    return state.isDead ? `${base} (미완의 유작)` : base;
+  }
+
+  function toPlainText(novelRecord) {
+    const lines = [
+      `제목: ${novelRecord.title}`,
+      `장르: ${novelRecord.genreTitle} | 작가: ${novelRecord.penName} | 주인공: ${novelRecord.heroName}`,
+      `문학 비평 점수: ${novelRecord.evaluation.totalScore}점 (${novelRecord.evaluation.grade}등급 · ${novelRecord.evaluation.gradeTitle})`,
+      "============================================================",
+      "",
+    ];
+    let lastStage = "";
+    novelRecord.paragraphs.forEach((p) => {
+      if (p.stageLabel && p.stageLabel !== lastStage) {
+        lines.push(`[ ${p.stageLabel} ]`);
+        lastStage = p.stageLabel;
+      }
+      lines.push(p.text);
+      lines.push("");
+    });
+    lines.push("============================================================");
+    lines.push("[작품 평론 요약]");
+    (novelRecord.evaluation.critics || []).forEach((c) => {
+      lines.push(`- ${c.name}: ${c.comment}`);
+    });
+    return lines.join("\n");
+  }
+
+  function toMarkdown(novelRecord) {
+    const lines = [
+      `# ${novelRecord.title}`,
+      "",
+      `- **장르**: ${novelRecord.genreTitle}`,
+      `- **작가**: ${novelRecord.penName} · **주인공**: ${novelRecord.heroName}`,
+      `- **평가**: **${novelRecord.evaluation.totalScore}점 / 100점** (${novelRecord.evaluation.grade} · ${novelRecord.evaluation.gradeTitle})`,
+      "",
+      "---",
+      "",
+    ];
+    let lastStage = "";
+    novelRecord.paragraphs.forEach((p) => {
+      if (p.stageLabel && p.stageLabel !== lastStage) {
+        lines.push(`## ${p.stageLabel}`);
+        lines.push("");
+        lastStage = p.stageLabel;
+      }
+      lines.push(p.text);
+      lines.push("");
+    });
+    lines.push("---");
+    lines.push("## 문학 비평 성적표");
+    (novelRecord.evaluation.axes || []).forEach((a) => {
+      lines.push(`- **${a.name}**: ${a.score} / ${a.max}`);
+    });
+    lines.push("");
+    (novelRecord.evaluation.critics || []).forEach((c) => {
+      lines.push(`> **${c.name}**: "${c.comment}"`);
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  ns.ProseStitcher = {
+    applyTokens,
+    appendParagraph,
+    appendBridgeIfNeeded,
+    finalizeEpilogue,
+    generateTitle,
+    toPlainText,
+    toMarkdown,
+  };
+})(window.Inkbound);
+
+
+// === src/core/state.js ===
+// 런 상태 관리, 로컬 서재 저장소, URL 해시 직렬화
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const LIBRARY_KEY = "inkbound_library_v1";
+  const GAS_URL_KEY = "inkbound_gas_webapp_url_v1";
+
+  function createRunState(genre, preset, heroName, penName) {
+    const cleanHero = (heroName || "").trim() || "서진";
+    const cleanPen = (penName || "").trim() || "익명의 작가";
+
+    return {
+      runId: "run_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      createdAt: new Date().toISOString(),
+      genreId: genre.id,
+      genreTitle: genre.title,
+      themePalette: genre.themePalette,
+      heroName: cleanHero,
+      penName: cleanPen,
+      presetName: preset.name,
+      customTitle: "",
+      chapterIndex: 0,
+      maxChapters: genre.chapters.length,
+      phase: "choose_card", // choose_card | playing_mode | finished
+      activeCard: null,
+      isDead: false,
+      stats: {
+        hp: preset.hp,
+        maxHp: preset.hp,
+        ink: preset.ink,
+        maxInk: preset.ink + 3,
+        prowess: preset.prowess,
+        wit: preset.wit,
+        tension: 12,
+      },
+      paragraphs: [
+        {
+          chapterNo: 0,
+          stageLabel: "서문",
+          text: ns.ProseStitcher.applyTokens(genre.openingPrologue, cleanHero),
+          badge: null,
+          isPayoff: false,
+        },
+      ],
+      tensionHistory: [12],
+      foreshadowsPlanted: [], // {id, label, chapterNo}
+      foreshadowsPaidOff: [], // {id, label, chapterNo}
+      rewritesUsed: 0,
+      modeHistory: [],
+      tacticalStats: { attempts: 0, wins: 0, greats: 0 },
+      arenaStats: { attempts: 0, clears: 0, flawless: 0, fragmentsCollected: 0, fragmentsTotal: 0 },
+      highRiskCount: 0,
+    };
+  }
+
+  function plantForeshadow(state, fp, chapterNo) {
+    if (!fp || !fp.id || !fp.label) return false;
+    const exists = state.foreshadowsPlanted.some((item) => item.id === fp.id);
+    if (!exists) {
+      state.foreshadowsPlanted.push({
+        id: fp.id,
+        label: fp.label,
+        chapterNo: chapterNo,
+      });
+      return true;
+    }
+    return false;
+  }
+
+  function hasForeshadow(state, id) {
+    return Boolean(id) && state.foreshadowsPlanted.some((item) => item.id === id);
+  }
+
+  function payOffForeshadow(state, id, chapterNo) {
+    if (!id) return null;
+    const found = state.foreshadowsPlanted.find((item) => item.id === id);
+    if (!found) return null;
+    if (!state.foreshadowsPaidOff.some((item) => item.id === id)) {
+      state.foreshadowsPaidOff.push({
+        id: found.id,
+        label: found.label,
+        chapterNo: chapterNo,
+      });
+    }
+    return found;
+  }
+
+  function applyStatDelta(state, hpDelta, inkDelta) {
+    if (typeof hpDelta === "number" && hpDelta !== 0) {
+      state.stats.hp = Math.max(0, Math.min(state.stats.maxHp, state.stats.hp + hpDelta));
+    }
+    if (typeof inkDelta === "number" && inkDelta !== 0) {
+      state.stats.ink = Math.max(0, Math.min(state.stats.maxInk, state.stats.ink + inkDelta));
+    }
+    if (state.stats.hp <= 0) {
+      state.isDead = true;
+    }
+  }
+
+  function loadLibrary() {
+    try {
+      const raw = localStorage.getItem(LIBRARY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveToLibrary(novelRecord) {
+    const list = loadLibrary();
+    const filtered = list.filter((item) => item.id !== novelRecord.id);
+    filtered.unshift(novelRecord);
+    try {
+      localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 40)));
+    } catch (_) {
+      // 스토리지 용량 제한 시 가장 오래된 항목 제거 후 재시도
+      localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 15)));
+    }
+    return filtered;
+  }
+
+  function getGasUrl() {
+    try {
+      return localStorage.getItem(GAS_URL_KEY) || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function setGasUrl(url) {
+    try {
+      localStorage.setItem(GAS_URL_KEY, (url || "").trim());
+    } catch (_) {}
+  }
+
+  // UTF-8 Base64URL 직렬화 (URL 공유용)
+  function encodeNovelToHash(novelRecord) {
+    const payload = {
+      v: 1,
+      id: novelRecord.id,
+      title: novelRecord.title,
+      penName: novelRecord.penName,
+      heroName: novelRecord.heroName,
+      genreTitle: novelRecord.genreTitle,
+      createdAt: novelRecord.createdAt,
+      score: novelRecord.evaluation.totalScore,
+      grade: novelRecord.evaluation.grade,
+      gradeTitle: novelRecord.evaluation.gradeTitle,
+      axes: novelRecord.evaluation.axes,
+      critics: novelRecord.evaluation.critics,
+      paragraphs: novelRecord.paragraphs.map((p) => ({
+        s: p.stageLabel,
+        t: p.text,
+        b: p.badge || "",
+        p: Boolean(p.isPayoff),
+      })),
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeNovelFromHash(hashStr) {
+    try {
+      const clean = (hashStr || "").replace(/^#story=/, "");
+      if (!clean) return null;
+      const b64 = clean.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      return {
+        id: data.id || "shared_" + Date.now(),
+        title: data.title || "공유받은 소설",
+        penName: data.penName || "작가 미상",
+        heroName: data.heroName || "주인공",
+        genreTitle: data.genreTitle || "단편 소설",
+        createdAt: data.createdAt || new Date().toISOString(),
+        paragraphs: (data.paragraphs || []).map((p, idx) => ({
+          chapterNo: idx,
+          stageLabel: p.s || "",
+          text: p.t || "",
+          badge: p.b || null,
+          isPayoff: Boolean(p.p),
+        })),
+        evaluation: {
+          totalScore: data.score || 0,
+          grade: data.grade || "B",
+          gradeTitle: data.gradeTitle || "공유 원고",
+          axes: data.axes || [],
+          critics: data.critics || [],
+        },
+        isSharedView: true,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  ns.State = {
+    createRunState,
+    plantForeshadow,
+    hasForeshadow,
+    payOffForeshadow,
+    applyStatDelta,
+    loadLibrary,
+    saveToLibrary,
+    getGasUrl,
+    setGasUrl,
+    encodeNovelToHash,
+    decodeNovelFromHash,
+  };
+})(window.Inkbound);
+
+
+// === src/core/evaluator.js ===
+// 자체 5축 문학 비평 채점 시스템 (API 키 없이 100% 로컬 동작)
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, Math.round(val)));
+  }
+
+  function evaluateRun(state) {
+    const completedChapters = state.isDead
+      ? state.chapterIndex
+      : Math.min(state.maxChapters, state.chapterIndex);
+
+    // 1. 기승전결 구조미 (25점)
+    let structureScore = completedChapters * 4; // 완주 시 20점
+    if (!state.isDead && completedChapters >= 5) {
+      // 긴장도가 전반보다 후반에 높으면 구조 가산점
+      const hist = state.tensionHistory;
+      const peak = Math.max.apply(null, hist);
+      if (peak >= 50) structureScore += 5;
+      else structureScore += 3;
+    }
+    structureScore = clamp(structureScore, 4, 25);
+
+    // 2. 복선 회수율 (25점)
+    const plantedCnt = state.foreshadowsPlanted.length;
+    const paidCnt = state.foreshadowsPaidOff.length;
+    let foreshadowScore = 10; // 복선 미활용 기본 구조 점수
+    if (plantedCnt > 0) {
+      const ratio = paidCnt / plantedCnt;
+      foreshadowScore = 8 + Math.round(ratio * 13) + Math.min(4, paidCnt * 2);
+    }
+    foreshadowScore = clamp(foreshadowScore, 5, 25);
+
+    // 3. 개연성 (20점) — '잉크로 문장 고쳐쓰기' 남발 시 감점
+    let plausibilityScore = 20 - state.rewritesUsed * 2;
+    if (state.modeHistory.includes("narrative") && state.modeHistory.includes("tactical")) {
+      plausibilityScore += 1;
+    }
+    plausibilityScore = clamp(plausibilityScore, 6, 20);
+
+    // 4. 극적 긴장감 (15점)
+    const tensionBonus = Math.round((state.stats.tension / 100) * 10);
+    const riskBonus = Math.min(5, state.highRiskCount * 2 + (state.stats.hp <= 5 ? 2 : 0));
+    const tensionScore = clamp(tensionBonus + riskBonus, 4, 15);
+
+    // 5. 주인공 활약도 (15점)
+    let actionScore = 7;
+    if (state.tacticalStats.attempts > 0) {
+      actionScore += Math.round((state.tacticalStats.wins / state.tacticalStats.attempts) * 4);
+      actionScore += Math.min(2, state.tacticalStats.greats);
+    } else {
+      actionScore += 2;
+    }
+    if (state.arenaStats.attempts > 0) {
+      actionScore += Math.round((state.arenaStats.clears / state.arenaStats.attempts) * 3);
+      if (state.arenaStats.flawless > 0) actionScore += 2;
+    } else {
+      actionScore += 2;
+    }
+    actionScore = clamp(actionScore, 4, 15);
+
+    const totalScore = structureScore + foreshadowScore + plausibilityScore + tensionScore + actionScore;
+
+    let grade = "C";
+    let gradeTitle = "실험적 습작";
+    if (state.isDead) {
+      grade = "미완";
+      gradeTitle = "비극적 절필";
+    } else if (totalScore >= 90) {
+      grade = "S";
+      gradeTitle = "불멸의 걸작";
+    } else if (totalScore >= 78) {
+      grade = "A";
+      gradeTitle = "베스트셀러 화제작";
+    } else if (totalScore >= 65) {
+      grade = "B";
+      gradeTitle = "탄탄한 가작";
+    }
+
+    const critics = buildCritics(state, {
+      totalScore,
+      structureScore,
+      foreshadowScore,
+      plausibilityScore,
+      tensionScore,
+      actionScore,
+    });
+
+    return {
+      totalScore,
+      grade,
+      gradeTitle,
+      axes: [
+        { name: "기승전결 구조미", score: structureScore, max: 25, desc: "5장의 기승전결과 서사 완결성" },
+        { name: "복선 회수율", score: foreshadowScore, max: 25, desc: `심은 복선 ${plantedCnt}건 중 ${paidCnt}건 회수` },
+        { name: "개연성", score: plausibilityScore, max: 20, desc: `잉크 고쳐쓰기 ${state.rewritesUsed}회 사용` },
+        { name: "극적 긴장감", score: tensionScore, max: 15, desc: `최종 긴장도 ${state.stats.tension}%` },
+        { name: "주인공 활약도", score: actionScore, max: 15, desc: "전술 돌파 및 2D 현실 무대 생존력" },
+      ],
+      critics,
+    };
+  }
+
+  function buildCritics(state, s) {
+    const hero = state.heroName;
+    const critics = [];
+
+    // 1. 문예 비평가
+    if (state.isDead) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `${hero}의 비극적인 퇴장으로 완결에는 이르지 못했으나, 꺾여 버린 여백 자체가 독자에게 짙은 잔상을 남기는 미완의 수작입니다.`,
+      });
+    } else if (s.foreshadowScore >= 21) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `초반에 흩뿌린 복선들을 후반부 결정적 순간에 회수해 내는 솜씨가 탁월합니다. 서사적 설계가 매우 정교합니다.`,
+      });
+    } else if (s.plausibilityScore <= 14) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `위기마다 작가의 개입(문장 고쳐쓰기)이 잦아 데우스 엑스 마키나처럼 느껴지는 대목이 있습니다. 다음 집필에서는 필연성을 조금 더 믿어 보세요.`,
+      });
+    } else {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `기승전결의 호흡이 흐트러지지 않고 매끄럽게 이어집니다. 조금 더 대담한 복선 배치를 더한다면 평단의 극찬을 받을 것입니다.`,
+      });
+    }
+
+    // 2. 웹소설 편집장
+    if (s.tensionScore >= 12) {
+      critics.push({
+        name: "웹소설 편집장 강태오",
+        comment: `페이지 터너 그 자체! 매 장 긴장감이 치솟아 다음 화 결제 버튼이 절로 눌리는 구조입니다. 당장 연재 계약을 제안하고 싶네요.`,
+      });
+    } else {
+      critics.push({
+        name: "웹소설 편집장 강태오",
+        comment: `안정적인 전개는 좋지만 독자의 심장을 쥐고 흔드는 과감한 위기 카드를 한두 번 더 던져 보셨으면 더욱 폭발력이 컸을 겁니다.`,
+      });
+    }
+
+    // 3. 열혈 독자
+    if (state.arenaStats.flawless > 0) {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `${hero}이(가) 현실 무대에서 단 한 대도 안 맞고 파편을 싹 쓸어 나올 때 소름 돋았습니다! 이 장면만 열 번 다시 읽었어요.`,
+      });
+    } else if (state.tacticalStats.greats > 0) {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `주사위 대성공이 터지면서 ${hero}이(가) 판을 뒤집는 장면이 진짜 통쾌했습니다. 2부 외전도 꼭 써주세요!`,
+      });
+    } else {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `${hero}이(가) 상처 입으면서도 끝까지 버텨 내는 모습이 현실감 있어서 몰입됐어요. 별점 5개 남기고 갑니다!`,
+      });
+    }
+
+    return critics;
+  }
+
+  ns.Evaluator = {
+    evaluateRun,
+  };
+})(window.Inkbound);
+
+
+// === src/modes/narrativeMode.js ===
+// 모드 3: 서사 · 복선 어드벤처 모드
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function render(container, state, card, onComplete) {
+    const cfg = card.narrativeConfig || { prompt: "", choices: [] };
+    const chNo = state.chapterIndex + 1;
+
+    container.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.className = "stage-heading";
+    heading.textContent = `서사 분기 · ${card.title}`;
+    container.appendChild(heading);
+
+    const promptEl = document.createElement("p");
+    promptEl.className = "stage-sub";
+    promptEl.textContent = ns.ProseStitcher.applyTokens(cfg.prompt, state.heroName);
+    container.appendChild(promptEl);
+
+    const list = document.createElement("div");
+    list.className = "choice-list";
+
+    (cfg.choices || []).forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+
+      const reqId = choice.requireForeshadowId;
+      const hasReq = !reqId || ns.State.hasForeshadow(state, reqId);
+      if (reqId && hasReq) {
+        btn.classList.add("payoff-choice");
+      }
+      if (!hasReq) {
+        btn.disabled = true;
+      }
+
+      const titleSpan = document.createElement("strong");
+      titleSpan.textContent = ns.ProseStitcher.applyTokens(choice.label, state.heroName);
+      btn.appendChild(titleSpan);
+
+      const metaParts = [];
+      if (reqId) {
+        if (hasReq) {
+          metaParts.push("★ 보유한 복선 회수 가능 (보너스 점수 및 영감 +1)");
+        } else {
+          metaParts.push("🔒 잠김: 이전 장에서 관련 복선을 심지 않았습니다");
+        }
+      }
+      if (choice.giveForeshadow && choice.giveForeshadow.label) {
+        metaParts.push(`복선 획득: ${choice.giveForeshadow.label}`);
+      }
+      if (choice.statCheck === "prowess") {
+        metaParts.push(`기백(${state.stats.prowess}) 참고`);
+      } else if (choice.statCheck === "wit") {
+        metaParts.push(`지략(${state.stats.wit}) 참고`);
+      }
+      if (choice.hpDelta) {
+        metaParts.push(`체력 ${choice.hpDelta > 0 ? "+" + choice.hpDelta : choice.hpDelta}`);
+      }
+      if (choice.inkDelta) {
+        metaParts.push(`영감 ${choice.inkDelta > 0 ? "+" + choice.inkDelta : choice.inkDelta}`);
+      }
+
+      if (metaParts.length > 0) {
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "choice-meta";
+        metaSpan.textContent = metaParts.join(" · ");
+        btn.appendChild(metaSpan);
+      }
+
+      btn.addEventListener("click", () => {
+        let hpDelta = Number(choice.hpDelta || 0);
+        let inkDelta = Number(choice.inkDelta || 0);
+        let badge = null;
+        let isPayoff = false;
+
+        if (reqId && hasReq) {
+          const paid = ns.State.payOffForeshadow(state, reqId, chNo);
+          inkDelta += 1;
+          isPayoff = true;
+          badge = paid ? `복선 회수: ${paid.label}` : "복선 회수";
+        } else if (choice.giveForeshadow && choice.giveForeshadow.id) {
+          const planted = ns.State.plantForeshadow(state, choice.giveForeshadow, chNo);
+          if (planted) {
+            badge = `복선 심기: ${choice.giveForeshadow.label}`;
+          }
+        }
+
+        // 스탯 체크 보너스 (유리한 스탯이면 피해 완화 또는 영감 +1)
+        let extraNote = "";
+        if (choice.statCheck === "prowess" || choice.statCheck === "wit") {
+          const statVal = state.stats[choice.statCheck] || 0;
+          if (statVal >= 3) {
+            if (hpDelta < 0) hpDelta += 1;
+            else inkDelta += 1;
+            extraNote = ` 특출난 ${choice.statCheck === "prowess" ? "기백" : "지략"} 덕분에 한결 유리하게 국면을 넘겼다.`;
+          }
+        }
+
+        ns.State.applyStatDelta(state, hpDelta, inkDelta);
+        onComplete({
+          prose: (choice.outcomeProse || "") + extraNote,
+          badge,
+          isPayoff,
+        });
+      });
+
+      list.appendChild(btn);
+    });
+
+    container.appendChild(list);
+  }
+
+  ns.NarrativeMode = { render };
+})(window.Inkbound);
+
+
+// === src/modes/tacticalMode.js ===
+// 모드 1: 카드 · 스탯 · 주사위 전술 판정 + '잉크로 문장 고쳐쓰기'
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function roll2d6() {
+    const d1 = Math.floor(Math.random() * 6) + 1;
+    const d2 = Math.floor(Math.random() * 6) + 1;
+    return [d1, d2];
+  }
+
+  function render(container, state, card, onComplete) {
+    const cfg = card.tacticalConfig || {};
+    const statKey = cfg.statUsed === "wit" ? "wit" : "prowess";
+    const statLabel = statKey === "wit" ? "지략" : "기백";
+    const statVal = state.stats[statKey] || 2;
+    const baseTarget = Number(cfg.targetScore || 9);
+
+    let selectedStance = "standard"; // aggressive | standard | cautious
+    let hasRolled = false;
+    let currentRoll = null;
+
+    function getStanceMod() {
+      if (selectedStance === "aggressive") return 1;
+      if (selectedStance === "cautious") return -1;
+      return 0;
+    }
+
+    function computeDamage() {
+      const baseDmg = Number(cfg.damageOnFail || 4);
+      if (selectedStance === "aggressive") return baseDmg + 2;
+      if (selectedStance === "cautious") return Math.max(1, Math.ceil(baseDmg / 2));
+      return baseDmg;
+    }
+
+    function draw() {
+      container.innerHTML = "";
+
+      const heading = document.createElement("h3");
+      heading.className = "stage-heading";
+      heading.textContent = `전술 위기 · ${cfg.enemyName || card.title}`;
+      container.appendChild(heading);
+
+      const desc = document.createElement("p");
+      desc.className = "stage-sub";
+      desc.textContent = ns.ProseStitcher.applyTokens(cfg.threatDesc || "", state.heroName);
+      container.appendChild(desc);
+
+      const box = document.createElement("div");
+      box.className = "tactical-box";
+
+      const info = document.createElement("p");
+      info.style.margin = "0 0 12px";
+      info.innerHTML = `판정 스탯: <strong>${statLabel} (+${statVal})</strong> · 목표치: <strong>${baseTarget}</strong> 이상 (2d6 + 스탯 + 태세)`;
+      box.appendChild(info);
+
+      // 태세 선택
+      const stanceGrid = document.createElement("div");
+      stanceGrid.className = "stance-grid";
+
+      const stances = [
+        { id: "aggressive", title: "공세적 돌파", sub: "판정 +1 · 실패 시 피해 +2" },
+        { id: "standard", title: "정석 대응", sub: "판정 +0 · 기본 피해" },
+        { id: "cautious", title: "신중한 우회", sub: "판정 -1 · 실패 시 피해 절반" },
+      ];
+
+      stances.forEach((st) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "preset-btn" + (selectedStance === st.id ? " selected" : "");
+        b.disabled = hasRolled;
+        b.innerHTML = `<div class="preset-name">${st.title}</div><div class="preset-desc">${st.sub}</div>`;
+        b.addEventListener("click", () => {
+          selectedStance = st.id;
+          draw();
+        });
+        stanceGrid.appendChild(b);
+      });
+      box.appendChild(stanceGrid);
+
+      const diceStage = document.createElement("div");
+      diceStage.className = "dice-stage";
+
+      if (!hasRolled) {
+        diceStage.innerHTML = `<div class="dice-readout">태세를 고르고 주사위를 굴려 운명을 확정하세요.</div>`;
+        const rollBtn = document.createElement("button");
+        rollBtn.type = "button";
+        rollBtn.className = "btn btn-primary";
+        rollBtn.textContent = "판정 주사위 굴리기 (2d6)";
+        rollBtn.addEventListener("click", () => {
+          state.tacticalStats.attempts += 1;
+          if (selectedStance === "aggressive") state.highRiskCount += 1;
+          const [d1, d2] = roll2d6();
+          const mod = getStanceMod();
+          const total = d1 + d2 + statVal + mod;
+          currentRoll = { d1, d2, mod, total };
+          hasRolled = true;
+          draw();
+        });
+        diceStage.appendChild(rollBtn);
+      } else {
+        const total = currentRoll.total;
+        const isGreat = total >= baseTarget + 3;
+        const isSuccess = total >= baseTarget;
+        const modText = currentRoll.mod === 0 ? "" : (currentRoll.mod > 0 ? ` + 태세 ${currentRoll.mod}` : ` - 태세 ${Math.abs(currentRoll.mod)}`);
+
+        const readout = document.createElement("div");
+        readout.innerHTML = `
+          <div class="dice-readout">[${currentRoll.d1}] + [${currentRoll.d2}] + ${statLabel} ${statVal}${modText} = <strong>${total}</strong> (목표 ${baseTarget})</div>
+          <div style="font-size:0.86rem;color:#C8D3E0;margin-top:4px;">
+            ${isGreat ? "대성공! 완벽한 제압입니다 (영감 +1)." : isSuccess ? "성공! 위기를 돌파했습니다." : `실패! 그대로 진행 시 체력 -${computeDamage()} 피해`}
+          </div>
+        `;
+        diceStage.appendChild(readout);
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.flexWrap = "wrap";
+        actions.style.gap = "8px";
+
+        if (isSuccess) {
+          const confirmBtn = document.createElement("button");
+          confirmBtn.type = "button";
+          confirmBtn.className = "btn btn-primary";
+          confirmBtn.textContent = "결과를 원고에 기록";
+          confirmBtn.addEventListener("click", () => {
+            state.tacticalStats.wins += 1;
+            if (isGreat) {
+              state.tacticalStats.greats += 1;
+              ns.State.applyStatDelta(state, 0, 1);
+            }
+            onComplete({
+              prose: isGreat ? cfg.greatProse : cfg.successProse,
+              badge: isGreat ? "전술 대성공" : "전술 돌파",
+              isPayoff: false,
+            });
+          });
+          actions.appendChild(confirmBtn);
+        } else {
+          // 실패 시 1) 잉크로 문장 고쳐쓰기 2) 피해 감수
+          if (state.stats.ink > 0) {
+            const rewriteBtn = document.createElement("button");
+            rewriteBtn.type = "button";
+            rewriteBtn.className = "btn btn-primary";
+            rewriteBtn.textContent = `✒ 잉크로 문장 고쳐쓰기 (영감 -1 · 즉시 돌파)`;
+            rewriteBtn.addEventListener("click", () => {
+              state.rewritesUsed += 1;
+              state.tacticalStats.wins += 1;
+              ns.State.applyStatDelta(state, 0, -1);
+              onComplete({
+                prose: cfg.rewriteProse,
+                badge: "잉크 개입 · 문장 수정",
+                isPayoff: false,
+              });
+            });
+            actions.appendChild(rewriteBtn);
+          }
+
+          const acceptBtn = document.createElement("button");
+          acceptBtn.type = "button";
+          acceptBtn.className = "btn btn-danger";
+          acceptBtn.textContent = `상처를 안고 돌파 (체력 -${computeDamage()})`;
+          acceptBtn.addEventListener("click", () => {
+            const dmg = computeDamage();
+            ns.State.applyStatDelta(state, -dmg, 0);
+            onComplete({
+              prose: cfg.failProse,
+              badge: `전술 실패 (체력 -${dmg})`,
+              isPayoff: false,
+            });
+          });
+          actions.appendChild(acceptBtn);
+        }
+
+        diceStage.appendChild(actions);
+      }
+
+      box.appendChild(diceStage);
+      container.appendChild(box);
+    }
+
+    draw();
+  }
+
+  ns.TacticalMode = { render };
+})(window.Inkbound);
+
+
+// === src/modes/arena2dMode.js ===
+// 모드 2: 2D 현실 강림 스테이지 (HTML5 Canvas 15x11 탑다운 액션)
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const COLS = 15;
+  const ROWS = 11;
+  const TILE = 40;
+
+  function buildReachableMap(rngSeed, hazardCount, fragmentCount) {
+    // 간단한 시드 난수 생성기
+    let seed = rngSeed || 1337;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const grid = [];
+      for (let r = 0; r < ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < COLS; c++) {
+          if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
+            row.push(1); // 외벽
+          } else {
+            row.push(0);
+          }
+        }
+        grid.push(row);
+      }
+
+      // 내부 기둥 배치
+      const pillarCount = 14;
+      for (let i = 0; i < pillarCount; i++) {
+        const r = 1 + Math.floor(rand() * (ROWS - 2));
+        const c = 2 + Math.floor(rand() * (COLS - 4));
+        if ((r === 5 && c <= 2) || (r === 5 && c >= COLS - 3)) continue;
+        grid[r][c] = 1;
+      }
+
+      // BFS로 모든 빈 타일 도달 가능성 검증
+      const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+      const queue = [[5, 1]];
+      visited[5][1] = true;
+      const openCells = [];
+      while (queue.length > 0) {
+        const [cr, cc] = queue.shift();
+        if (!(cr === 5 && cc === 1) && !(cr === 5 && cc === COLS - 2)) {
+          openCells.push([cr, cc]);
+        }
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (let i = 0; i < dirs.length; i++) {
+          const nr = cr + dirs[i][0];
+          const nc = cc + dirs[i][1];
+          if (nr >= 1 && nr < ROWS - 1 && nc >= 1 && nc < COLS - 1 && grid[nr][nc] === 0 && !visited[nr][nc]) {
+            visited[nr][nc] = true;
+            queue.push([nr, nc]);
+          }
+        }
+      }
+
+      if (!visited[5][COLS - 2] || openCells.length < fragmentCount + hazardCount + 8) {
+        continue;
+      }
+
+      // 셔플
+      for (let i = openCells.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = openCells[i];
+        openCells[i] = openCells[j];
+        openCells[j] = tmp;
+      }
+
+      const fragments = openCells.slice(0, fragmentCount).map(([r, c]) => ({
+        x: c * TILE + TILE / 2,
+        y: r * TILE + TILE / 2,
+        collected: false,
+      }));
+
+      const hazards = openCells.slice(fragmentCount, fragmentCount + hazardCount).map(([r, c]) => ({
+        r,
+        c,
+        x: c * TILE + TILE / 2,
+        y: r * TILE + TILE / 2,
+      }));
+
+      const enemySpawns = openCells
+        .filter(([r, c]) => c >= 5)
+        .slice(0, 6);
+
+      return { grid, fragments, hazards, enemySpawns };
+    }
+
+    // 안전 폴백 맵
+    const grid = Array.from({ length: ROWS }, (_, r) =>
+      Array.from({ length: COLS }, (_, c) =>
+        r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? 1 : 0
+      )
+    );
+    return {
+      grid,
+      fragments: [
+        { x: 4 * TILE + 20, y: 2 * TILE + 20, collected: false },
+        { x: 7 * TILE + 20, y: 8 * TILE + 20, collected: false },
+        { x: 10 * TILE + 20, y: 3 * TILE + 20, collected: false },
+      ],
+      hazards: [{ r: 5, c: 7, x: 7 * TILE + 20, y: 5 * TILE + 20 }],
+      enemySpawns: [[2, 10], [8, 10], [5, 11]],
+    };
+  }
+
+  function render(container, state, card, onComplete) {
+    const cfg = card.arenaConfig || {};
+    const palette = state.themePalette || {
+      bg: "#151924",
+      wall: "#313A4F",
+      accent: "#C69C47",
+      enemy: "#A63A3A",
+    };
+
+    const fragmentTarget = Number(cfg.fragmentCount || 3);
+    const hazardTarget = Number(cfg.hazardCount || 3);
+    const enemyTarget = Number(cfg.enemyCount || 3);
+    const timeLimit = Number(cfg.timeLimitSec || 40);
+    const enemySpeed = Number(cfg.enemySpeed || 1.5);
+
+    const mapData = buildReachableMap(
+      Date.now() % 100000 + state.chapterIndex * 97,
+      hazardTarget,
+      fragmentTarget
+    );
+
+    container.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.className = "stage-heading";
+    heading.textContent = `2D 현실 강림 · ${cfg.mapTheme || card.title}`;
+    container.appendChild(heading);
+
+    const sub = document.createElement("p");
+    sub.className = "stage-sub";
+    sub.textContent = `${cfg.objectiveText || "원고 파편을 모두 모아 우측 탈출 관문으로 이동하세요"} (WASD/방향키 이동 · Space 잉크 충격파)`;
+    container.appendChild(sub);
+
+    const wrap = document.createElement("div");
+    wrap.className = "arena-wrap";
+
+    const hud = document.createElement("div");
+    hud.className = "arena-hud";
+    wrap.appendChild(hud);
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "arena-canvas";
+    canvas.width = COLS * TILE;
+    canvas.height = ROWS * TILE;
+    wrap.appendChild(canvas);
+
+    // 모바일/마우스용 온스크린 패드
+    const touchRow = document.createElement("div");
+    touchRow.className = "touch-controls";
+    touchRow.innerHTML = `
+      <div class="dpad">
+        <button type="button" class="btn btn-sm up" data-dir="up">▲</button>
+        <button type="button" class="btn btn-sm left" data-dir="left">◀</button>
+        <button type="button" class="btn btn-sm down" data-dir="down">▼</button>
+        <button type="button" class="btn btn-sm right" data-dir="right">▶</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-primary" id="arena-pulse-btn">✒ 잉크 충격파 (Space)</button>
+      </div>
+    `;
+    wrap.appendChild(touchRow);
+    container.appendChild(wrap);
+
+    const ctx = canvas.getContext("2d");
+    const keys = { up: false, down: false, left: false, right: false };
+    const player = {
+      x: 1 * TILE + TILE / 2,
+      y: 5 * TILE + TILE / 2,
+      radius: 12,
+      speed: 2.75,
+      invulnMs: 0,
+      hitsTaken: 0,
+    };
+    const exitPos = { x: (COLS - 2) * TILE + TILE / 2, y: 5 * TILE + TILE / 2 };
+
+    const enemies = [];
+    for (let i = 0; i < enemyTarget; i++) {
+      const sp = mapData.enemySpawns[i % mapData.enemySpawns.length] || [3 + i, 10];
+      enemies.push({
+        x: sp[1] * TILE + TILE / 2,
+        y: sp[0] * TILE + TILE / 2,
+        radius: 12,
+        vx: (i % 2 === 0 ? 1 : -1) * enemySpeed,
+        vy: (i % 2 === 0 ? -0.7 : 0.7) * enemySpeed,
+        stunMs: 0,
+      });
+    }
+
+    let timeLeft = timeLimit;
+    let pulseCooldownMs = 0;
+    let pulseVisualMs = 0;
+    let rafId = null;
+    let lastTs = performance.now();
+    let ended = false;
+
+    function canOccupy(nx, ny, rad) {
+      const corners = [
+        [nx - rad, ny - rad],
+        [nx + rad, ny - rad],
+        [nx - rad, ny + rad],
+        [nx + rad, ny + rad],
+      ];
+      for (let i = 0; i < corners.length; i++) {
+        const c = Math.floor(corners[i][0] / TILE);
+        const r = Math.floor(corners[i][1] / TILE);
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS || mapData.grid[r][c] === 1) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function triggerPulse() {
+      if (ended || pulseCooldownMs > 0) return;
+      pulseCooldownMs = 3400;
+      pulseVisualMs = 380;
+      enemies.forEach((en) => {
+        const dx = en.x - player.x;
+        const dy = en.y - player.y;
+        if (Math.hypot(dx, dy) <= 125) {
+          en.stunMs = 2200;
+        }
+      });
+    }
+
+    function onKeyDown(e) {
+      const code = e.code;
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) {
+        e.preventDefault();
+      }
+      if (code === "ArrowUp" || code === "KeyW") keys.up = true;
+      if (code === "ArrowDown" || code === "KeyS") keys.down = true;
+      if (code === "ArrowLeft" || code === "KeyA") keys.left = true;
+      if (code === "ArrowRight" || code === "KeyD") keys.right = true;
+      if (code === "Space") triggerPulse();
+    }
+
+    function onKeyUp(e) {
+      const code = e.code;
+      if (code === "ArrowUp" || code === "KeyW") keys.up = false;
+      if (code === "ArrowDown" || code === "KeyS") keys.down = false;
+      if (code === "ArrowLeft" || code === "KeyA") keys.left = false;
+      if (code === "ArrowRight" || code === "KeyD") keys.right = false;
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+
+    const dpadBtns = touchRow.querySelectorAll("[data-dir]");
+    dpadBtns.forEach((btn) => {
+      const dir = btn.getAttribute("data-dir");
+      const start = (ev) => {
+        ev.preventDefault();
+        keys[dir] = true;
+      };
+      const stop = () => {
+        keys[dir] = false;
+      };
+      btn.addEventListener("pointerdown", start);
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointerleave", stop);
+      btn.addEventListener("pointercancel", stop);
+    });
+
+    const pulseBtn = touchRow.querySelector("#arena-pulse-btn");
+    if (pulseBtn) {
+      pulseBtn.addEventListener("click", triggerPulse);
+    }
+
+    function cleanup() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    }
+
+    function finishStage(cleared) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+
+      const collected = mapData.fragments.filter((f) => f.collected).length;
+      const totalFrag = mapData.fragments.length;
+      state.arenaStats.attempts += 1;
+      state.arenaStats.fragmentsCollected += collected;
+      state.arenaStats.fragmentsTotal += totalFrag;
+
+      if (collected >= totalFrag) {
+        ns.State.applyStatDelta(state, 0, 1); // 모든 파편 회수 시 영감 +1
+      }
+
+      if (cleared && player.hitsTaken === 0) {
+        state.arenaStats.clears += 1;
+        state.arenaStats.flawless += 1;
+        onComplete({
+          prose: cfg.flawlessProse,
+          badge: `2D 무피격 완파 (파편 ${collected}/${totalFrag})`,
+          isPayoff: false,
+        });
+      } else if (cleared) {
+        state.arenaStats.clears += 1;
+        onComplete({
+          prose: cfg.clearProse,
+          badge: `2D 돌파 성공 (피격 ${player.hitsTaken}회)`,
+          isPayoff: false,
+        });
+      } else {
+        // 시간 초과 또는 다수 피격으로 강제 탈출
+        if (player.hitsTaken === 0) {
+          ns.State.applyStatDelta(state, -2, 0);
+        }
+        onComplete({
+          prose: cfg.hurtProse,
+          badge: `2D 간신히 탈출 (파편 ${collected}/${totalFrag})`,
+          isPayoff: false,
+        });
+      }
+    }
+
+    function update(dtMs) {
+      const scale = Math.min(2.2, dtMs / 16.67);
+      timeLeft -= dtMs / 1000;
+      if (player.invulnMs > 0) player.invulnMs -= dtMs;
+      if (pulseCooldownMs > 0) pulseCooldownMs = Math.max(0, pulseCooldownMs - dtMs);
+      if (pulseVisualMs > 0) pulseVisualMs = Math.max(0, pulseVisualMs - dtMs);
+
+      let dx = 0;
+      let dy = 0;
+      if (keys.left) dx -= 1;
+      if (keys.right) dx += 1;
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+      if (dx !== 0 && dy !== 0) {
+        dx *= 0.7071;
+        dy *= 0.7071;
+      }
+
+      const nx = player.x + dx * player.speed * scale;
+      if (canOccupy(nx, player.y, player.radius)) player.x = nx;
+      const ny = player.y + dy * player.speed * scale;
+      if (canOccupy(player.x, ny, player.radius)) player.y = ny;
+
+      // 파편 수집
+      mapData.fragments.forEach((f) => {
+        if (!f.collected && Math.hypot(player.x - f.x, player.y - f.y) < player.radius + 13) {
+          f.collected = true;
+        }
+      });
+
+      // 위험지대 충돌
+      if (player.invulnMs <= 0) {
+        for (let i = 0; i < mapData.hazards.length; i++) {
+          const h = mapData.hazards[i];
+          if (Math.hypot(player.x - h.x, player.y - h.y) < player.radius + 11) {
+            player.hitsTaken += 1;
+            player.invulnMs = 1100;
+            ns.State.applyStatDelta(state, -2, 0);
+            break;
+          }
+        }
+      }
+
+      // 적 이동 및 추적
+      enemies.forEach((en) => {
+        if (en.stunMs > 0) {
+          en.stunMs -= dtMs;
+          return;
+        }
+        const distToPlayer = Math.hypot(player.x - en.x, player.y - en.y);
+        let mvx = en.vx;
+        let mvy = en.vy;
+        if (distToPlayer < 170 && distToPlayer > 1) {
+          mvx = ((player.x - en.x) / distToPlayer) * enemySpeed;
+          mvy = ((player.y - en.y) / distToPlayer) * enemySpeed;
+        }
+        if (canOccupy(en.x + mvx * scale, en.y, en.radius)) {
+          en.x += mvx * scale;
+        } else {
+          en.vx = -en.vx;
+        }
+        if (canOccupy(en.x, en.y + mvy * scale, en.radius)) {
+          en.y += mvy * scale;
+        } else {
+          en.vy = -en.vy;
+        }
+
+        if (player.invulnMs <= 0 && Math.hypot(player.x - en.x, player.y - en.y) < player.radius + en.radius - 2) {
+          player.hitsTaken += 1;
+          player.invulnMs = 1200;
+          ns.State.applyStatDelta(state, -2, 0);
+        }
+      });
+
+      const collectedCount = mapData.fragments.filter((f) => f.collected).length;
+      const allCollected = collectedCount >= mapData.fragments.length;
+
+      if (state.stats.hp <= 0 || player.hitsTaken >= 3 || timeLeft <= 0) {
+        finishStage(false);
+        return;
+      }
+
+      if (allCollected && Math.hypot(player.x - exitPos.x, player.y - exitPos.y) < player.radius + 16) {
+        finishStage(true);
+      }
+    }
+
+    function drawFrame() {
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 바닥 타일 격자
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      ctx.lineWidth = 1;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (mapData.grid[r][c] === 1) {
+            ctx.fillStyle = palette.wall;
+            ctx.fillRect(c * TILE + 1, r * TILE + 1, TILE - 2, TILE - 2);
+          } else {
+            ctx.strokeRect(c * TILE, r * TILE, TILE, TILE);
+          }
+        }
+      }
+
+      // 위험지대 (붉은 봉인진)
+      mapData.hazards.forEach((h) => {
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 13, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(166, 58, 58, 0.35)";
+        ctx.fill();
+        ctx.strokeStyle = "#E06C75";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // 탈출 관문
+      const collectedCount = mapData.fragments.filter((f) => f.collected).length;
+      const unlocked = collectedCount >= mapData.fragments.length;
+      ctx.beginPath();
+      ctx.arc(exitPos.x, exitPos.y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = unlocked ? "rgba(198, 156, 71, 0.45)" : "rgba(120, 130, 145, 0.25)";
+      ctx.fill();
+      ctx.strokeStyle = unlocked ? "#F5D076" : "#6B7B8F";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#FBF9F3";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(unlocked ? "출구" : "봉인", exitPos.x, exitPos.y + 4);
+
+      // 원고 파편
+      mapData.fragments.forEach((f) => {
+        if (f.collected) return;
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(f.x - 9, f.y - 11, 18, 22);
+        ctx.strokeStyle = "#FBF9F3";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(f.x - 9, f.y - 11, 18, 22);
+      });
+
+      // 잉크 충격파 파동
+      if (pulseVisualMs > 0) {
+        const progress = 1 - pulseVisualMs / 380;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, 20 + progress * 105, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(198, 156, 71, ${1 - progress})`;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      // 적
+      enemies.forEach((en) => {
+        ctx.beginPath();
+        ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
+        ctx.fillStyle = en.stunMs > 0 ? "#6C7A89" : palette.enemy;
+        ctx.fill();
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // 주인공
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+      ctx.fillStyle = player.invulnMs > 0 && Math.floor(player.invulnMs / 90) % 2 === 0 ? "#F28B82" : "#FBF9F3";
+      ctx.fill();
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      hud.innerHTML = `
+        <span>원고 파편: <strong>${collectedCount} / ${mapData.fragments.length}</strong></span>
+        <span>체력: <strong>${state.stats.hp}</strong> (이번 스테이지 피격 ${player.hitsTaken}/3)</span>
+        <span>남은 시간: <strong>${Math.max(0, Math.ceil(timeLeft))}초</strong></span>
+      `;
+      if (pulseBtn) {
+        pulseBtn.disabled = pulseCooldownMs > 0;
+        pulseBtn.textContent =
+          pulseCooldownMs > 0
+            ? `충격파 충전 (${(pulseCooldownMs / 1000).toFixed(1)}초)`
+            : "✒ 잉크 충격파 (Space)";
+      }
+    }
+
+    function loop(now) {
+      if (ended) return;
+      const dt = now - lastTs;
+      lastTs = now;
+      update(dt);
+      if (!ended) {
+        drawFrame();
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    rafId = requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  ns.Arena2dMode = { render };
+})(window.Inkbound);
+
+
+// === src/platform/shareAndDrive.js ===
+// 다운로드(.txt/.md/.html/PDF) + URL 공유 + Google Apps Script 온라인 도서관/드라이브 연동
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const SAMPLE_SHOWCASE = [
+    {
+      id: "sample_gothic_s",
+      title: "은회중시계가 멈춘 밤의 서고",
+      penName: "편집자 K",
+      heroName: "윤서하",
+      genreTitle: "잿빛 서고의 연대기",
+      createdAt: "2026-12-10T14:00:00.000Z",
+      paragraphs: [
+        { stageLabel: "서문", text: "비명 대신 낡은 양피지 냄새가 진동하는 잿빛 서고의 문턱에서, 윤서하는 멈춰 선 은회중시계를 쥐고 첫 발을 내디뎠다.", badge: null, isPayoff: false },
+        { stageLabel: "제1장 · 발단", text: "서고 바닥에 떨어진 푸른 봉인 잉크의 흔적은 단순한 낙서가 아니라, 저택 주인이 남긴 경고였다.", badge: "복선 심기: 푸른 봉인 잉크", isPayoff: false },
+        { stageLabel: "제5장 · 결말", text: "윤서하가 초반에 챙겨 둔 푸른 봉인 잉크로 마지막 진법의 빈틈을 메우자, 그림자 사냥개들이 한 줌의 재로 무너져 내렸다.", badge: "복선 회수: 푸른 봉인 잉크", isPayoff: true },
+      ],
+      evaluation: {
+        totalScore: 93,
+        grade: "S",
+        gradeTitle: "불멸의 걸작",
+        axes: [
+          { name: "기승전결 구조미", score: 24, max: 25 },
+          { name: "복선 회수율", score: 25, max: 25 },
+          { name: "개연성", score: 18, max: 20 },
+          { name: "극적 긴장감", score: 13, max: 15 },
+          { name: "주인공 활약도", score: 13, max: 15 },
+        ],
+        critics: [
+          { name: "문예 비평가 한서연", comment: "복선 회수와 정서적 긴장감이 완벽한 균형을 이룬 모범적인 집필입니다." },
+        ],
+      },
+    },
+  ];
+
+  function triggerDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function safeFilename(title) {
+    return (title || "inkbound_novel").replace(/[\\/:*?"<>|]/g, "_").slice(0, 48);
+  }
+
+  function downloadTxt(novel) {
+    triggerDownload(safeFilename(novel.title) + ".txt", ns.ProseStitcher.toPlainText(novel), "text/plain");
+  }
+
+  function downloadMarkdown(novel) {
+    triggerDownload(safeFilename(novel.title) + ".md", ns.ProseStitcher.toMarkdown(novel), "text/markdown");
+  }
+
+  function downloadStandaloneHtml(novel) {
+    const bodyHtml = novel.paragraphs
+      .map((p) => {
+        const stage = p.stageLabel ? `<h3 style="color:#8C3131;font-size:14px;margin-top:26px;">${escapeHtml(p.stageLabel)}</h3>` : "";
+        return `${stage}<p style="text-indent:0.8em;margin:0 0 14px;">${escapeHtml(p.text)}</p>`;
+      })
+      .join("\n");
+
+    const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(novel.title)}</title>
+<style>
+  body { background:#FBF9F3; color:#182232; font-family:"Noto Serif KR", Georgia, serif; line-height:1.9; max-width:720px; margin:48px auto; padding:0 24px; }
+  h1 { font-size:28px; border-bottom:2px solid #DDD4BE; padding-bottom:12px; }
+  .meta { color:#556375; font-size:14px; margin-bottom:28px; font-family:sans-serif; }
+  .critique { margin-top:40px; padding:20px; background:#F2EDE0; border-radius:8px; font-family:sans-serif; font-size:14px; }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(novel.title)}</h1>
+  <div class="meta">${escapeHtml(novel.genreTitle)} · 작가 ${escapeHtml(novel.penName)} · 주인공 ${escapeHtml(novel.heroName)} · 평점 ${novel.evaluation.totalScore}점 (${escapeHtml(novel.evaluation.grade)}등급)</div>
+  ${bodyHtml}
+  <div class="critique">
+    <strong>문학 비평 성적표: ${novel.evaluation.totalScore}점 (${escapeHtml(novel.evaluation.gradeTitle)})</strong>
+    <ul>${(novel.evaluation.axes || []).map((a) => `<li>${escapeHtml(a.name)}: ${a.score} / ${a.max}</li>`).join("")}</ul>
+  </div>
+</body>
+</html>`;
+    triggerDownload(safeFilename(novel.title) + ".html", html, "text/html");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function copyShareLink(novel) {
+    const hash = ns.State.encodeNovelToHash(novel);
+    const base = window.location.href.split("#")[0];
+    const url = `${base}#story=${hash}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+    }
+    return url;
+  }
+
+  function isGasServerEnvironment() {
+    return typeof google !== "undefined" && google.script && google.script.run;
+  }
+
+  async function publishOnline(novel) {
+    // 1) GAS 내부 HTMLService 환경이면 google.script.run 직접 호출
+    if (isGasServerEnvironment()) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler((res) => resolve(res))
+          .withFailureHandler((err) => reject(err))
+          .saveNovelToSheetAndDrive(novel);
+      });
+    }
+    // 2) 외부 웹앱에서 사용자가 GAS 웹앱 URL을 연결한 경우
+    const gasUrl = ns.State.getGasUrl();
+    if (!gasUrl) {
+      return { ok: false, reason: "no_gas_url" };
+    }
+    const res = await fetch(gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "publish", novel }),
+    });
+    return await res.json();
+  }
+
+  async function fetchOnlineLibrary() {
+    if (isGasServerEnvironment()) {
+      return new Promise((resolve) => {
+        google.script.run
+          .withSuccessHandler((list) => resolve(Array.isArray(list) ? list : SAMPLE_SHOWCASE))
+          .withFailureHandler(() => resolve(SAMPLE_SHOWCASE))
+          .listPublishedNovels();
+      });
+    }
+    const gasUrl = ns.State.getGasUrl();
+    if (!gasUrl) return SAMPLE_SHOWCASE;
+    try {
+      const res = await fetch(gasUrl + "?action=list");
+      const data = await res.json();
+      return Array.isArray(data.novels) && data.novels.length > 0 ? data.novels : SAMPLE_SHOWCASE;
+    } catch (_) {
+      return SAMPLE_SHOWCASE;
+    }
+  }
+
+  ns.ShareAndDrive = {
+    SAMPLE_SHOWCASE,
+    downloadTxt,
+    downloadMarkdown,
+    downloadStandaloneHtml,
+    copyShareLink,
+    publishOnline,
+    fetchOnlineLibrary,
+    isGasServerEnvironment,
+  };
+})(window.Inkbound);
+
+
+// === src/app.js ===
+// 메인 애플리케이션 컨트롤러
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const MODE_LABEL = {
+    narrative: "서사 · 복선 분기",
+    tactical: "전술 주사위 · 개입",
+    arena2d: "2D 현실 강림",
+  };
+
+  let genres = [];
+  let selectedGenreId = "";
+  let selectedPresetIdx = 0;
+  let runState = null;
+  let currentNovel = null;
+  let libraryTab = "local"; // local | online
+  let onlineCache = null;
+  let activeCleanup = null;
+  let deferredInstallPrompt = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function clearActiveMode() {
+    if (typeof activeCleanup === "function") {
+      try {
+        activeCleanup();
+      } catch (_) {}
+      activeCleanup = null;
+    }
+  }
+
+  function showToast(msg) {
+    const el = $("toast-banner");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add("hidden"), 3200);
+  }
+
+  function setView(viewName) {
+    ["view-intro", "view-play", "view-eval"].forEach((id) => {
+      const node = $(id);
+      if (node) node.classList.toggle("hidden", id !== viewName);
+    });
+  }
+
+  function getSelectedGenre() {
+    return genres.find((g) => g.id === selectedGenreId) || genres[0];
+  }
+
+  function renderIntro() {
+    clearActiveMode();
+    setView("view-intro");
+
+    const genreList = $("genre-list");
+    genreList.innerHTML = "";
+    genres.forEach((g) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "genre-option" + (g.id === selectedGenreId ? " selected" : "");
+      btn.innerHTML = `
+        <div class="genre-option-title">${escapeHtml(g.title)}</div>
+        <div class="genre-option-sub">${escapeHtml(g.subtitle)}</div>
+      `;
+      btn.addEventListener("click", () => {
+        selectedGenreId = g.id;
+        selectedPresetIdx = 0;
+        renderIntro();
+      });
+      genreList.appendChild(btn);
+    });
+
+    const genre = getSelectedGenre();
+    const presetRow = $("preset-row");
+    presetRow.innerHTML = "";
+    if (genre && genre.protagonistPresets) {
+      genre.protagonistPresets.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (idx === selectedPresetIdx ? " selected" : "");
+        btn.innerHTML = `
+          <div class="preset-name">${escapeHtml(p.name)}</div>
+          <div class="preset-stats">체력 ${p.hp} · 영감 ${p.ink} · 기백 ${p.prowess} · 지략 ${p.wit}</div>
+          <div class="preset-desc">${escapeHtml(p.desc)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedPresetIdx = idx;
+          renderIntro();
+        });
+        presetRow.appendChild(btn);
+      });
+    }
+
+    renderLibraryShelf();
+  }
+
+  async function renderLibraryShelf() {
+    const shelf = $("shelf-list");
+    shelf.innerHTML = "";
+
+    $("tab-local").classList.toggle("btn-primary", libraryTab === "local");
+    $("tab-online").classList.toggle("btn-primary", libraryTab === "online");
+
+    let items = [];
+    if (libraryTab === "local") {
+      items = ns.State.loadLibrary();
+    } else {
+      if (!onlineCache) {
+        shelf.innerHTML = `<p class="stage-sub">온라인 도서관 목록을 불러오는 중입니다...</p>`;
+        onlineCache = await ns.ShareAndDrive.fetchOnlineLibrary();
+      }
+      items = onlineCache;
+    }
+
+    if (!items || items.length === 0) {
+      shelf.innerHTML = `<p class="stage-sub">아직 탈고한 소설이 없습니다. 왼쪽에서 첫 소설을 집필해 보세요.</p>`;
+      return;
+    }
+
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "shelf-item";
+      const score = item.evaluation ? item.evaluation.totalScore : 0;
+      const grade = item.evaluation ? item.evaluation.grade : "-";
+      row.innerHTML = `
+        <div class="shelf-meta">
+          <h4>${escapeHtml(item.title)}</h4>
+          <p>${escapeHtml(item.genreTitle)} · ${escapeHtml(item.penName)} · ${score}점 (${escapeHtml(grade)})</p>
+        </div>
+      `;
+      const readBtn = document.createElement("button");
+      readBtn.type = "button";
+      readBtn.className = "btn btn-sm";
+      readBtn.textContent = "열람";
+      readBtn.addEventListener("click", () => openNovelReport(item, true));
+      row.appendChild(readBtn);
+      shelf.appendChild(row);
+    });
+  }
+
+  function startNewRun() {
+    const genre = getSelectedGenre();
+    if (!genre) return;
+    const preset = (genre.protagonistPresets && genre.protagonistPresets[selectedPresetIdx]) || {
+      name: "탐구자",
+      hp: 15,
+      ink: 4,
+      prowess: 2,
+      wit: 2,
+    };
+    const heroName = $("input-hero-name").value;
+    const penName = $("input-pen-name").value;
+    runState = ns.State.createRunState(genre, preset, heroName, penName);
+    currentNovel = null;
+    setView("view-play");
+    renderPlayView();
+  }
+
+  function renderManuscriptInto(sheetEl, stateOrNovel, highlightLast) {
+    const isNovel = Boolean(stateOrNovel.evaluation);
+    const title = isNovel
+      ? stateOrNovel.title
+      : ns.ProseStitcher.generateTitle(stateOrNovel, getSelectedGenre());
+
+    let lastStage = "";
+    const paragraphs = stateOrNovel.paragraphs || [];
+    const bodyHtml = paragraphs
+      .map((p, idx) => {
+        let stageHtml = "";
+        if (p.stageLabel && p.stageLabel !== lastStage) {
+          stageHtml = `<div class="manuscript-chapter-mark">${escapeHtml(p.stageLabel)}</div>`;
+          lastStage = p.stageLabel;
+        }
+        const isLatest = highlightLast && idx === paragraphs.length - 1;
+        const badgeHtml = p.badge
+          ? `<div><span class="foreshadow-inline ${p.isPayoff ? "payoff-inline" : ""}">${escapeHtml(p.badge)}</span></div>`
+          : "";
+        return `${stageHtml}<p class="manuscript-para ${isLatest ? "latest" : ""}">${escapeHtml(p.text)}${badgeHtml}</p>`;
+      })
+      .join("");
+
+    sheetEl.innerHTML = `
+      <div class="manuscript-header">
+        <div class="manuscript-genre-tag">${escapeHtml(stateOrNovel.genreTitle)}</div>
+        <h2 class="manuscript-title">${escapeHtml(title)}</h2>
+        <div class="manuscript-byline">작가 ${escapeHtml(stateOrNovel.penName)} · 주인공 ${escapeHtml(stateOrNovel.heroName)}</div>
+      </div>
+      <div class="manuscript-body">${bodyHtml}</div>
+    `;
+    sheetEl.scrollTop = sheetEl.scrollHeight;
+  }
+
+  function renderPlayView() {
+    clearActiveMode();
+    if (!runState) return;
+
+    renderManuscriptInto($("play-manuscript"), runState, true);
+
+    const s = runState.stats;
+    $("play-status-strip").innerHTML = `
+      <div class="stat-pill"><span class="stat-label">체력</span><span class="stat-value hp">${s.hp}/${s.maxHp}</span></div>
+      <div class="stat-pill"><span class="stat-label">영감</span><span class="stat-value ink">${s.ink}/${s.maxInk}</span></div>
+      <div class="stat-pill"><span class="stat-label">기백</span><span class="stat-value">${s.prowess}</span></div>
+      <div class="stat-pill"><span class="stat-label">지략</span><span class="stat-value">${s.wit}</span></div>
+      <div class="stat-pill"><span class="stat-label">긴장도</span><span class="stat-value tension">${s.tension}%</span></div>
+    `;
+
+    const tray = $("foreshadow-tray");
+    if (runState.foreshadowsPlanted.length === 0) {
+      tray.innerHTML = `<span style="color:#9FB0C4;">보유 복선: 아직 심어둔 복선이 없습니다.</span>`;
+    } else {
+      const chips = runState.foreshadowsPlanted
+        .map((fp) => {
+          const paid = runState.foreshadowsPaidOff.some((x) => x.id === fp.id);
+          return `<span class="fp-chip ${paid ? "paid" : ""}">${escapeHtml(fp.label)}${paid ? " (회수됨)" : ""}</span>`;
+        })
+        .join("");
+      tray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">복선 노트:</span>${chips}`;
+    }
+
+    const stage = $("play-stage-content");
+    const genre = genres.find((g) => g.id === runState.genreId) || getSelectedGenre();
+
+    if (runState.isDead || runState.chapterIndex >= genre.chapters.length) {
+      finishRun(genre);
+      return;
+    }
+
+    const chapter = genre.chapters[runState.chapterIndex];
+    if (runState.phase === "choose_card") {
+      renderCardSelection(stage, chapter);
+    } else if (runState.phase === "playing_mode" && runState.activeCard) {
+      runSelectedMode(stage, chapter, runState.activeCard);
+    }
+  }
+
+  function renderCardSelection(stage, chapter) {
+    stage.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.className = "stage-heading";
+    heading.textContent = `${chapter.stageLabel} (${runState.chapterIndex + 1} / ${runState.maxChapters}장)`;
+    stage.appendChild(heading);
+
+    const sub = document.createElement("p");
+    sub.className = "stage-sub";
+    sub.textContent = "원고에 써 내려갈 사건 카드 한 장을 고르세요. 선택한 문장이 즉시 현실의 무대로 펼쳐집니다.";
+    stage.appendChild(sub);
+
+    const stack = document.createElement("div");
+    stack.className = "cards-stack";
+
+    chapter.cards.forEach((card) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "draft-card";
+
+      const modeBadgeClass = `mode-${card.mode}`;
+      const tags = [`긴장도 +${card.tensionDelta}`];
+      if (card.foreshadowPlant && card.foreshadowPlant.label) {
+        tags.push(`복선 암시: ${card.foreshadowPlant.label}`);
+      }
+      if (card.mode === "narrative" && card.narrativeConfig && card.narrativeConfig.choices) {
+        const payoffReady = card.narrativeConfig.choices.some(
+          (c) => c.requireForeshadowId && ns.State.hasForeshadow(runState, c.requireForeshadowId)
+        );
+        if (payoffReady) tags.push("★ 복선 회수 분기 포함");
+      }
+
+      btn.innerHTML = `
+        <div class="card-top-row">
+          <span class="card-title">${escapeHtml(card.title)}</span>
+          <span class="mode-badge ${modeBadgeClass}">${MODE_LABEL[card.mode] || card.mode}</span>
+        </div>
+        <p class="card-summary">${escapeHtml(card.summary)}</p>
+        <div class="card-tags">${tags.map((t) => `<span>• ${escapeHtml(t)}</span>`).join("")}</div>
+      `;
+
+      btn.addEventListener("click", () => {
+        runState.activeCard = card;
+        runState.phase = "playing_mode";
+        runState.modeHistory.push(card.mode);
+        runState.stats.tension = Math.min(100, runState.stats.tension + Number(card.tensionDelta || 10));
+        runState.tensionHistory.push(runState.stats.tension);
+        if (card.tensionDelta >= 18) runState.highRiskCount += 1;
+
+        let badge = null;
+        if (card.foreshadowPlant && card.foreshadowPlant.id) {
+          const planted = ns.State.plantForeshadow(runState, card.foreshadowPlant, chapter.chapterNo);
+          if (planted) badge = `복선 심기: ${card.foreshadowPlant.label}`;
+        }
+
+        ns.ProseStitcher.appendParagraph(
+          runState,
+          chapter.chapterNo,
+          chapter.stageLabel,
+          card.draftProse,
+          badge,
+          false
+        );
+
+        renderPlayView();
+      });
+
+      stack.appendChild(btn);
+    });
+
+    stage.appendChild(stack);
+  }
+
+  function runSelectedMode(stage, chapter, card) {
+    function handleModeComplete(result) {
+      clearActiveMode();
+      ns.ProseStitcher.appendParagraph(
+        runState,
+        chapter.chapterNo,
+        "",
+        result.prose,
+        result.badge,
+        result.isPayoff
+      );
+
+      runState.chapterIndex += 1;
+      runState.activeCard = null;
+      runState.phase = "choose_card";
+
+      if (!runState.isDead && runState.chapterIndex < runState.maxChapters) {
+        ns.ProseStitcher.appendBridgeIfNeeded(runState, runState.chapterIndex + 1);
+      }
+
+      renderPlayView();
+    }
+
+    if (card.mode === "narrative") {
+      ns.NarrativeMode.render(stage, runState, card, handleModeComplete);
+    } else if (card.mode === "tactical") {
+      ns.TacticalMode.render(stage, runState, card, handleModeComplete);
+    } else {
+      activeCleanup = ns.Arena2dMode.render(stage, runState, card, handleModeComplete);
+    }
+  }
+
+  function finishRun(genre) {
+    clearActiveMode();
+    ns.ProseStitcher.finalizeEpilogue(runState);
+    const evaluation = ns.Evaluator.evaluateRun(runState);
+    const title = ns.ProseStitcher.generateTitle(runState, genre);
+
+    currentNovel = {
+      id: runState.runId,
+      title,
+      penName: runState.penName,
+      heroName: runState.heroName,
+      genreTitle: runState.genreTitle,
+      createdAt: runState.createdAt,
+      paragraphs: runState.paragraphs,
+      evaluation,
+    };
+
+    ns.State.saveToLibrary(currentNovel);
+    openNovelReport(currentNovel, false);
+  }
+
+  function openNovelReport(novel, isReadOnly) {
+    clearActiveMode();
+    currentNovel = novel;
+    setView("view-eval");
+
+    renderManuscriptInto($("eval-manuscript"), novel, false);
+
+    const ev = novel.evaluation;
+    $("eval-score-header").innerHTML = `
+      <div>
+        <div style="font-size:0.84rem;color:var(--gold-nib);font-weight:700;">탈고 · 문학 비평 성적표</div>
+        <h3 style="font-family:var(--font-serif);font-size:1.45rem;margin:4px 0;">${escapeHtml(novel.title)}</h3>
+        <div style="font-size:0.88rem;color:var(--ink-light-muted);">총점 <strong>${ev.totalScore}점 / 100점</strong> · ${escapeHtml(ev.gradeTitle)}</div>
+      </div>
+      <div class="grade-seal">
+        <strong>${escapeHtml(ev.grade)}</strong>
+        <span>등급</span>
+      </div>
+    `;
+
+    $("eval-title-row").classList.toggle("hidden", isReadOnly);
+    if (!isReadOnly) {
+      $("input-custom-title").value = novel.title;
+    }
+
+    $("eval-axes").innerHTML = (ev.axes || [])
+      .map((a) => {
+        const pct = Math.round((a.score / a.max) * 100);
+        return `
+          <div class="axis-row">
+            <div class="axis-top">
+              <strong>${escapeHtml(a.name)}</strong>
+              <span>${a.score} / ${a.max}</span>
+            </div>
+            <div class="axis-bar"><div class="axis-fill" style="width:${pct}%"></div></div>
+            ${a.desc ? `<div style="font-size:0.78rem;color:var(--ink-light-muted);margin-top:4px;">${escapeHtml(a.desc)}</div>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    $("eval-critics").innerHTML = (ev.critics || [])
+      .map(
+        (c) => `
+      <div class="critic-card">
+        <div class="critic-name">${escapeHtml(c.name)}</div>
+        <div>${escapeHtml(c.comment)}</div>
+      </div>`
+      )
+      .join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function bindGlobalEvents() {
+    $("btn-start-run").addEventListener("click", startNewRun);
+
+    $("btn-home").addEventListener("click", () => {
+      onlineCache = null;
+      renderIntro();
+    });
+
+    $("tab-local").addEventListener("click", () => {
+      libraryTab = "local";
+      renderLibraryShelf();
+    });
+    $("tab-online").addEventListener("click", () => {
+      libraryTab = "online";
+      onlineCache = null;
+      renderLibraryShelf();
+    });
+
+    $("btn-apply-title").addEventListener("click", () => {
+      if (!currentNovel) return;
+      const next = $("input-custom-title").value.trim();
+      if (!next) return;
+      currentNovel.title = next;
+      ns.State.saveToLibrary(currentNovel);
+      openNovelReport(currentNovel, false);
+      showToast("소설 제목을 변경해 서재에 저장했습니다.");
+    });
+
+    $("btn-dl-txt").addEventListener("click", () => currentNovel && ns.ShareAndDrive.downloadTxt(currentNovel));
+    $("btn-dl-md").addEventListener("click", () => currentNovel && ns.ShareAndDrive.downloadMarkdown(currentNovel));
+    $("btn-dl-html").addEventListener("click", () => currentNovel && ns.ShareAndDrive.downloadStandaloneHtml(currentNovel));
+    $("btn-print-pdf").addEventListener("click", () => window.print());
+
+    $("btn-copy-link").addEventListener("click", async () => {
+      if (!currentNovel) return;
+      try {
+        await ns.ShareAndDrive.copyShareLink(currentNovel);
+        showToast("소설 전체가 담긴 공유 URL을 클립보드에 복사했습니다!");
+      } catch (_) {
+        showToast("클립보드 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.");
+      }
+    });
+
+    $("btn-publish-online").addEventListener("click", async () => {
+      if (!currentNovel) return;
+      try {
+        const res = await ns.ShareAndDrive.publishOnline(currentNovel);
+        if (res && res.ok) {
+          onlineCache = null;
+          showToast("온라인 도서관 출간 및 구글 드라이브 백업이 완료되었습니다!");
+        } else if (res && res.reason === "no_gas_url") {
+          $("gas-modal").classList.remove("hidden");
+          $("input-gas-url").value = ns.State.getGasUrl();
+        } else {
+          showToast("온라인 출간 응답이 완료되지 않았습니다.");
+        }
+      } catch (err) {
+        showToast("출간 연결 오류: " + (err && err.message ? err.message : "네트워크 확인"));
+      }
+    });
+
+    $("btn-open-gas-modal").addEventListener("click", () => {
+      $("input-gas-url").value = ns.State.getGasUrl();
+      $("gas-modal").classList.remove("hidden");
+    });
+    $("btn-close-gas-modal").addEventListener("click", () => {
+      $("gas-modal").classList.add("hidden");
+    });
+    $("btn-save-gas-url").addEventListener("click", () => {
+      ns.State.setGasUrl($("input-gas-url").value);
+      $("gas-modal").classList.add("hidden");
+      onlineCache = null;
+      showToast("Google Apps Script 웹앱 주소를 저장했습니다.");
+      if (libraryTab === "online") renderLibraryShelf();
+    });
+
+    $("btn-new-from-eval").addEventListener("click", renderIntro);
+
+    const installBtn = $("btn-install-pwa");
+    if (installBtn) {
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.add("btn-primary");
+      });
+      installBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          installBtn.classList.remove("btn-primary");
+          if (choice && choice.outcome === "accepted") {
+            showToast("홈 화면에 앱 설치를 시작했습니다.");
+          }
+          return;
+        }
+        showToast("모바일 브라우저 메뉴(공유 ↑ 또는 ⋮)에서 '홈 화면에 추가'를 누르면 전체화면 앱으로 실행됩니다.");
+      });
+    }
+  }
+
+  function registerPwaServiceWorker() {
+    if (
+      "serviceWorker" in navigator &&
+      /^https?:$/.test(window.location.protocol) &&
+      !ns.ShareAndDrive.isGasServerEnvironment()
+    ) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  }
+
+  function init() {
+    genres = ns.GENRES || [];
+    if (genres.length > 0) {
+      selectedGenreId = genres[0].id;
+    }
+    bindGlobalEvents();
+    registerPwaServiceWorker();
+
+    // 공유 URL(#story=...)로 접속한 경우 바로 독자 열람 화면으로 이동
+    if (window.location.hash && window.location.hash.startsWith("#story=")) {
+      const shared = ns.State.decodeNovelFromHash(window.location.hash);
+      if (shared) {
+        openNovelReport(shared, true);
+        showToast("공유받은 소설 원고를 열었습니다.");
+        return;
+      }
+    }
+
+    renderIntro();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})(window.Inkbound);
+
+</script>
+</body>
+</html>
