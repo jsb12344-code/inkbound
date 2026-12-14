@@ -1,13 +1,61 @@
-// 런 상태 관리, 로컬 서재 저장소, URL 해시 직렬화
+// 런 상태 관리, 집필 유물, 자동 임시저장, 로컬 서재 저장소, URL 해시 직렬화
 window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
   const LIBRARY_KEY = "inkbound_library_v1";
+  const AUTOSAVE_KEY = "inkbound_autosave_v1";
   const GAS_URL_KEY = "inkbound_gas_webapp_url_v1";
 
-  function createRunState(genre, preset, heroName, penName) {
+  const RELICS = [
+    {
+      id: "gold_nib",
+      name: "금빛 만년필 촉",
+      desc: "모든 전술 주사위 판정 결과에 항상 +1 보정을 받습니다.",
+    },
+    {
+      id: "red_proof",
+      name: "붉은 교정지",
+      desc: "'잉크로 문장 고쳐쓰기' 사용 시 개연성 감점이 첫 2회까지 면제됩니다.",
+    },
+    {
+      id: "case_notebook",
+      name: "사건 취재 수첩",
+      desc: "복선 회수 선택지 성공 시 체력 +2, 영감 +1을 추가로 얻습니다.",
+    },
+    {
+      id: "leather_cover",
+      name: "가죽 장정 표지",
+      desc: "획득 즉시 최대 체력이 +4 증가하고 체력을 +4 회복합니다.",
+    },
+    {
+      id: "luminous_ink",
+      name: "야광 잉크병",
+      desc: "2D 현실 스테이지에서 이동속도 +20%, 충격파 쿨타임이 1초 단축됩니다.",
+    },
+    {
+      id: "silver_bookmark",
+      name: "은제 책갈피",
+      desc: "한 장을 마칠 때마다 체력을 +1 자동 회복합니다.",
+    },
+  ];
+
+  function createRunState(genre, preset, heroName, penName, lengthMode) {
     const cleanHero = (heroName || "").trim() || "서진";
     const cleanPen = (penName || "").trim() || "익명의 작가";
+    const mode = lengthMode === "short" ? "short" : "full";
+
+    const totalAvail = (genre.chapters && genre.chapters.length) || 5;
+    let chapterOrder;
+    let intermissionAfter;
+    if (mode === "short" && totalAvail >= 12) {
+      chapterOrder = [0, 2, 5, 7, 10, 11];
+      intermissionAfter = [3];
+    } else {
+      chapterOrder = Array.from({ length: totalAvail }, (_, i) => i);
+      intermissionAfter = totalAvail >= 12 ? [4, 8] : [];
+    }
+
+    const baseHp = preset.hp + (mode === "full" ? 4 : 0);
 
     return {
       runId: "run_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -18,20 +66,23 @@ window.Inkbound = window.Inkbound || {};
       heroName: cleanHero,
       penName: cleanPen,
       presetName: preset.name,
+      lengthMode: mode,
+      chapterOrder: chapterOrder,
+      intermissionAfter: intermissionAfter,
       customTitle: "",
       chapterIndex: 0,
-      maxChapters: genre.chapters.length,
-      phase: "choose_card", // choose_card | playing_mode | finished
+      maxChapters: chapterOrder.length,
+      phase: "choose_card", // choose_card | playing_mode | intermission | finished
       activeCard: null,
       isDead: false,
       stats: {
-        hp: preset.hp,
-        maxHp: preset.hp,
+        hp: baseHp,
+        maxHp: baseHp,
         ink: preset.ink,
-        maxInk: preset.ink + 3,
+        maxInk: preset.ink + 4,
         prowess: preset.prowess,
         wit: preset.wit,
-        tension: 12,
+        tension: 10,
       },
       paragraphs: [
         {
@@ -42,15 +93,34 @@ window.Inkbound = window.Inkbound || {};
           isPayoff: false,
         },
       ],
-      tensionHistory: [12],
+      tensionHistory: [10],
       foreshadowsPlanted: [], // {id, label, chapterNo}
       foreshadowsPaidOff: [], // {id, label, chapterNo}
+      relics: [], // relic id list
       rewritesUsed: 0,
       modeHistory: [],
       tacticalStats: { attempts: 0, wins: 0, greats: 0 },
       arenaStats: { attempts: 0, clears: 0, flawless: 0, fragmentsCollected: 0, fragmentsTotal: 0 },
+      secretFragmentsFound: 0,
       highRiskCount: 0,
     };
+  }
+
+  function hasRelic(state, relicId) {
+    return Array.isArray(state.relics) && state.relics.includes(relicId);
+  }
+
+  function grantRelic(state, relicId) {
+    if (!Array.isArray(state.relics)) state.relics = [];
+    if (state.relics.includes(relicId)) return null;
+    const relic = RELICS.find((r) => r.id === relicId);
+    if (!relic) return null;
+    state.relics.push(relicId);
+    if (relicId === "leather_cover") {
+      state.stats.maxHp += 4;
+      state.stats.hp = Math.min(state.stats.maxHp, state.stats.hp + 4);
+    }
+    return relic;
   }
 
   function plantForeshadow(state, fp, chapterNo) {
@@ -97,6 +167,30 @@ window.Inkbound = window.Inkbound || {};
     }
   }
 
+  function saveAutoRun(state) {
+    try {
+      if (!state || state.isDead || state.phase === "finished") return;
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function loadAutoRun() {
+    try {
+      const raw = localStorage.getItem(AUTOSAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.runId && Array.isArray(parsed.chapterOrder) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clearAutoRun() {
+    try {
+      localStorage.removeItem(AUTOSAVE_KEY);
+    } catch (_) {}
+  }
+
   function loadLibrary() {
     try {
       const raw = localStorage.getItem(LIBRARY_KEY);
@@ -114,7 +208,6 @@ window.Inkbound = window.Inkbound || {};
     try {
       localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 40)));
     } catch (_) {
-      // 스토리지 용량 제한 시 가장 오래된 항목 제거 후 재시도
       localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 15)));
     }
     return filtered;
@@ -134,7 +227,6 @@ window.Inkbound = window.Inkbound || {};
     } catch (_) {}
   }
 
-  // UTF-8 Base64URL 직렬화 (URL 공유용)
   function encodeNovelToHash(novelRecord) {
     const payload = {
       v: 1,
@@ -204,12 +296,18 @@ window.Inkbound = window.Inkbound || {};
     }
   }
 
+  ns.RELICS = RELICS;
   ns.State = {
     createRunState,
+    hasRelic,
+    grantRelic,
     plantForeshadow,
     hasForeshadow,
     payOffForeshadow,
     applyStatDelta,
+    saveAutoRun,
+    loadAutoRun,
+    clearAutoRun,
     loadLibrary,
     saveToLibrary,
     getGasUrl,

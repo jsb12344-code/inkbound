@@ -510,6 +510,26 @@ button, input, select, textarea {
   text-decoration: line-through;
 }
 
+.relic-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(198, 156, 71, 0.16);
+  border: 1px solid var(--gold-nib);
+  color: #FCE6B0;
+}
+
+.resume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: rgba(198, 156, 71, 0.14);
+  border: 1px solid var(--gold-nib);
+}
+
 .stage-heading {
   font-family: var(--font-serif);
   font-size: 1.25rem;

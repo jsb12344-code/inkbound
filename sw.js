@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (http/https 호스팅 환경에서 PWA 설치 및 오프라인 실행 지원)
-const CACHE_NAME = "inkbound-pwa-v1";
+// 오프라인 캐시 서비스 워커 (v2: Network-First 전략으로 최신 업데이트 즉시 반영)
+const CACHE_NAME = "inkbound-pwa-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -40,15 +40,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
+    fetch(req)
+      .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      });
-    })
+      })
+      .catch(() => caches.match(req))
   );
 });

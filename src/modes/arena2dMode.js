@@ -1,4 +1,4 @@
-// 모드 2: 2D 현실 강림 스테이지 (HTML5 Canvas 15x11 탑다운 액션)
+// 모드 2: 2D 현실 강림 스테이지 (비밀 원고 파편 + 후반 봉인 석판 + 유물 연동)
 window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
@@ -6,8 +6,7 @@ window.Inkbound = window.Inkbound || {};
   const ROWS = 11;
   const TILE = 40;
 
-  function buildReachableMap(rngSeed, hazardCount, fragmentCount) {
-    // 간단한 시드 난수 생성기
+  function buildReachableMap(rngSeed, hazardCount, fragmentCount, includeSealPlate) {
     let seed = rngSeed || 1337;
     function rand() {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -19,16 +18,11 @@ window.Inkbound = window.Inkbound || {};
       for (let r = 0; r < ROWS; r++) {
         const row = [];
         for (let c = 0; c < COLS; c++) {
-          if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
-            row.push(1); // 외벽
-          } else {
-            row.push(0);
-          }
+          row.push(r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? 1 : 0);
         }
         grid.push(row);
       }
 
-      // 내부 기둥 배치
       const pillarCount = 14;
       for (let i = 0; i < pillarCount; i++) {
         const r = 1 + Math.floor(rand() * (ROWS - 2));
@@ -37,7 +31,6 @@ window.Inkbound = window.Inkbound || {};
         grid[r][c] = 1;
       }
 
-      // BFS로 모든 빈 타일 도달 가능성 검증
       const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
       const queue = [[5, 1]];
       visited[5][1] = true;
@@ -58,11 +51,10 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
-      if (!visited[5][COLS - 2] || openCells.length < fragmentCount + hazardCount + 8) {
+      if (!visited[5][COLS - 2] || openCells.length < fragmentCount + hazardCount + 10) {
         continue;
       }
 
-      // 셔플
       for (let i = openCells.length - 1; i > 0; i--) {
         const j = Math.floor(rand() * (i + 1));
         const tmp = openCells[i];
@@ -76,21 +68,30 @@ window.Inkbound = window.Inkbound || {};
         collected: false,
       }));
 
-      const hazards = openCells.slice(fragmentCount, fragmentCount + hazardCount).map(([r, c]) => ({
+      const secretCell = openCells[fragmentCount];
+      const secretFragment = {
+        x: secretCell[1] * TILE + TILE / 2,
+        y: secretCell[0] * TILE + TILE / 2,
+        collected: false,
+      };
+
+      const sealCell = openCells[fragmentCount + 1];
+      const sealPlate = includeSealPlate
+        ? { x: sealCell[1] * TILE + TILE / 2, y: sealCell[0] * TILE + TILE / 2, activated: false }
+        : null;
+
+      const hazardStart = fragmentCount + 2;
+      const hazards = openCells.slice(hazardStart, hazardStart + hazardCount).map(([r, c]) => ({
         r,
         c,
         x: c * TILE + TILE / 2,
         y: r * TILE + TILE / 2,
       }));
 
-      const enemySpawns = openCells
-        .filter(([r, c]) => c >= 5)
-        .slice(0, 6);
-
-      return { grid, fragments, hazards, enemySpawns };
+      const enemySpawns = openCells.filter(([_, c]) => c >= 5).slice(0, 6);
+      return { grid, fragments, secretFragment, sealPlate, hazards, enemySpawns };
     }
 
-    // 안전 폴백 맵
     const grid = Array.from({ length: ROWS }, (_, r) =>
       Array.from({ length: COLS }, (_, c) =>
         r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? 1 : 0
@@ -103,13 +104,20 @@ window.Inkbound = window.Inkbound || {};
         { x: 7 * TILE + 20, y: 8 * TILE + 20, collected: false },
         { x: 10 * TILE + 20, y: 3 * TILE + 20, collected: false },
       ],
-      hazards: [{ r: 5, c: 7, x: 7 * TILE + 20, y: 5 * TILE + 20 }],
+      secretFragment: { x: 8 * TILE + 20, y: 2 * TILE + 20, collected: false },
+      sealPlate: includeSealPlate ? { x: 6 * TILE + 20, y: 5 * TILE + 20, activated: false } : null,
+      hazards: [{ r: 5, c: 8, x: 8 * TILE + 20, y: 5 * TILE + 20 }],
       enemySpawns: [[2, 10], [8, 10], [5, 11]],
     };
   }
 
   function render(container, state, card, onComplete) {
     const cfg = card.arenaConfig || {};
+    const chNo = state.currentChapterNo || state.chapterIndex + 1;
+    const includeSealPlate = chNo >= 5;
+    const hasLuminous = ns.State.hasRelic(state, "luminous_ink");
+    const pulseMaxCooldown = hasLuminous ? 2400 : 3400;
+
     const palette = state.themePalette || {
       bg: "#151924",
       wall: "#313A4F",
@@ -120,13 +128,14 @@ window.Inkbound = window.Inkbound || {};
     const fragmentTarget = Number(cfg.fragmentCount || 3);
     const hazardTarget = Number(cfg.hazardCount || 3);
     const enemyTarget = Number(cfg.enemyCount || 3);
-    const timeLimit = Number(cfg.timeLimitSec || 40);
+    const timeLimit = Number(cfg.timeLimitSec || 42);
     const enemySpeed = Number(cfg.enemySpeed || 1.5);
 
     const mapData = buildReachableMap(
-      Date.now() % 100000 + state.chapterIndex * 97,
+      Date.now() % 100000 + chNo * 97,
       hazardTarget,
-      fragmentTarget
+      fragmentTarget,
+      includeSealPlate
     );
 
     container.innerHTML = "";
@@ -138,7 +147,7 @@ window.Inkbound = window.Inkbound || {};
 
     const sub = document.createElement("p");
     sub.className = "stage-sub";
-    sub.textContent = `${cfg.objectiveText || "원고 파편을 모두 모아 우측 탈출 관문으로 이동하세요"} (WASD/방향키 이동 · Space 잉크 충격파)`;
+    sub.textContent = `${cfg.objectiveText || "원고 파편을 모아 탈출 관문으로 이동하세요"}${includeSealPlate ? " (청록 봉인 석판도 밟아 해제해야 합니다)" : ""} · 보라색 비밀 파편은 영감+1 보너스!`;
     container.appendChild(sub);
 
     const wrap = document.createElement("div");
@@ -154,7 +163,6 @@ window.Inkbound = window.Inkbound || {};
     canvas.height = ROWS * TILE;
     wrap.appendChild(canvas);
 
-    // 모바일/마우스용 온스크린 패드
     const touchRow = document.createElement("div");
     touchRow.className = "touch-controls";
     touchRow.innerHTML = `
@@ -177,7 +185,7 @@ window.Inkbound = window.Inkbound || {};
       x: 1 * TILE + TILE / 2,
       y: 5 * TILE + TILE / 2,
       radius: 12,
-      speed: 2.75,
+      speed: hasLuminous ? 3.3 : 2.75,
       invulnMs: 0,
       hitsTaken: 0,
     };
@@ -222,12 +230,12 @@ window.Inkbound = window.Inkbound || {};
 
     function triggerPulse() {
       if (ended || pulseCooldownMs > 0) return;
-      pulseCooldownMs = 3400;
+      pulseCooldownMs = pulseMaxCooldown;
       pulseVisualMs = 380;
       enemies.forEach((en) => {
         const dx = en.x - player.x;
         const dy = en.y - player.y;
-        if (Math.hypot(dx, dy) <= 125) {
+        if (Math.hypot(dx, dy) <= 130) {
           en.stunMs = 2200;
         }
       });
@@ -293,36 +301,45 @@ window.Inkbound = window.Inkbound || {};
 
       const collected = mapData.fragments.filter((f) => f.collected).length;
       const totalFrag = mapData.fragments.length;
+      const gotSecret = mapData.secretFragment && mapData.secretFragment.collected;
+
       state.arenaStats.attempts += 1;
       state.arenaStats.fragmentsCollected += collected;
       state.arenaStats.fragmentsTotal += totalFrag;
 
       if (collected >= totalFrag) {
-        ns.State.applyStatDelta(state, 0, 1); // 모든 파편 회수 시 영감 +1
+        ns.State.applyStatDelta(state, 0, 1);
       }
+      if (gotSecret) {
+        state.secretFragmentsFound = (state.secretFragmentsFound || 0) + 1;
+        ns.State.applyStatDelta(state, 0, 1);
+      }
+
+      const secretProse = gotSecret
+        ? " 탈출 직전 구석에 숨어 있던 비밀 원고 파편까지 손에 넣은 {hero}의 머릿속으로 잊혀졌던 뒷이야기의 조각이 섬광처럼 스쳐 지나갔다."
+        : "";
 
       if (cleared && player.hitsTaken === 0) {
         state.arenaStats.clears += 1;
         state.arenaStats.flawless += 1;
         onComplete({
-          prose: cfg.flawlessProse,
-          badge: `2D 무피격 완파 (파편 ${collected}/${totalFrag})`,
+          prose: (cfg.flawlessProse || "") + secretProse,
+          badge: `2D 무피격 완파${gotSecret ? " · 비밀 파편" : ""}`,
           isPayoff: false,
         });
       } else if (cleared) {
         state.arenaStats.clears += 1;
         onComplete({
-          prose: cfg.clearProse,
-          badge: `2D 돌파 성공 (피격 ${player.hitsTaken}회)`,
+          prose: (cfg.clearProse || "") + secretProse,
+          badge: `2D 돌파 (피격 ${player.hitsTaken}회)${gotSecret ? " · 비밀 파편" : ""}`,
           isPayoff: false,
         });
       } else {
-        // 시간 초과 또는 다수 피격으로 강제 탈출
         if (player.hitsTaken === 0) {
           ns.State.applyStatDelta(state, -2, 0);
         }
         onComplete({
-          prose: cfg.hurtProse,
+          prose: (cfg.hurtProse || "") + secretProse,
           badge: `2D 간신히 탈출 (파편 ${collected}/${totalFrag})`,
           isPayoff: false,
         });
@@ -352,14 +369,24 @@ window.Inkbound = window.Inkbound || {};
       const ny = player.y + dy * player.speed * scale;
       if (canOccupy(player.x, ny, player.radius)) player.y = ny;
 
-      // 파편 수집
       mapData.fragments.forEach((f) => {
         if (!f.collected && Math.hypot(player.x - f.x, player.y - f.y) < player.radius + 13) {
           f.collected = true;
         }
       });
 
-      // 위험지대 충돌
+      if (mapData.secretFragment && !mapData.secretFragment.collected) {
+        if (Math.hypot(player.x - mapData.secretFragment.x, player.y - mapData.secretFragment.y) < player.radius + 13) {
+          mapData.secretFragment.collected = true;
+        }
+      }
+
+      if (mapData.sealPlate && !mapData.sealPlate.activated) {
+        if (Math.hypot(player.x - mapData.sealPlate.x, player.y - mapData.sealPlate.y) < player.radius + 15) {
+          mapData.sealPlate.activated = true;
+        }
+      }
+
       if (player.invulnMs <= 0) {
         for (let i = 0; i < mapData.hazards.length; i++) {
           const h = mapData.hazards[i];
@@ -372,7 +399,6 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
-      // 적 이동 및 추적
       enemies.forEach((en) => {
         if (en.stunMs > 0) {
           en.stunMs -= dtMs;
@@ -405,13 +431,14 @@ window.Inkbound = window.Inkbound || {};
 
       const collectedCount = mapData.fragments.filter((f) => f.collected).length;
       const allCollected = collectedCount >= mapData.fragments.length;
+      const sealOk = !mapData.sealPlate || mapData.sealPlate.activated;
 
       if (state.stats.hp <= 0 || player.hitsTaken >= 3 || timeLeft <= 0) {
         finishStage(false);
         return;
       }
 
-      if (allCollected && Math.hypot(player.x - exitPos.x, player.y - exitPos.y) < player.radius + 16) {
+      if (allCollected && sealOk && Math.hypot(player.x - exitPos.x, player.y - exitPos.y) < player.radius + 16) {
         finishStage(true);
       }
     }
@@ -420,7 +447,6 @@ window.Inkbound = window.Inkbound || {};
       ctx.fillStyle = palette.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 바닥 타일 격자
       ctx.strokeStyle = "rgba(255,255,255,0.04)";
       ctx.lineWidth = 1;
       for (let r = 0; r < ROWS; r++) {
@@ -434,7 +460,23 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
-      // 위험지대 (붉은 봉인진)
+      // 봉인 석판 (5장 이후)
+      if (mapData.sealPlate) {
+        const sp = mapData.sealPlate;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = sp.activated ? "rgba(45, 212, 191, 0.45)" : "rgba(45, 212, 191, 0.14)";
+        ctx.fill();
+        ctx.strokeStyle = sp.activated ? "#5EEAD4" : "#2DD4BF";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#CCFBF1";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(sp.activated ? "해제" : "석판", sp.x, sp.y + 3);
+      }
+
+      // 위험지대
       mapData.hazards.forEach((h) => {
         ctx.beginPath();
         ctx.arc(h.x, h.y, 13, 0, Math.PI * 2);
@@ -447,7 +489,8 @@ window.Inkbound = window.Inkbound || {};
 
       // 탈출 관문
       const collectedCount = mapData.fragments.filter((f) => f.collected).length;
-      const unlocked = collectedCount >= mapData.fragments.length;
+      const sealOk = !mapData.sealPlate || mapData.sealPlate.activated;
+      const unlocked = collectedCount >= mapData.fragments.length && sealOk;
       ctx.beginPath();
       ctx.arc(exitPos.x, exitPos.y, 16, 0, Math.PI * 2);
       ctx.fillStyle = unlocked ? "rgba(198, 156, 71, 0.45)" : "rgba(120, 130, 145, 0.25)";
@@ -460,7 +503,7 @@ window.Inkbound = window.Inkbound || {};
       ctx.textAlign = "center";
       ctx.fillText(unlocked ? "출구" : "봉인", exitPos.x, exitPos.y + 4);
 
-      // 원고 파편
+      // 필수 원고 파편
       mapData.fragments.forEach((f) => {
         if (f.collected) return;
         ctx.fillStyle = palette.accent;
@@ -470,17 +513,25 @@ window.Inkbound = window.Inkbound || {};
         ctx.strokeRect(f.x - 9, f.y - 11, 18, 22);
       });
 
-      // 잉크 충격파 파동
+      // 비밀 원고 파편
+      if (mapData.secretFragment && !mapData.secretFragment.collected) {
+        const sf = mapData.secretFragment;
+        ctx.fillStyle = "#A78BFA";
+        ctx.fillRect(sf.x - 8, sf.y - 10, 16, 20);
+        ctx.strokeStyle = "#F3E8FF";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sf.x - 8, sf.y - 10, 16, 20);
+      }
+
       if (pulseVisualMs > 0) {
         const progress = 1 - pulseVisualMs / 380;
         ctx.beginPath();
-        ctx.arc(player.x, player.y, 20 + progress * 105, 0, Math.PI * 2);
+        ctx.arc(player.x, player.y, 20 + progress * 110, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(198, 156, 71, ${1 - progress})`;
         ctx.lineWidth = 4;
         ctx.stroke();
       }
 
-      // 적
       enemies.forEach((en) => {
         ctx.beginPath();
         ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
@@ -491,7 +542,6 @@ window.Inkbound = window.Inkbound || {};
         ctx.stroke();
       });
 
-      // 주인공
       ctx.beginPath();
       ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
       ctx.fillStyle = player.invulnMs > 0 && Math.floor(player.invulnMs / 90) % 2 === 0 ? "#F28B82" : "#FBF9F3";
@@ -500,9 +550,11 @@ window.Inkbound = window.Inkbound || {};
       ctx.lineWidth = 3;
       ctx.stroke();
 
+      const sealText = mapData.sealPlate ? ` · 석판: <strong>${mapData.sealPlate.activated ? "해제" : "미해제"}</strong>` : "";
+      const secretText = mapData.secretFragment && mapData.secretFragment.collected ? " · ★비밀파편 획득" : "";
       hud.innerHTML = `
-        <span>원고 파편: <strong>${collectedCount} / ${mapData.fragments.length}</strong></span>
-        <span>체력: <strong>${state.stats.hp}</strong> (이번 스테이지 피격 ${player.hitsTaken}/3)</span>
+        <span>파편: <strong>${collectedCount}/${mapData.fragments.length}</strong>${sealText}${secretText}</span>
+        <span>체력: <strong>${state.stats.hp}</strong> (피격 ${player.hitsTaken}/3)</span>
         <span>남은 시간: <strong>${Math.max(0, Math.ceil(timeLeft))}초</strong></span>
       `;
       if (pulseBtn) {

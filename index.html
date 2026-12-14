@@ -36,6 +36,8 @@
           직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 탈고 시 5축 비평 점수와 함께 파일 저장·온라인 공유가 가능합니다.
         </p>
 
+        <div id="resume-banner" class="hidden" style="margin-bottom:18px;"></div>
+
         <div class="field-group" style="margin-bottom:10px;">
           <label>1. 집필할 장르 선택</label>
         </div>
@@ -56,6 +58,20 @@
           <label>4. 주인공 특성 선택</label>
         </div>
         <div id="preset-row" class="preset-row"></div>
+
+        <div class="field-group" style="margin-bottom:8px;">
+          <label>5. 집필 분량 선택</label>
+        </div>
+        <div class="setup-fields" style="margin-bottom:18px;">
+          <button type="button" class="preset-btn selected" id="btn-len-full">
+            <div class="preset-name">3막 12장 장편 연재 (추천)</div>
+            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 다합 전투 · 복선 대서사</div>
+          </button>
+          <button type="button" class="preset-btn" id="btn-len-short">
+            <div class="preset-name">핵심 6장 단편</div>
+            <div class="preset-desc">핵심 장만 추려 빠르게 완주하는 압축 집필</div>
+          </button>
+        </div>
 
         <button type="button" class="btn btn-primary" id="btn-start-run" style="width:100%;padding:13px;">
           만년필 들고 원고 집필 시작하기
@@ -78,6 +94,7 @@
       <aside class="desk-stage" aria-label="현실 반영 플레이 무대">
         <div id="play-status-strip" class="status-strip"></div>
         <div id="foreshadow-tray" class="foreshadow-tray"></div>
+        <div id="relic-tray" class="foreshadow-tray hidden" style="margin-top:-10px;"></div>
         <div id="play-stage-content"></div>
       </aside>
     </section>

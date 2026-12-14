@@ -11,12 +11,14 @@ window.Inkbound = window.Inkbound || {};
   let genres = [];
   let selectedGenreId = "";
   let selectedPresetIdx = 0;
+  let selectedLengthMode = "full";
   let runState = null;
   let currentNovel = null;
   let libraryTab = "local"; // local | online
   let onlineCache = null;
   let activeCleanup = null;
   let deferredInstallPrompt = null;
+  let intermissionState = null; // { relicChoices: [], pickedRelic: null }
 
   const $ = (id) => document.getElementById(id);
 
@@ -52,6 +54,45 @@ window.Inkbound = window.Inkbound || {};
   function renderIntro() {
     clearActiveMode();
     setView("view-intro");
+
+    const savedRun = ns.State.loadAutoRun();
+    const resumeBanner = $("resume-banner");
+    if (resumeBanner) {
+      if (savedRun) {
+        resumeBanner.classList.remove("hidden");
+        resumeBanner.innerHTML = `
+          <div class="resume-card">
+            <div>
+              <strong style="color:var(--paper-sheet);">집필 중인 원고가 있습니다</strong>
+              <div style="font-size:0.84rem;color:#D8E2EE;">
+                ${escapeHtml(savedRun.genreTitle)} · 주인공 ${escapeHtml(savedRun.heroName)} (${savedRun.chapterIndex + 1}/${savedRun.maxChapters}장 진행 중)
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-resume-run">이어서 집필하기</button>
+              <button type="button" class="btn btn-sm" id="btn-discard-run">버리기</button>
+            </div>
+          </div>
+        `;
+        $("btn-resume-run").addEventListener("click", () => {
+          runState = savedRun;
+          selectedGenreId = savedRun.genreId;
+          intermissionState = null;
+          setView("view-play");
+          renderPlayView();
+        });
+        $("btn-discard-run").addEventListener("click", () => {
+          ns.State.clearAutoRun();
+          renderIntro();
+        });
+      } else {
+        resumeBanner.classList.add("hidden");
+        resumeBanner.innerHTML = "";
+      }
+    }
+
+    $("btn-len-full").classList.toggle("selected", selectedLengthMode === "full");
+    $("btn-len-short").classList.toggle("selected", selectedLengthMode === "short");
 
     const genreList = $("genre-list");
     genreList.innerHTML = "";
@@ -151,8 +192,10 @@ window.Inkbound = window.Inkbound || {};
     };
     const heroName = $("input-hero-name").value;
     const penName = $("input-pen-name").value;
-    runState = ns.State.createRunState(genre, preset, heroName, penName);
+    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode);
+    intermissionState = null;
     currentNovel = null;
+    ns.State.saveAutoRun(runState);
     setView("view-play");
     renderPlayView();
   }
@@ -219,20 +262,140 @@ window.Inkbound = window.Inkbound || {};
       tray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">복선 노트:</span>${chips}`;
     }
 
+    const relicTray = $("relic-tray");
+    if (relicTray) {
+      const owned = (runState.relics || [])
+        .map((rid) => (ns.RELICS || []).find((r) => r.id === rid))
+        .filter(Boolean);
+      if (owned.length === 0) {
+        relicTray.classList.add("hidden");
+      } else {
+        relicTray.classList.remove("hidden");
+        relicTray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">집필 유물:</span>` +
+          owned.map((r) => `<span class="relic-chip" title="${escapeHtml(r.desc)}">✦ ${escapeHtml(r.name)}</span>`).join("");
+      }
+    }
+
     const stage = $("play-stage-content");
     const genre = genres.find((g) => g.id === runState.genreId) || getSelectedGenre();
 
-    if (runState.isDead || runState.chapterIndex >= genre.chapters.length) {
+    if (runState.isDead || runState.chapterIndex >= runState.maxChapters) {
       finishRun(genre);
       return;
     }
 
-    const chapter = genre.chapters[runState.chapterIndex];
+    ns.State.saveAutoRun(runState);
+
+    if (runState.phase === "intermission") {
+      renderIntermission(stage);
+      return;
+    }
+
+    const orderIdx = (runState.chapterOrder && runState.chapterOrder[runState.chapterIndex] !== undefined)
+      ? runState.chapterOrder[runState.chapterIndex]
+      : runState.chapterIndex;
+    const chapter = genre.chapters[orderIdx] || genre.chapters[runState.chapterIndex];
+    runState.currentChapterNo = chapter.chapterNo;
+
     if (runState.phase === "choose_card") {
       renderCardSelection(stage, chapter);
     } else if (runState.phase === "playing_mode" && runState.activeCard) {
       runSelectedMode(stage, chapter, runState.activeCard);
     }
+  }
+
+  function renderIntermission(stage) {
+    if (!intermissionState) {
+      const pool = (ns.RELICS || []).filter((r) => !ns.State.hasRelic(runState, r.id));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      intermissionState = { relicChoices: pool.slice(0, 3), pickedRelic: pool.length === 0 ? { name: "완전한 장비" } : null };
+    }
+
+    stage.innerHTML = "";
+    const heading = document.createElement("h3");
+    heading.className = "stage-heading";
+    heading.textContent = "심야의 막간 퇴고실 · 다음 막을 준비하세요";
+    stage.appendChild(heading);
+
+    if (!intermissionState.pickedRelic) {
+      const sub = document.createElement("p");
+      sub.className = "stage-sub";
+      sub.textContent = "1단계: 다음 막에서 함께할 집필 유물 하나를 선택하세요.";
+      stage.appendChild(sub);
+
+      const list = document.createElement("div");
+      list.className = "choice-list";
+      intermissionState.relicChoices.forEach((rel) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn payoff-choice";
+        btn.innerHTML = `<strong>✦ ${escapeHtml(rel.name)}</strong><span class="choice-meta">${escapeHtml(rel.desc)}</span>`;
+        btn.addEventListener("click", () => {
+          ns.State.grantRelic(runState, rel.id);
+          intermissionState.pickedRelic = rel;
+          renderPlayView();
+        });
+        list.appendChild(btn);
+      });
+      stage.appendChild(list);
+      return;
+    }
+
+    const sub = document.createElement("p");
+    sub.className = "stage-sub";
+    sub.textContent = `2단계: '${intermissionState.pickedRelic.name}' 획득 완료! 이제 막간 정비를 고르세요.`;
+    stage.appendChild(sub);
+
+    const actions = [
+      {
+        title: "뜨거운 차 한 잔과 휴식 (체력 +5 회복)",
+        meta: "지친 주인공의 상처를 추슬러 다음 막의 전투에 대비합니다.",
+        apply: () => {
+          ns.State.applyStatDelta(runState, 5, 0);
+          return "어둠이 잠시 물러난 막간의 틈에서 {hero}은(는) 낡은 외투를 여미고 거친 숨을 고르며 상처를 동여맸다.";
+        },
+      },
+      {
+        title: "복선과 플롯 재점검 (영감 +2 회복)",
+        meta: "원고 여백에 메모를 덧대어 위기 시 고쳐쓰기 자원을 보충합니다.",
+        apply: () => {
+          ns.State.applyStatDelta(runState, 0, 2);
+          return "만년필을 다시 고쳐 쥔 채 지난 장면을 되짚어 보자, 흩어져 있던 단서들이 머릿속에서 맑은 잉크처럼 고여 들었다.";
+        },
+      },
+      {
+        title: "주인공의 결의와 단련 (기백 +1 · 지략 +1)",
+        meta: "모든 주사위 판정의 기본 능력치를 영구히 끌어올립니다.",
+        apply: () => {
+          runState.stats.prowess += 1;
+          runState.stats.wit += 1;
+          return "잇따른 시련을 통과한 {hero}의 눈빛은 처음과 사뭇 달라져 있었다. 두려움 대신 날 선 직감과 단단한 기백이 전신에 깃들었다.";
+        },
+      },
+    ];
+
+    const list = document.createElement("div");
+    list.className = "choice-list";
+    actions.forEach((act) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn";
+      btn.innerHTML = `<strong>${act.title}</strong><span class="choice-meta">${act.meta}</span>`;
+      btn.addEventListener("click", () => {
+        const line = act.apply();
+        ns.ProseStitcher.appendParagraph(runState, runState.chapterIndex, "막간 · 숨 고르기", line, intermissionState.pickedRelic.name, false);
+        intermissionState = null;
+        runState.phase = "choose_card";
+        renderPlayView();
+      });
+      list.appendChild(btn);
+    });
+    stage.appendChild(list);
   }
 
   function renderCardSelection(stage, chapter) {
@@ -323,10 +486,18 @@ window.Inkbound = window.Inkbound || {};
 
       runState.chapterIndex += 1;
       runState.activeCard = null;
-      runState.phase = "choose_card";
 
-      if (!runState.isDead && runState.chapterIndex < runState.maxChapters) {
-        ns.ProseStitcher.appendBridgeIfNeeded(runState, runState.chapterIndex + 1);
+      if (ns.State.hasRelic(runState, "silver_bookmark") && !runState.isDead) {
+        ns.State.applyStatDelta(runState, 1, 0);
+      }
+
+      if (!runState.isDead && Array.isArray(runState.intermissionAfter) && runState.intermissionAfter.includes(runState.chapterIndex)) {
+        runState.phase = "intermission";
+      } else {
+        runState.phase = "choose_card";
+        if (!runState.isDead && runState.chapterIndex < runState.maxChapters) {
+          ns.ProseStitcher.appendBridgeIfNeeded(runState, runState.chapterIndex + 1);
+        }
       }
 
       renderPlayView();
@@ -343,6 +514,7 @@ window.Inkbound = window.Inkbound || {};
 
   function finishRun(genre) {
     clearActiveMode();
+    ns.State.clearAutoRun();
     ns.ProseStitcher.finalizeEpilogue(runState);
     const evaluation = ns.Evaluator.evaluateRun(runState);
     const title = ns.ProseStitcher.generateTitle(runState, genre);
@@ -424,6 +596,14 @@ window.Inkbound = window.Inkbound || {};
 
   function bindGlobalEvents() {
     $("btn-start-run").addEventListener("click", startNewRun);
+    $("btn-len-full").addEventListener("click", () => {
+      selectedLengthMode = "full";
+      renderIntro();
+    });
+    $("btn-len-short").addEventListener("click", () => {
+      selectedLengthMode = "short";
+      renderIntro();
+    });
 
     $("btn-home").addEventListener("click", () => {
       onlineCache = null;
