@@ -1,4 +1,4 @@
-// 모드 3: 서사 · 복선 분기 → 선택지 내용에 따른 랜덤 실전 미니게임 실행
+// 모드 3: 서사 · 떡밥 분기 → 선택적 떡밥 투척 + 선택지 내용 연동 랜덤 실전 미니게임 + 성공 시 떡밥회수
 window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
@@ -7,6 +7,8 @@ window.Inkbound = window.Inkbound || {};
     const chNo = state.currentChapterNo || state.chapterIndex + 1;
     const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
     let activeCleanup = null;
+    const hasAnyGiveBait = (cfg.choices || []).some((c) => c.giveForeshadow && c.giveForeshadow.id);
+    let plantChoiceBait = ns.State.getUnpaidForeshadows(state).length < 2;
 
     function drawChoices() {
       container.innerHTML = "";
@@ -28,6 +30,23 @@ window.Inkbound = window.Inkbound || {};
       promptEl.textContent = ns.ProseStitcher.applyTokens(cfg.prompt, state.heroName);
       container.appendChild(promptEl);
 
+      if (hasAnyGiveBait) {
+        const unpaidCnt = ns.State.getUnpaidForeshadows(state).length;
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "choice-btn" + (plantChoiceBait ? " payoff-choice" : "");
+        toggleBtn.style.marginBottom = "12px";
+        toggleBtn.innerHTML = `
+          <strong>${plantChoiceBait ? "☑" : "☐"} 선택지에 새 떡밥이 있을 때 함께 투척하기 (현재 미회수 ${unpaidCnt}개)</strong>
+          <span class="choice-meta">떡밥이 너무 많으면 100% 회수가 불가능해져 감점됩니다. 감당할 핵심 떡밥만 골라 던지세요!</span>
+        `;
+        toggleBtn.addEventListener("click", () => {
+          plantChoiceBait = !plantChoiceBait;
+          drawChoices();
+        });
+        container.appendChild(toggleBtn);
+      }
+
       const list = document.createElement("div");
       list.className = "choice-list";
 
@@ -47,10 +66,10 @@ window.Inkbound = window.Inkbound || {};
 
         const metaParts = [];
         if (reqId) {
-          metaParts.push(hasReq ? "★ 보유한 복선 회수 가능 (보너스 & 영감 +1)" : "🔒 잠김: 선행 복선 미보유");
+          metaParts.push(hasReq ? "★ 미니게임 클리어 시 떡밥회수! (보너스 & 영감 +1)" : "🔒 잠김: 선행 떡밥 미보유");
         }
         if (choice.giveForeshadow && choice.giveForeshadow.label) {
-          metaParts.push(`복선 획득: ${choice.giveForeshadow.label}`);
+          metaParts.push(plantChoiceBait ? `떡밥 투척: ${choice.giveForeshadow.label}` : `떡밥 생략(깔끔한 전개)`);
         }
         if (ns.MinigameRouter) {
           const hint = ns.MinigameRouter.formatCandidateHint(choice.label + " " + card.title, "narrative");
@@ -70,6 +89,7 @@ window.Inkbound = window.Inkbound || {};
             let badge = null;
             let isPayoff = false;
             let extraNote = "";
+            const succeeded = mgRes.tier !== "fail";
 
             if (activeTwist && activeTwist.id === "mist_veil" && hpDelta < 0) {
               hpDelta = 0;
@@ -83,26 +103,31 @@ window.Inkbound = window.Inkbound || {};
               hpDelta = Math.max(0, hpDelta);
               inkDelta += 1;
               extraNote += ` [${mgRes.gameName} 대성공] 완벽한 실력으로 한 치의 빈틈도 없이 국면을 장악했다.`;
-            } else if (mgRes.tier === "clear" || mgRes.tier === "rewrite") {
+            } else if (succeeded) {
               state.tacticalStats.wins += 1;
               extraNote += ` [${mgRes.gameName} ${mgRes.tier === "rewrite" ? "잉크 역전" : "돌파"}]` + (mgRes.note ? " " + mgRes.note : "");
             } else {
               hpDelta -= 2;
-              extraNote += ` [${mgRes.gameName} 위기] 적의 압박에 상처를 입었으나 끝내 단서를 손에서 놓지 않았다.`;
+              extraNote += ` [${mgRes.gameName} 실패] 적의 압박에 상처를 입으며 물러났다.`;
             }
 
             if (reqId && hasReq) {
-              const paid = ns.State.payOffForeshadow(state, reqId, chNo);
-              inkDelta += 1;
-              if (ns.State.hasRelic(state, "case_notebook")) {
-                hpDelta += 2;
+              if (succeeded) {
+                const paid = ns.State.payOffForeshadow(state, reqId, chNo);
                 inkDelta += 1;
+                if (ns.State.hasRelic(state, "case_notebook")) {
+                  hpDelta += 2;
+                  inkDelta += 1;
+                }
+                isPayoff = true;
+                badge = paid ? `떡밥회수: ${paid.label}` : "떡밥회수";
+              } else {
+                extraNote += " 떡밥을 회수해 매듭지으려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
+                badge = "떡밥회수 실패";
               }
-              isPayoff = true;
-              badge = paid ? `복선 회수: ${paid.label}` : "복선 회수";
-            } else if (choice.giveForeshadow && choice.giveForeshadow.id) {
+            } else if (plantChoiceBait && choice.giveForeshadow && choice.giveForeshadow.id) {
               const planted = ns.State.plantForeshadow(state, choice.giveForeshadow, chNo);
-              if (planted) badge = `복선 심기: ${choice.giveForeshadow.label}`;
+              if (planted) badge = `떡밥 투척: ${choice.giveForeshadow.label}`;
             }
 
             badge = (badge ? badge + " · " : "") + `${mgRes.gameName}`;

@@ -12,8 +12,8 @@ window.Inkbound = window.Inkbound || {};
       createdAt: "2026-12-10T14:00:00.000Z",
       paragraphs: [
         { stageLabel: "서문", text: "비명 대신 낡은 양피지 냄새가 진동하는 잿빛 서고의 문턱에서, 윤서하는 멈춰 선 은회중시계를 쥐고 첫 발을 내디뎠다.", badge: null, isPayoff: false },
-        { stageLabel: "제1장 · 발단", text: "서고 바닥에 떨어진 푸른 봉인 잉크의 흔적은 단순한 낙서가 아니라, 저택 주인이 남긴 경고였다.", badge: "복선 심기: 푸른 봉인 잉크", isPayoff: false },
-        { stageLabel: "제5장 · 결말", text: "윤서하가 초반에 챙겨 둔 푸른 봉인 잉크로 마지막 진법의 빈틈을 메우자, 그림자 사냥개들이 한 줌의 재로 무너져 내렸다.", badge: "복선 회수: 푸른 봉인 잉크", isPayoff: true },
+        { stageLabel: "제1장 · 발단", text: "서고 바닥에 떨어진 푸른 봉인 잉크의 흔적은 단순한 낙서가 아니라, 저택 주인이 남긴 경고였다.", badge: "떡밥 투척: 푸른 봉인 잉크", isPayoff: false },
+        { stageLabel: "제5장 · 결말", text: "윤서하가 초반에 챙겨 둔 푸른 봉인 잉크로 마지막 진법의 빈틈을 메우자, 그림자 사냥개들이 한 줌의 재로 무너져 내렸다.", badge: "떡밥회수: 푸른 봉인 잉크", isPayoff: true },
       ],
       evaluation: {
         totalScore: 93,
@@ -21,13 +21,13 @@ window.Inkbound = window.Inkbound || {};
         gradeTitle: "불멸의 걸작",
         axes: [
           { name: "기승전결 구조미", score: 24, max: 25 },
-          { name: "복선 회수율", score: 25, max: 25 },
+          { name: "떡밥회수율", score: 25, max: 25 },
           { name: "개연성", score: 18, max: 20 },
           { name: "극적 긴장감", score: 13, max: 15 },
           { name: "주인공 활약도", score: 13, max: 15 },
         ],
         critics: [
-          { name: "문예 비평가 한서연", comment: "복선 회수와 정서적 긴장감이 완벽한 균형을 이룬 모범적인 집필입니다." },
+          { name: "문예 비평가 한서연", comment: "떡밥회수와 정서적 긴장감이 완벽한 균형을 이룬 모범적인 집필입니다." },
         ],
       },
     },

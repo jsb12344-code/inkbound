@@ -33,8 +33,8 @@
       <div class="hero-desk">
         <h2>당신이 고른 문장이 현실이 되고, 살아남은 기록이 한 권의 소설이 됩니다.</h2>
         <p class="hero-lead">
-          매 장(총 5장)마다 로그라이크 집필 카드를 고르면, 내용에 따라 서사·복선 분기, 전술 주사위, 또는 2D 실시간 무대가 열립니다.
-          직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 탈고 시 5축 비평 점수와 함께 파일 저장·온라인 공유가 가능합니다.
+          매 장(장편 12장 / 단편 6장)마다 로그라이크 집필 카드를 고르고 문장을 조립하면, 선택지 내용에 따라 8종의 랜덤 실전 미니게임이 펼쳐집니다.
+          직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 엄선한 떡밥을 100% 회수해 탈고하면 높은 문학 평론 점수를 받습니다.
         </p>
 
         <div id="resume-banner" class="hidden" style="margin-bottom:18px;"></div>
@@ -66,7 +66,7 @@
         <div class="setup-fields" style="margin-bottom:14px;">
           <button type="button" class="preset-btn selected" id="btn-len-full">
             <div class="preset-name">3막 12장 장편 연재 (추천)</div>
-            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 8종 실전 미니게임 · 복선 대서사</div>
+            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 8종 실전 미니게임 · 떡밥회수 대서사</div>
           </button>
           <button type="button" class="preset-btn" id="btn-len-short">
             <div class="preset-name">핵심 6장 단편</div>
@@ -78,9 +78,16 @@
           <div class="field-group" style="margin-bottom:6px;"><label>✦ 전지적 작가 도감: 시작 막 선택</label></div>
           <div class="stance-grid">
             <button type="button" class="preset-btn selected" data-act="1"><div class="preset-name">제1막(1장)</div><div class="preset-desc">처음부터 차근차근</div></button>
-            <button type="button" class="preset-btn" data-act="2"><div class="preset-name">제2막(5장) 도약</div><div class="preset-desc">기본 성장·복선 1개 보유</div></button>
+            <button type="button" class="preset-btn" data-act="2"><div class="preset-name">제2막(5장) 도약</div><div class="preset-desc">기본 성장·떡밥 1개 보유</div></button>
             <button type="button" class="preset-btn" data-act="3"><div class="preset-name">제3막(9장) 도약</div><div class="preset-desc">클라이맥스 직행</div></button>
           </div>
+        </div>
+
+        <div id="legacy-bait-box" class="hidden" style="margin-bottom:16px;">
+          <button type="button" class="choice-btn payoff-choice" id="btn-toggle-legacy-bait">
+            <strong>☑ 전생 원고 떡밥('전생 원고의 예언') 들고 시작하기</strong>
+            <span class="choice-meta">전생 떡밥을 가져가면 회수해야 100% 달성 가능 · 해제 시 영감 +1만 계승</span>
+          </button>
         </div>
 
         <button type="button" class="btn btn-primary" id="btn-start-run" style="width:100%;padding:13px;">

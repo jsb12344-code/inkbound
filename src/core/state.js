@@ -20,7 +20,7 @@ window.Inkbound = window.Inkbound || {};
     {
       id: "case_notebook",
       name: "사건 취재 수첩",
-      desc: "복선 회수 선택지 성공 시 체력 +2, 영감 +1을 추가로 얻습니다.",
+      desc: "떡밥회수 성공 시 체력 +2, 영감 +1을 추가로 얻습니다.",
     },
     {
       id: "leather_cover",
@@ -39,7 +39,7 @@ window.Inkbound = window.Inkbound || {};
     },
   ];
 
-  function createRunState(genre, preset, heroName, penName, lengthMode, startAct) {
+  function createRunState(genre, preset, heroName, penName, lengthMode, startAct, includeLegacyBait) {
     const cleanHero = (heroName || "").trim() || "서진";
     const cleanPen = (penName || "").trim() || "익명의 작가";
     const mode = lengthMode === "short" ? "short" : "full";
@@ -83,17 +83,22 @@ window.Inkbound = window.Inkbound || {};
     if (hasLegacy) {
       const lib = loadLibrary();
       const prevTitle = lib.length > 0 ? `『${lib[0].title}』` : "『이름 없는 선구자의 기록』";
+      const takeBait = includeLegacyBait !== false;
       paragraphs.push({
         chapterNo: 0,
         stageLabel: "",
         text: ns.ProseStitcher.applyTokens(
-          `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언을 품은 채 발을 떼었다.`,
+          takeBait
+            ? `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언 떡밥을 품은 채 발을 떼었다.`
+            : `과거의 기록 ${prevTitle}에서 얻은 맑은 영감이 {hero}의 붓끝에 조용히 스며들었다.`,
           cleanHero
         ),
-        badge: "신규 개념: 전생 원고의 잔향 (영감 +1)",
+        badge: takeBait ? "신규 개념: 전생 떡밥 투척 (영감 +1 · 회수 필요)" : "전생의 영감 계승 (영감 +1)",
         isPayoff: false,
       });
-      planted.push({ id: "legacy_echo", label: "전생 원고의 예언", chapterNo: 0 });
+      if (takeBait) {
+        planted.push({ id: "legacy_echo", label: "전생 원고의 예언", chapterNo: 0 });
+      }
     }
 
     if (actNum >= 2) {
@@ -167,6 +172,7 @@ window.Inkbound = window.Inkbound || {};
       tensionHistory: [actNum === 1 ? 10 : actNum === 2 ? 32 : 54],
       foreshadowsPlanted: planted,
       foreshadowsPaidOff: [],
+      manualPayoffQuota: mode === "short" ? 1 : 2,
       relics: [],
       rewritesUsed: 0,
       modeHistory: [],
@@ -240,6 +246,11 @@ window.Inkbound = window.Inkbound || {};
       return true;
     }
     return false;
+  }
+
+  function getUnpaidForeshadows(state) {
+    const paidIds = new Set((state.foreshadowsPaidOff || []).map((p) => p.id));
+    return (state.foreshadowsPlanted || []).filter((f) => !paidIds.has(f.id));
   }
 
   function hasForeshadow(state, id) {
@@ -432,6 +443,7 @@ window.Inkbound = window.Inkbound || {};
     hasRelic,
     grantRelic,
     plantForeshadow,
+    getUnpaidForeshadows,
     hasForeshadow,
     payOffForeshadow,
     applyStatDelta,

@@ -997,8 +997,8 @@ button, input, select, textarea {
       <div class="hero-desk">
         <h2>당신이 고른 문장이 현실이 되고, 살아남은 기록이 한 권의 소설이 됩니다.</h2>
         <p class="hero-lead">
-          매 장(총 5장)마다 로그라이크 집필 카드를 고르면, 내용에 따라 서사·복선 분기, 전술 주사위, 또는 2D 실시간 무대가 열립니다.
-          직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 탈고 시 5축 비평 점수와 함께 파일 저장·온라인 공유가 가능합니다.
+          매 장(장편 12장 / 단편 6장)마다 로그라이크 집필 카드를 고르고 문장을 조립하면, 선택지 내용에 따라 8종의 랜덤 실전 미니게임이 펼쳐집니다.
+          직접 돌파한 결과는 왼쪽 원고지에 새겨지고, 엄선한 떡밥을 100% 회수해 탈고하면 높은 문학 평론 점수를 받습니다.
         </p>
 
         <div id="resume-banner" class="hidden" style="margin-bottom:18px;"></div>
@@ -1030,7 +1030,7 @@ button, input, select, textarea {
         <div class="setup-fields" style="margin-bottom:14px;">
           <button type="button" class="preset-btn selected" id="btn-len-full">
             <div class="preset-name">3막 12장 장편 연재 (추천)</div>
-            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 8종 실전 미니게임 · 복선 대서사</div>
+            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 8종 실전 미니게임 · 떡밥회수 대서사</div>
           </button>
           <button type="button" class="preset-btn" id="btn-len-short">
             <div class="preset-name">핵심 6장 단편</div>
@@ -1042,9 +1042,16 @@ button, input, select, textarea {
           <div class="field-group" style="margin-bottom:6px;"><label>✦ 전지적 작가 도감: 시작 막 선택</label></div>
           <div class="stance-grid">
             <button type="button" class="preset-btn selected" data-act="1"><div class="preset-name">제1막(1장)</div><div class="preset-desc">처음부터 차근차근</div></button>
-            <button type="button" class="preset-btn" data-act="2"><div class="preset-name">제2막(5장) 도약</div><div class="preset-desc">기본 성장·복선 1개 보유</div></button>
+            <button type="button" class="preset-btn" data-act="2"><div class="preset-name">제2막(5장) 도약</div><div class="preset-desc">기본 성장·떡밥 1개 보유</div></button>
             <button type="button" class="preset-btn" data-act="3"><div class="preset-name">제3막(9장) 도약</div><div class="preset-desc">클라이맥스 직행</div></button>
           </div>
+        </div>
+
+        <div id="legacy-bait-box" class="hidden" style="margin-bottom:16px;">
+          <button type="button" class="choice-btn payoff-choice" id="btn-toggle-legacy-bait">
+            <strong>☑ 전생 원고 떡밥('전생 원고의 예언') 들고 시작하기</strong>
+            <span class="choice-meta">전생 떡밥을 가져가면 회수해야 100% 달성 가능 · 해제 시 영감 +1만 계승</span>
+          </button>
         </div>
 
         <button type="button" class="btn btn-primary" id="btn-start-run" style="width:100%;padding:13px;">
@@ -1753,7 +1760,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 0,
                   "inkDelta": 2,
-                  "label": "[복선: 은회중시계] 멈춘 은회중시계의 태엽을 벽면의 시계 홈에 맞춘다",
+                  "label": "[떡밥회수: 은회중시계] 멈춘 은회중시계의 태엽을 벽면의 시계 홈에 맞춘다",
                   "outcomeProse": "{hero}이(가) 1장에서 품었던 멈춘 은회중시계의 태엽을 꺼내 중앙 진열장의 빈 시계 홈에 끼워 돌리자, 수십 개의 시계가 일제히 거꾸로 돌아가기 시작했다. 째깍거리는 합창과 함께 벽면 책장이 갈라지며 사서 발렌타인이 진짜 당주를 가두고 스스로 가문의 이름을 찬탈했다는 자백서가 쏟아져 나왔다. 그동안 믿어 왔던 저택의 역사가 통째로 뒤집히는 순간, {hero}의 손안에 담긴 푸른 잉크가 뜨겁게 맥동했다. 모든 저주의 중심이 시계탑 꼭대기에서 멈춘 시간을 조종하는 배신자에게 있음을 {hero}은(는) 마침내 확신했다.",
                   "requireForeshadowId": "gothic_watch",
                   "statCheck": null
@@ -1762,7 +1769,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 0,
                   "inkDelta": 1,
-                  "label": "[복선: 푸른 봉인 잉크] 책상 위의 암호문에 푸른 봉인 잉크를 떨어뜨린다",
+                  "label": "[떡밥회수: 푸른 봉인 잉크] 책상 위의 암호문에 푸른 봉인 잉크를 떨어뜨린다",
                   "outcomeProse": "{hero}은(는) 낡은 봉인 병에서 얻은 푸른 잉크를 책상 위 백지 양피지에 조심스레 떨어뜨렸다. 그러자 보이지 않던 숨겨진 필적이 푸른 빛을 내며 떠올랐고, 수석 사서가 황동 촛대와 은종을 이용해 당주의 영혼을 봉인한 전말이 낱낱이 드러났다. 반전의 기록을 마주한 {hero}의 등 뒤로 그림자가 스치더니, 연구실 문틈으로 누군가의 차가운 시선이 꽂혔다. 진실에 닿은 대가로 사서의 분노가 이제 곧바로 {hero}을(를) 겨눌 터였다.",
                   "requireForeshadowId": "gothic_ink",
                   "statCheck": null
@@ -2020,7 +2027,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 1,
                   "inkDelta": 2,
-                  "label": "[복선: 황동 촛대] 저주받은 황동 촛대의 각인을 제단 홈에 맞춰 불을 붙인다",
+                  "label": "[떡밥회수: 황동 촛대] 저주받은 황동 촛대의 각인을 제단 홈에 맞춰 불을 붙인다",
                   "outcomeProse": "{hero}이(가) 소중히 간직해 온 저주받은 황동 촛대를 제단 중앙의 빈 받침대에 꽂자, 촛대의 음각과 제단의 문양이 소름 돋도록 정확하게 맞물렸다. 불씨를 댕기자 푸른 불꽃이 솟아올라 연대기함의 묵은 봉인을 태웠고, 불길 속에서 블랙우드 영애가 사서의 손에 희생당하던 날의 환영이 선명히 재현되었다. 억울한 진실이 빛을 보자 탑을 휘감고 있던 원한 일부가 맑은 눈물처럼 흩어지며 {hero}의 지친 몸을 감싸 안았다. 진실의 열쇠를 손에 넣은 {hero}의 곁으로 시계탑 정상으로 향하는 황금 계단이 모습을 드러냈다.",
                   "requireForeshadowId": "gothic_candle",
                   "statCheck": null
@@ -2029,7 +2036,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 0,
                   "inkDelta": 2,
-                  "label": "[복선: 사서의 비밀 장부] 피로 얼룩진 사서의 비밀 장부를 펼쳐 가짜 이름을 지운다",
+                  "label": "[떡밥회수: 사서의 비밀 장부] 피로 얼룩진 사서의 비밀 장부를 펼쳐 가짜 이름을 지운다",
                   "outcomeProse": "2장 서고에서 꺼낸 피 묻은 장부를 제단 위에 펼친 {hero}은(는), 장부 속 사서가 위조해 끼워 넣은 희생자들의 날짜와 가짜 명단을 펜 끝으로 단숨에 그어 지웠다. 장부와 연동된 검은 연대기함이 굉음을 내며 열리더니, 그 안에서 발렌타인이 훔쳐 가두어 둔 가문 계승자들의 진짜 유언장이 모습을 드러냈다. 거짓의 기록이 파기되자 시계탑을 짓누르던 묵직한 중압감이 눈에 띄게 옅어졌다. 이제 {hero}은(는) 발렌타인의 변명을 산산조각 낼 완벽한 물증을 품에 쥐고 위를 올려다보았다.",
                   "requireForeshadowId": "gothic_ledger",
                   "statCheck": null
@@ -2061,7 +2068,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 0,
                   "inkDelta": 2,
-                  "label": "[복선: 거울 뒤편의 맹세문] 5장의 맹세문 구절을 결계 면에 소리 내어 읊는다",
+                  "label": "[떡밥회수: 거울 뒤편의 맹세문] 5장의 맹세문 구절을 결계 면에 소리 내어 읊는다",
                   "outcomeProse": "{hero}은(는) 지하 성소 거울 뒤에서 본뜬 맹세문의 구절을 꺼내, 밤바람을 가르는 또렷한 목소리로 파기의 언약을 읊조렸다. '그림자를 촛불에 바친 자가 이름을 잃었으니, 그 맹세 또한 거울과 함께 부서지리라.' 그 말이 끝나자마자 거울처럼 번뜩이던 시간의 결계가 맑은 수정 소리를 내며 산산이 흩어져 내렸다. 결계 너머에서 발렌타인이 당황해 내뱉는 짧은 신음이 들려왔고, {hero}의 펜 끝에는 한결 짙어진 진실의 잉크가 고여 들었다.",
                   "requireForeshadowId": "gothic_mirror",
                   "statCheck": null
@@ -2070,7 +2077,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 0,
                   "inkDelta": 1,
-                  "label": "[복선: 은종소리의 파문] 2장에서 얻은 은빛 추로 기둥을 쳐서 공명을 일으킨다",
+                  "label": "[떡밥회수: 은종소리의 파문] 2장에서 얻은 은빛 추로 기둥을 쳐서 공명을 일으킨다",
                   "outcomeProse": "{hero}은(는) 중정 은종에서 챙겼던 작은 은빛 추를 꺼내 양옆 공명 기둥의 가시 문양을 차례로 두드렸다. 그 순간 중정에서 들었던 그 기묘하고 맑은 불협화음의 파동이 종루 전체로 퍼져 나가며 시간의 결계를 공진시켰다. 흔들리던 투명한 벽이 마침내 버티지 못하고 얇은 빙판처럼 갈라지며 완전히 붕괴되었다. 맑은 종소리 여운이 귓가를 지키는 가운데, {hero}은(는) 결전지가 기다리는 탑 꼭대기로 성큼 걸음을 옮겼다.",
                   "requireForeshadowId": "gothic_bell",
                   "statCheck": null
@@ -2155,7 +2162,7 @@ window.Inkbound.GENRES = [
               ],
               "prompt": "자정 일 분 전에 멈춘 시계탑의 심장부가 {hero}의 손길을 기다린다. 멈춰 버린 백 년의 시간을 어떻게 다시 굴릴 것인가?"
             },
-            "summary": "시계탑 심장부의 멈춘 거대 시계 앞에서 지금까지 모은 복선이나 지혜로 시간을 되돌린다.",
+            "summary": "시계탑 심장부의 멈춘 거대 시계 앞에서 지금까지 모은 떡밥이나 지혜로 시간을 되돌린다.",
             "tensionDelta": 4,
             "title": "자정 1분 전, 태엽의 선택"
           },
@@ -2259,7 +2266,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 1,
                   "inkDelta": 2,
-                  "label": "[복선 회수: 멈춘 은회중시계의 태엽] 시계탑 심장의 톱니와 회중시계를 맞물려 영원의 저주를 끊는다",
+                  "label": "[떡밥회수: 멈춘 은회중시계의 태엽] 시계탑 심장의 톱니와 회중시계를 맞물려 영원의 저주를 끊는다",
                   "outcomeProse": "{hero}은(는) 부서진 제단 옆에서 발렌타인이 남긴 마지막 빈 페이지를 집어 들고, 그동안 거짓으로 지워졌던 가문과 희생자들의 본래 이름을 한 자 한 자 정성껏 적었다. 이름들이 채워질 때마다 종이 위로 맑은 빛이 감돌더니, 탑을 맴돌던 마지막 한 줄기 한기마저 온화한 온기로 변해 사라졌다. 지친 어깨 위로 내리쬐는 새벽 햇살이 {hero}의 상처를 어루만지며 깊은 안식을 선물했다. 진실된 기록자로 거듭난 {hero}은(는) 이제 대저택 정문을 나설 최후의 결말만을 남겨 두었다.",
                   "requireForeshadowId": "gothic_watch",
                   "statCheck": null
@@ -2382,8 +2389,8 @@ window.Inkbound.GENRES = [
       {
         "id": "clue_echo",
         "name": "옛 단서의 서늘한 공명",
-        "effectTag": "복선 공명",
-        "effectDesc": "보유 복선 있으면 체력 +2 회복 · 없으면 영감 +1 & 전술 목표치 -1 완화",
+        "effectTag": "떡밥 공명",
+        "effectDesc": "보유 떡밥 있으면 체력 +2 회복 · 없으면 영감 +1 & 전술 목표치 -1 완화",
         "clauseText": "문득 품속에 간직해 둔 단서가 저택의 기이한 진동에 반응하듯 미약하게 떨렸고, {hero}의 뇌리에 흩어진 인과의 조각이 또렷이 이어졌다.",
         "hpDelta": 0,
         "inkDelta": 0
@@ -2966,7 +2973,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 1,
                   "inkDelta": 1,
-                  "label": "[복선 회수] 제1구역 암시장에서 빼낸 백도어 암호를 패널에 주입한다",
+                  "label": "[떡밥회수] 제1구역 암시장에서 빼낸 백도어 암호를 패널에 주입한다",
                   "outcomeProse": "{hero}는 제1구역의 누전된 키오스크에서 목숨 걸고 긁어낸 네온 암시장 백도어 암호를 제어 패널에 조용히 입력했다. 기업 내부망의 구형 유지보수 경로가 순식간에 열리며 붉던 경계등이 맑은 푸른빛으로 바뀌었고, 승강장 셔터가 소리 없이 미끄러져 올라갔다. 경보 한 번 울리지 않고 상층부 엘리베이터에 올라탄 {hero}는 비로소 짧은 안도의 한숨을 내쉬었다.",
                   "requireForeshadowId": "cyber_cipher",
                   "statCheck": null
@@ -3127,7 +3134,7 @@ window.Inkbound.GENRES = [
               ],
               "prompt": "봉인된 과거의 서버 단말기 앞에 섰다. {hero}는 어떤 수단으로 옛 동료와 기업의 진실을 파헤칠까?"
             },
-            "summary": "봉인된 아카이브 서버에서 기존에 확보한 복선이나 우회 해킹을 통해 과거 작전의 진실을 확인한다.",
+            "summary": "봉인된 아카이브 서버에서 기존에 확보한 떡밥이나 우회 해킹을 통해 과거 작전의 진실을 확인한다.",
             "tensionDelta": 8,
             "title": "봉인된 기억의 서고",
             "foreshadowPlant": null
@@ -3233,7 +3240,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 1,
                   "inkDelta": 2,
-                  "label": "[복선 회수] 클리닉에서 챙긴 깨진 백업 기억 칩을 잠금장치에 삽입한다",
+                  "label": "[떡밥회수] 클리닉에서 챙긴 깨진 백업 기억 칩을 잠금장치에 삽입한다",
                   "outcomeProse": "{hero}가 클리닉에서 되찾은 깨진 백업 기억 칩을 슬롯에 꽂아 넣자, 손상된 파편 속에서도 카인의 생체 기억 서명이 기적처럼 되살아나 잠금장치와 공명했다. 화면 위로 카인이 마지막으로 남긴 \"타워의 주인은 기억을 팔았지만 진실은 지우지 못했다\"는 암호화 로그가 떠오르며 육중한 금고 문이 웅장한 소리와 함께 열렸다. 온몸의 긴장이 풀리며 새로운 의지가 차오른 {hero}는 열린 금고 안으로 당당히 걸어 들어갔다.",
                   "requireForeshadowId": "cyber_chip",
                   "statCheck": null
@@ -3388,7 +3395,7 @@ window.Inkbound.GENRES = [
                   "giveForeshadow": null,
                   "hpDelta": 2,
                   "inkDelta": 2,
-                  "label": "[복선 회수] 옛 동료의 마스터 액세스 키로 제9구역 전역에 기억 진실을 폭로한다",
+                  "label": "[떡밥회수] 옛 동료의 마스터 액세스 키로 제9구역 전역에 기억 진실을 폭로한다",
                   "outcomeProse": "{hero}는 바르가스의 화려한 제안을 일언지하에 거절하고, 카인이 목숨과 바꾼 마스터 액세스 키를 중앙 아카이브의 메인 브로드캐스트 슬롯에 꽂아 넣었다. 순간 유리 돔 너머 제9구역의 모든 네온 전광판과 시민들의 단말기 위로 헬리오스가 훔친 기억 거래 장부와 카인의 증언이 일제히 폭포수처럼 쏟아졌다. 경악으로 일그러진 디렉터의 홀로그램 뒤로, 최상위 방어 AI가 마지막 반격을 개시하며 붉은 경보가 울렸다.",
                   "requireForeshadowId": "cyber_key",
                   "statCheck": null
@@ -3642,7 +3649,7 @@ window.Inkbound.GENRES = [
         "id": "clue_echo",
         "name": "백업 데이터의 동기화",
         "effectTag": "데이터 공명",
-        "effectDesc": "보유 복선 있으면 체력 +2 회복 · 없으면 영감 +1 & 전술 목표치 -1 완화",
+        "effectDesc": "보유 떡밥 있으면 체력 +2 회복 · 없으면 영감 +1 & 전술 목표치 -1 완화",
         "clauseText": "시야 한쪽 구석의 HUD에 이전에 확보해 둔 암호 패킷이 자동으로 동기화되며, 눈앞의 보안망이 숨기고 있는 치명적 허점이 붉은 선으로 떠올랐다.",
         "hpDelta": 0,
         "inkDelta": 0
@@ -4561,7 +4568,7 @@ window.Inkbound.GENRES = [
               ],
               "prompt": "선대 사당의 진실의 문의 국면에서 어떤 결정을 내릴 것인가?"
             },
-            "summary": "내전 사당에서 선대 장문인의 유해와 맞닥뜨리며 과거의 복선으로 진실의 문을 연다.",
+            "summary": "내전 사당에서 선대 장문인의 유해와 맞닥뜨리며 뿌려 둔 떡밥으로 진실의 문을 연다.",
             "tensionDelta": 10,
             "title": "선대 사당의 진실의 문",
             "foreshadowPlant": null
@@ -4898,7 +4905,7 @@ window.Inkbound.GENRES = [
         "id": "clue_echo",
         "name": "강호 단서의 영감",
         "effectTag": "단서 호응",
-        "effectDesc": "보유 복선 있으면 체력 +2 회복 · 없으면 영감 +1 & 전술 목표치 -1 완화",
+        "effectDesc": "보유 떡밥 있으면 체력 +2 회복 · 없으면 영감 +1 & 전술 목표치 -1 완화",
         "clauseText": "문득 앞선 길에서 얻었던 사소한 증표와 문파의 기억이 겹쳐지며, 눈앞에 도사린 마수들의 초식과 음모의 맥락이 손바닥 보듯 훤히 읽히기 시작했다.",
         "hpDelta": 0,
         "inkDelta": 0
@@ -4974,7 +4981,7 @@ window.Inkbound = window.Inkbound || {};
       category: "스토리 교차 전환",
       name: "평행세계의 책갈피",
       cost: 80,
-      desc: "집필 중 다른 장르 스토리라인으로 세계관 차원 전환 가능 · 이전 복선 차원 공명 호환",
+      desc: "집필 중 다른 장르 스토리라인으로 세계관 차원 전환 가능 · 이전 떡밥 차원 공명 호환",
     },
     {
       id: "concept_corruption",
@@ -4995,7 +5002,7 @@ window.Inkbound = window.Inkbound || {};
       category: "신규 개념 추가",
       name: "전생 원고의 잔향",
       cost: 70,
-      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 만능 복선 '전생의 예언' 보유",
+      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 전생 떡밥 선택 보유 (회수해야 100%)",
     },
   ];
 
@@ -5160,7 +5167,7 @@ window.Inkbound = window.Inkbound || {};
 
     let opener = `'${title}'의 여파를 뒤로하고 숨을 고른 뒤, `;
     if (tone === "payoff") {
-      opener = `'${title}'에서 오래된 복선의 실마리를 풀어낸 전율이 채 가시기도 전에, `;
+      opener = `'${title}'에서 오래된 떡밥의 실마리를 풀어낸 전율이 채 가시기도 전에, `;
     } else if (tone === "triumph") {
       opener = `'${title}'의 난관을 흐트러짐 없이 돌파해 낸 기세를 몰아, `;
     } else if (tone === "rewrite") {
@@ -5192,6 +5199,16 @@ window.Inkbound = window.Inkbound || {};
   }
 
   function finalizeEpilogue(state) {
+    const plantedCnt = state.foreshadowsPlanted ? state.foreshadowsPlanted.length : 0;
+    const paidCnt = state.foreshadowsPaidOff ? state.foreshadowsPaidOff.length : 0;
+    const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
+    const looseNote =
+      unpaidCnt >= 2
+        ? ` 다만 끝내 풀리지 않은 채 여백 속에 남겨진 ${unpaidCnt}개의 떡밥이 독자들에게 찜찜하고 아쉬운 의문을 남겼다.`
+        : unpaidCnt === 1
+        ? " 다만 한 가지 회수되지 못한 떡밥이 작은 맥거핀처럼 여운 뒤에 남았다."
+        : "";
+
     if (state.isDead) {
       appendParagraph(
         state,
@@ -5206,34 +5223,34 @@ window.Inkbound = window.Inkbound || {};
         state,
         state.maxChapters + 1,
         "히든 진엔딩 · 심연의 저자",
-        `금기 잉크의 검은 파동이 {hero}의 온몸과 세계의 경계를 집어삼켰다. {hero}은(는) 더 이상 누군가가 써 둔 이야기 속 주인공에 머물지 않고, 스스로 만년필을 움켜쥐어 새로운 세계의 법칙을 고쳐 쓰는 심연의 저자로 다시 태어났다. 원고의 마지막 장은 붉고 검은 금빛으로 영원히 봉인되었다.`,
+        `금기 잉크의 검은 파동이 {hero}의 온몸과 세계의 경계를 집어삼켰다. {hero}은(는) 더 이상 누군가가 써 둔 이야기 속 주인공에 머물지 않고, 스스로 만년필을 움켜쥐어 새로운 세계의 법칙을 고쳐 쓰는 심연의 저자로 다시 태어났다. 원고의 마지막 장은 붉고 검은 금빛으로 영원히 봉인되었다.${looseNote}`,
         `히든 진엔딩 (침식도 ${state.corruption}%)`,
         true
       );
-    } else if (state.foreshadowsPaidOff.length >= 2) {
+    } else if (plantedCnt > 0 && unpaidCnt === 0) {
       appendParagraph(
         state,
         state.maxChapters + 1,
-        "완결 · 대단원 에필로그",
-        `여정의 초입부터 겹겹이 숨겨 두었던 복선들이 마침내 단 하나의 어긋남도 없이 완벽하게 맞물려 돌아갔다. {hero}은(는) 치열했던 사투와 고뇌의 끝에서 비로소 모든 진실의 무게를 감당해 내며, 스스로의 손으로 찬란한 마침표를 찍었다. 원고지의 마지막 줄은 황금빛 잉크로 굳어 한 편의 걸작으로 영원히 남았다.`,
-        `완전 복선 완결 (${state.foreshadowsPaidOff.length}건 회수)`,
+        "완결 · 100% 떡밥회수 에필로그",
+        `여정의 초입부터 엄선해 심어 두었던 모든 떡밥들이 마침내 단 하나의 낭비도 없이 완벽하게 맞물려 회수되었다. {hero}은(는) 치열했던 사투와 고뇌의 끝에서 비로소 모든 진실의 매듭을 지으며, 스스로의 손으로 찬란한 마침표를 찍었다. 원고지의 마지막 줄은 황금빛 잉크로 굳어 한 편의 걸작으로 영원히 남았다.`,
+        `완전 떡밥회수 100% (${paidCnt}/${plantedCnt}건)`,
         true
       );
-    } else if (state.foreshadowsPaidOff.length === 1) {
+    } else if (paidCnt >= 1) {
       appendParagraph(
         state,
         state.maxChapters + 1,
         "완결 · 에필로그",
-        `처음부터 심어 두었던 결정적인 단서가 마침내 마지막 열쇠가 되어 긴 이야기를 닫아 주었다. {hero}은(는) 자신이 살아온 이 치열한 사건의 끝에 조용히 숨을 고르며 마침표를 찍었고, 원고지의 여백에는 긴 여운이 내려앉았다.`,
-        "복선 완결",
-        true
+        `초반에 던져 둔 결정적인 단서가 마침내 마지막 열쇠가 되어 긴 이야기를 닫아 주었다. {hero}은(는) 자신이 살아온 이 치열한 사건의 끝에 조용히 숨을 고르며 마침표를 찍었다.${looseNote}`,
+        `떡밥회수 완결 (${paidCnt}/${plantedCnt}건)`,
+        unpaidCnt === 0
       );
     } else {
       appendParagraph(
         state,
         state.maxChapters + 1,
         "완결 · 에필로그",
-        `수많은 선택과 치열한 위기를 정면으로 돌파한 {hero}은(는) 드디어 긴 여정의 끝에 다다랐다. 비록 세상 모든 비밀이 낱낱이 밝혀진 것은 아니었으나, 잉크와 땀으로 써 내려간 생생한 생존의 기록은 한 권의 당당한 소설로 온전히 완성되었다.`,
+        `수많은 선택과 치열한 위기를 정면으로 돌파한 {hero}은(는) 드디어 긴 여정의 끝에 다다랐다. 흩어진 의문을 억지로 늘리지 않고 오직 생존과 돌파의 기록만으로 한 권의 소설을 담백하게 완성했다.${looseNote}`,
         "탈고 완료",
         false
       );
@@ -5349,7 +5366,7 @@ window.Inkbound = window.Inkbound || {};
     {
       id: "case_notebook",
       name: "사건 취재 수첩",
-      desc: "복선 회수 선택지 성공 시 체력 +2, 영감 +1을 추가로 얻습니다.",
+      desc: "떡밥회수 성공 시 체력 +2, 영감 +1을 추가로 얻습니다.",
     },
     {
       id: "leather_cover",
@@ -5368,7 +5385,7 @@ window.Inkbound = window.Inkbound || {};
     },
   ];
 
-  function createRunState(genre, preset, heroName, penName, lengthMode, startAct) {
+  function createRunState(genre, preset, heroName, penName, lengthMode, startAct, includeLegacyBait) {
     const cleanHero = (heroName || "").trim() || "서진";
     const cleanPen = (penName || "").trim() || "익명의 작가";
     const mode = lengthMode === "short" ? "short" : "full";
@@ -5412,17 +5429,22 @@ window.Inkbound = window.Inkbound || {};
     if (hasLegacy) {
       const lib = loadLibrary();
       const prevTitle = lib.length > 0 ? `『${lib[0].title}』` : "『이름 없는 선구자의 기록』";
+      const takeBait = includeLegacyBait !== false;
       paragraphs.push({
         chapterNo: 0,
         stageLabel: "",
         text: ns.ProseStitcher.applyTokens(
-          `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언을 품은 채 발을 떼었다.`,
+          takeBait
+            ? `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언 떡밥을 품은 채 발을 떼었다.`
+            : `과거의 기록 ${prevTitle}에서 얻은 맑은 영감이 {hero}의 붓끝에 조용히 스며들었다.`,
           cleanHero
         ),
-        badge: "신규 개념: 전생 원고의 잔향 (영감 +1)",
+        badge: takeBait ? "신규 개념: 전생 떡밥 투척 (영감 +1 · 회수 필요)" : "전생의 영감 계승 (영감 +1)",
         isPayoff: false,
       });
-      planted.push({ id: "legacy_echo", label: "전생 원고의 예언", chapterNo: 0 });
+      if (takeBait) {
+        planted.push({ id: "legacy_echo", label: "전생 원고의 예언", chapterNo: 0 });
+      }
     }
 
     if (actNum >= 2) {
@@ -5496,6 +5518,7 @@ window.Inkbound = window.Inkbound || {};
       tensionHistory: [actNum === 1 ? 10 : actNum === 2 ? 32 : 54],
       foreshadowsPlanted: planted,
       foreshadowsPaidOff: [],
+      manualPayoffQuota: mode === "short" ? 1 : 2,
       relics: [],
       rewritesUsed: 0,
       modeHistory: [],
@@ -5569,6 +5592,11 @@ window.Inkbound = window.Inkbound || {};
       return true;
     }
     return false;
+  }
+
+  function getUnpaidForeshadows(state) {
+    const paidIds = new Set((state.foreshadowsPaidOff || []).map((p) => p.id));
+    return (state.foreshadowsPlanted || []).filter((f) => !paidIds.has(f.id));
   }
 
   function hasForeshadow(state, id) {
@@ -5761,6 +5789,7 @@ window.Inkbound = window.Inkbound || {};
     hasRelic,
     grantRelic,
     plantForeshadow,
+    getUnpaidForeshadows,
     hasForeshadow,
     payOffForeshadow,
     applyStatDelta,
@@ -5805,24 +5834,31 @@ window.Inkbound = window.Inkbound || {};
     }
     structureScore = clamp(structureScore, 4, 25);
 
-    // 2. 복선 회수율 (25점)
+    // 2. 떡밥회수율 (25점) — 많이 던지는 것보다 엄선해서 100% 회수하는 것이 핵심
     const plantedCnt = state.foreshadowsPlanted.length;
     const paidCnt = state.foreshadowsPaidOff.length;
-    let foreshadowScore = 10;
+    const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
+    let foreshadowScore = 12;
     if (plantedCnt > 0) {
-      const ratio = Math.min(1, paidCnt / plantedCnt);
-      foreshadowScore = 8 + Math.round(ratio * 13) + Math.min(4, paidCnt * 2);
+      if (unpaidCnt === 0) {
+        foreshadowScore = plantedCnt >= 2 ? 25 : 21;
+      } else {
+        const ratio = Math.min(1, paidCnt / plantedCnt);
+        foreshadowScore = clamp(Math.round(ratio * 20) - unpaidCnt * 3, 3, 22);
+      }
     }
-    foreshadowScore = clamp(foreshadowScore, 5, 25);
 
-    // 3. 개연성 (20점) — 붉은 교정지 유물 보유 시 첫 2회 고쳐쓰기 감점 면제
+    // 3. 개연성 (20점) — 고쳐쓰기 감점 + 미회수 떡밥(맥거핀) 남발 감점 / 100% 회수 보너스
     const waiver = ns.State.hasRelic(state, "red_proof") ? 2 : 0;
     const effectiveRewrites = Math.max(0, state.rewritesUsed - waiver);
-    let plausibilityScore = 20 - effectiveRewrites * 2;
+    let plausibilityScore = 20 - effectiveRewrites * 2 - unpaidCnt * 3;
+    if (plantedCnt >= 2 && unpaidCnt === 0) {
+      plausibilityScore += 2;
+    }
     if (state.modeHistory.includes("narrative") && state.modeHistory.includes("tactical")) {
       plausibilityScore += 1;
     }
-    plausibilityScore = clamp(plausibilityScore, 6, 20);
+    plausibilityScore = clamp(plausibilityScore, 4, 20);
 
     // 4. 극적 긴장감 (15점)
     const tensionBonus = Math.round((state.stats.tension / 100) * 10);
@@ -5879,16 +5915,21 @@ window.Inkbound = window.Inkbound || {};
       actionScore,
     });
 
+    const pct = plantedCnt > 0 ? Math.round((paidCnt / plantedCnt) * 100) : 0;
+    const baitDesc = plantedCnt === 0
+      ? "떡밥 투척 없음 (담백한 전개)"
+      : `투척 ${plantedCnt}건 중 ${paidCnt}건 회수 (${pct}%)${unpaidCnt > 0 ? ` · 미회수 ${unpaidCnt}건 감점` : " · 100% 회수!"}`;
+
     return {
       totalScore,
       grade,
       gradeTitle,
       axes: [
         { name: "기승전결 구조미", score: structureScore, max: 25, desc: `${completedChapters}/${totalChapters}장 서사 완결성` },
-        { name: "복선 회수율", score: foreshadowScore, max: 25, desc: `심은 복선 ${plantedCnt}건 중 ${paidCnt}건 회수` },
-        { name: "개연성", score: plausibilityScore, max: 20, desc: `잉크 고쳐쓰기 ${state.rewritesUsed}회 사용` },
+        { name: "떡밥회수율", score: foreshadowScore, max: 25, desc: baitDesc },
+        { name: "개연성", score: plausibilityScore, max: 20, desc: `고쳐쓰기 ${state.rewritesUsed}회 · 미회수 떡밥 ${unpaidCnt}건` },
         { name: "극적 긴장감", score: tensionScore, max: 15, desc: `최종 긴장도 ${state.stats.tension}%` },
-        { name: "주인공 활약도", score: actionScore, max: 15, desc: `전술·2D 돌파 및 비밀 파편 ${state.secretFragmentsFound || 0}건` },
+        { name: "주인공 활약도", score: actionScore, max: 15, desc: `미니게임 돌파 및 비밀 파편 ${state.secretFragmentsFound || 0}건` },
       ],
       critics,
     };
@@ -5896,6 +5937,9 @@ window.Inkbound = window.Inkbound || {};
 
   function buildCritics(state, s) {
     const hero = state.heroName;
+    const plantedCnt = state.foreshadowsPlanted.length;
+    const paidCnt = state.foreshadowsPaidOff.length;
+    const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
     const critics = [];
 
     if ((state.corruption || 0) >= 60 && !state.isDead) {
@@ -5906,17 +5950,22 @@ window.Inkbound = window.Inkbound || {};
     } else if ((state.dimensionShifts || 0) > 0 && !state.isDead) {
       critics.push({
         name: "문예 비평가 한서연",
-        comment: `서로 다른 세계관(${state.dimensionShifts}회 차원 전환)의 복선을 한 줄기로 엮어 낸 대담한 크로스오버 서사입니다. 장르의 경계를 허문 수작이군요.`,
+        comment: `서로 다른 세계관(${state.dimensionShifts}회 차원 전환)의 떡밥을 한 줄기로 엮어 낸 대담한 크로스오버 서사입니다. 장르의 경계를 허문 수작이군요.`,
       });
     } else if (state.isDead) {
       critics.push({
         name: "문예 비평가 한서연",
         comment: `${hero}의 비극적인 퇴장으로 완결에는 이르지 못했으나, 꺾여 버린 여백 자체가 독자에게 짙은 잔상을 남기는 미완의 수작입니다.`,
       });
-    } else if (s.foreshadowScore >= 21) {
+    } else if (plantedCnt >= 2 && unpaidCnt === 0) {
       critics.push({
         name: "문예 비평가 한서연",
-        comment: `초·중반에 흩뿌린 복선들을 후반부 결정적 순간에 회수해 내는 솜씨가 탁월합니다. 서사적 설계가 매우 정교합니다.`,
+        comment: `초·중반에 엄선해 던진 ${plantedCnt}개의 떡밥을 단 하나도 버리지 않고 100% 회수해 낸 솜씨가 놀랍습니다. 빈틈없는 구성미입니다.`,
+      });
+    } else if (unpaidCnt >= 2) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `이야기 초반에 너무 많은 떡밥을 벌려 놓은 탓에 ${unpaidCnt}개나 맥거핀으로 남았습니다. 다음 작품에서는 감당할 만큼만 엄선해 보세요.`,
       });
     } else if (s.plausibilityScore <= 14) {
       critics.push({
@@ -5926,7 +5975,7 @@ window.Inkbound = window.Inkbound || {};
     } else {
       critics.push({
         name: "문예 비평가 한서연",
-        comment: `여러 막에 걸친 기승전결의 호흡이 흐트러지지 않고 매끄럽게 이어집니다. 대담한 복선 회수를 더한다면 평단의 극찬을 받을 것입니다.`,
+        comment: `여러 막에 걸친 기승전결의 호흡이 흐트러지지 않고 매끄럽게 이어집니다. 떡밥을 조금 더 대담하게 회수한다면 평단의 극찬을 받을 것입니다.`,
       });
     }
 
@@ -5942,7 +5991,17 @@ window.Inkbound = window.Inkbound || {};
       });
     }
 
-    if (state.secretFragmentsFound > 0) {
+    if (plantedCnt >= 2 && unpaidCnt === 0) {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `뿌려 둔 떡밥을 단 하나도 안 빼먹고 100% 다 회수하다니 작가님 천재 아님?! 소름 돋아서 정주행 다시 합니다!`,
+      });
+    } else if (unpaidCnt >= 2) {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `재밌긴 한데 앞에서 잔뜩 뿌린 떡밥 ${unpaidCnt}개 안 줍고 완결 내시면 어떡해요 ㅠㅠ 외전으로 꼭 풀어주세요!`,
+      });
+    } else if (state.secretFragmentsFound > 0) {
       critics.push({
         name: "독자 '만년필중독자'",
         comment: `${hero}이(가) 2D 무대에서 숨겨진 비밀 파편까지 찾아내며 뒷이야기를 파헤칠 때 전율이 돋았습니다! 숨은 디테일 찾기가 최고네요.`,
@@ -5955,7 +6014,7 @@ window.Inkbound = window.Inkbound || {};
     } else if (state.tacticalStats.greats > 0) {
       critics.push({
         name: "독자 '만년필중독자'",
-        comment: `다합 공방전 끝에 결정타로 판을 뒤집는 장면이 진짜 통쾌했습니다. 2부 외전도 꼭 써주세요!`,
+        comment: `일섬 승부 끝에 결정타로 판을 뒤집는 장면이 진짜 통쾌했습니다. 2부 외전도 꼭 써주세요!`,
       });
     } else {
       critics.push({
@@ -7200,7 +7259,7 @@ window.Inkbound = window.Inkbound || {};
     let lockInput = false;
     let ended = false;
 
-    // 보유 복선 있으면 1쌍 미리 오픈
+    // 보유 떡밥 있으면 1쌍 미리 오픈
     if (state.foreshadowsPlanted && state.foreshadowsPlanted.length > 0) {
       const firstSym = symbols[0];
       deck.forEach((c) => { if (c.sym === firstSym) c.matched = true; });
@@ -8002,7 +8061,7 @@ window.Inkbound = window.Inkbound || {};
 
 
 // === src/modes/narrativeMode.js ===
-// 모드 3: 서사 · 복선 분기 → 선택지 내용에 따른 랜덤 실전 미니게임 실행
+// 모드 3: 서사 · 떡밥 분기 → 선택적 떡밥 투척 + 선택지 내용 연동 랜덤 실전 미니게임 + 성공 시 떡밥회수
 window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
@@ -8011,6 +8070,8 @@ window.Inkbound = window.Inkbound || {};
     const chNo = state.currentChapterNo || state.chapterIndex + 1;
     const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
     let activeCleanup = null;
+    const hasAnyGiveBait = (cfg.choices || []).some((c) => c.giveForeshadow && c.giveForeshadow.id);
+    let plantChoiceBait = ns.State.getUnpaidForeshadows(state).length < 2;
 
     function drawChoices() {
       container.innerHTML = "";
@@ -8032,6 +8093,23 @@ window.Inkbound = window.Inkbound || {};
       promptEl.textContent = ns.ProseStitcher.applyTokens(cfg.prompt, state.heroName);
       container.appendChild(promptEl);
 
+      if (hasAnyGiveBait) {
+        const unpaidCnt = ns.State.getUnpaidForeshadows(state).length;
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "choice-btn" + (plantChoiceBait ? " payoff-choice" : "");
+        toggleBtn.style.marginBottom = "12px";
+        toggleBtn.innerHTML = `
+          <strong>${plantChoiceBait ? "☑" : "☐"} 선택지에 새 떡밥이 있을 때 함께 투척하기 (현재 미회수 ${unpaidCnt}개)</strong>
+          <span class="choice-meta">떡밥이 너무 많으면 100% 회수가 불가능해져 감점됩니다. 감당할 핵심 떡밥만 골라 던지세요!</span>
+        `;
+        toggleBtn.addEventListener("click", () => {
+          plantChoiceBait = !plantChoiceBait;
+          drawChoices();
+        });
+        container.appendChild(toggleBtn);
+      }
+
       const list = document.createElement("div");
       list.className = "choice-list";
 
@@ -8051,10 +8129,10 @@ window.Inkbound = window.Inkbound || {};
 
         const metaParts = [];
         if (reqId) {
-          metaParts.push(hasReq ? "★ 보유한 복선 회수 가능 (보너스 & 영감 +1)" : "🔒 잠김: 선행 복선 미보유");
+          metaParts.push(hasReq ? "★ 미니게임 클리어 시 떡밥회수! (보너스 & 영감 +1)" : "🔒 잠김: 선행 떡밥 미보유");
         }
         if (choice.giveForeshadow && choice.giveForeshadow.label) {
-          metaParts.push(`복선 획득: ${choice.giveForeshadow.label}`);
+          metaParts.push(plantChoiceBait ? `떡밥 투척: ${choice.giveForeshadow.label}` : `떡밥 생략(깔끔한 전개)`);
         }
         if (ns.MinigameRouter) {
           const hint = ns.MinigameRouter.formatCandidateHint(choice.label + " " + card.title, "narrative");
@@ -8074,6 +8152,7 @@ window.Inkbound = window.Inkbound || {};
             let badge = null;
             let isPayoff = false;
             let extraNote = "";
+            const succeeded = mgRes.tier !== "fail";
 
             if (activeTwist && activeTwist.id === "mist_veil" && hpDelta < 0) {
               hpDelta = 0;
@@ -8087,26 +8166,31 @@ window.Inkbound = window.Inkbound || {};
               hpDelta = Math.max(0, hpDelta);
               inkDelta += 1;
               extraNote += ` [${mgRes.gameName} 대성공] 완벽한 실력으로 한 치의 빈틈도 없이 국면을 장악했다.`;
-            } else if (mgRes.tier === "clear" || mgRes.tier === "rewrite") {
+            } else if (succeeded) {
               state.tacticalStats.wins += 1;
               extraNote += ` [${mgRes.gameName} ${mgRes.tier === "rewrite" ? "잉크 역전" : "돌파"}]` + (mgRes.note ? " " + mgRes.note : "");
             } else {
               hpDelta -= 2;
-              extraNote += ` [${mgRes.gameName} 위기] 적의 압박에 상처를 입었으나 끝내 단서를 손에서 놓지 않았다.`;
+              extraNote += ` [${mgRes.gameName} 실패] 적의 압박에 상처를 입으며 물러났다.`;
             }
 
             if (reqId && hasReq) {
-              const paid = ns.State.payOffForeshadow(state, reqId, chNo);
-              inkDelta += 1;
-              if (ns.State.hasRelic(state, "case_notebook")) {
-                hpDelta += 2;
+              if (succeeded) {
+                const paid = ns.State.payOffForeshadow(state, reqId, chNo);
                 inkDelta += 1;
+                if (ns.State.hasRelic(state, "case_notebook")) {
+                  hpDelta += 2;
+                  inkDelta += 1;
+                }
+                isPayoff = true;
+                badge = paid ? `떡밥회수: ${paid.label}` : "떡밥회수";
+              } else {
+                extraNote += " 떡밥을 회수해 매듭지으려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
+                badge = "떡밥회수 실패";
               }
-              isPayoff = true;
-              badge = paid ? `복선 회수: ${paid.label}` : "복선 회수";
-            } else if (choice.giveForeshadow && choice.giveForeshadow.id) {
+            } else if (plantChoiceBait && choice.giveForeshadow && choice.giveForeshadow.id) {
               const planted = ns.State.plantForeshadow(state, choice.giveForeshadow, chNo);
-              if (planted) badge = `복선 심기: ${choice.giveForeshadow.label}`;
+              if (planted) badge = `떡밥 투척: ${choice.giveForeshadow.label}`;
             }
 
             badge = (badge ? badge + " · " : "") + `${mgRes.gameName}`;
@@ -8473,7 +8557,7 @@ window.Inkbound = window.Inkbound || {};
           fpBtn.type = "button";
           fpBtn.className = "btn btn-sm";
           fpBtn.style.borderColor = "#459D8F";
-          fpBtn.textContent = `★ 복선 인용 일격 (${fp.label})`;
+          fpBtn.textContent = `★ 떡밥 인용 일격 (${fp.label})`;
           fpBtn.addEventListener("click", () => {
             foreshadowStrikeUsed = true;
             enemyPoise = Math.max(0, enemyPoise - 1);
@@ -8583,8 +8667,8 @@ window.Inkbound = window.Inkbound || {};
       createdAt: "2026-12-10T14:00:00.000Z",
       paragraphs: [
         { stageLabel: "서문", text: "비명 대신 낡은 양피지 냄새가 진동하는 잿빛 서고의 문턱에서, 윤서하는 멈춰 선 은회중시계를 쥐고 첫 발을 내디뎠다.", badge: null, isPayoff: false },
-        { stageLabel: "제1장 · 발단", text: "서고 바닥에 떨어진 푸른 봉인 잉크의 흔적은 단순한 낙서가 아니라, 저택 주인이 남긴 경고였다.", badge: "복선 심기: 푸른 봉인 잉크", isPayoff: false },
-        { stageLabel: "제5장 · 결말", text: "윤서하가 초반에 챙겨 둔 푸른 봉인 잉크로 마지막 진법의 빈틈을 메우자, 그림자 사냥개들이 한 줌의 재로 무너져 내렸다.", badge: "복선 회수: 푸른 봉인 잉크", isPayoff: true },
+        { stageLabel: "제1장 · 발단", text: "서고 바닥에 떨어진 푸른 봉인 잉크의 흔적은 단순한 낙서가 아니라, 저택 주인이 남긴 경고였다.", badge: "떡밥 투척: 푸른 봉인 잉크", isPayoff: false },
+        { stageLabel: "제5장 · 결말", text: "윤서하가 초반에 챙겨 둔 푸른 봉인 잉크로 마지막 진법의 빈틈을 메우자, 그림자 사냥개들이 한 줌의 재로 무너져 내렸다.", badge: "떡밥회수: 푸른 봉인 잉크", isPayoff: true },
       ],
       evaluation: {
         totalScore: 93,
@@ -8592,13 +8676,13 @@ window.Inkbound = window.Inkbound || {};
         gradeTitle: "불멸의 걸작",
         axes: [
           { name: "기승전결 구조미", score: 24, max: 25 },
-          { name: "복선 회수율", score: 25, max: 25 },
+          { name: "떡밥회수율", score: 25, max: 25 },
           { name: "개연성", score: 18, max: 20 },
           { name: "극적 긴장감", score: 13, max: 15 },
           { name: "주인공 활약도", score: 13, max: 15 },
         ],
         critics: [
-          { name: "문예 비평가 한서연", comment: "복선 회수와 정서적 긴장감이 완벽한 균형을 이룬 모범적인 집필입니다." },
+          { name: "문예 비평가 한서연", comment: "떡밥회수와 정서적 긴장감이 완벽한 균형을 이룬 모범적인 집필입니다." },
         ],
       },
     },
@@ -8745,8 +8829,8 @@ window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
   const MODE_LABEL = {
-    narrative: "서사 · 복선 분기",
-    tactical: "전술 주사위 · 개입",
+    narrative: "서사 · 떡밥 분기",
+    tactical: "전술 위기 · 개입",
     arena2d: "2D 현실 강림",
   };
 
@@ -8755,6 +8839,7 @@ window.Inkbound = window.Inkbound || {};
   let selectedPresetIdx = 0;
   let selectedLengthMode = "full";
   let selectedStartAct = 1;
+  let includeLegacyBait = true;
   let metaModalTab = "perks";
   let runState = null;
   let currentNovel = null;
@@ -8848,6 +8933,18 @@ window.Inkbound = window.Inkbound || {};
       actBox.querySelectorAll("[data-act]").forEach((b) => {
         b.classList.toggle("selected", Number(b.getAttribute("data-act")) === selectedStartAct);
       });
+    }
+
+    const legacyBox = $("legacy-bait-box");
+    const legacyBtn = $("btn-toggle-legacy-bait");
+    if (legacyBox && legacyBtn) {
+      const hasLegacy = Boolean(ns.Meta && ns.Meta.hasPerk("concept_legacy"));
+      legacyBox.classList.toggle("hidden", !hasLegacy);
+      legacyBtn.classList.toggle("payoff-choice", includeLegacyBait);
+      legacyBtn.innerHTML = `
+        <strong>${includeLegacyBait ? "☑" : "☐"} 전생 원고 떡밥('전생 원고의 예언') 들고 시작하기</strong>
+        <span class="choice-meta">전생 떡밥을 가져가면 회수해야 100% 달성 가능 · 해제 시 영감 +1만 계승</span>
+      `;
     }
 
     const genreList = $("genre-list");
@@ -8948,7 +9045,7 @@ window.Inkbound = window.Inkbound || {};
     };
     const heroName = $("input-hero-name").value;
     const penName = $("input-pen-name").value;
-    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode, selectedStartAct);
+    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode, selectedStartAct, includeLegacyBait);
     intermissionState = null;
     composerState = null;
     currentNovel = null;
@@ -9009,16 +9106,25 @@ window.Inkbound = window.Inkbound || {};
     `;
 
     const tray = $("foreshadow-tray");
-    if (runState.foreshadowsPlanted.length === 0) {
-      tray.innerHTML = `<span style="color:#9FB0C4;">보유 복선: 아직 심어둔 복선이 없습니다.</span>`;
+    const unpaidList = ns.State.getUnpaidForeshadows(runState);
+    const plantedCnt = runState.foreshadowsPlanted.length;
+    const paidCnt = runState.foreshadowsPaidOff.length;
+    const quota = runState.manualPayoffQuota || 0;
+    const remainingCh = Math.max(0, runState.maxChapters - runState.chapterIndex);
+
+    if (plantedCnt === 0) {
+      tray.innerHTML = `<span style="color:#9FB0C4;">떡밥 노트: 투척한 떡밥 없음 (3막 자유 회수 슬롯 ${quota}회)</span>`;
     } else {
       const chips = runState.foreshadowsPlanted
         .map((fp) => {
           const paid = runState.foreshadowsPaidOff.some((x) => x.id === fp.id);
-          return `<span class="fp-chip ${paid ? "paid" : ""}">${escapeHtml(fp.label)}${paid ? " (회수됨)" : ""}</span>`;
+          return `<span class="fp-chip ${paid ? "paid" : ""}">${escapeHtml(fp.label)}${paid ? " (회수완료)" : ""}</span>`;
         })
         .join("");
-      tray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">복선 노트:</span>${chips}`;
+      const warn = unpaidList.length >= 3 || unpaidList.length > remainingCh + 1
+        ? `<div style="width:100%;color:#F28B82;font-size:0.78rem;margin-top:4px;">⚠️ 미회수 떡밥 ${unpaidList.length}개 과적 주의! 일부만 엄선하지 않으면 100% 회수가 불가능해 감점됩니다.</div>`
+        : "";
+      tray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">떡밥 노트 (${paidCnt}/${plantedCnt} 회수 · 3막 슬롯 ${quota}회):</span>${chips}${warn}`;
     }
 
     const relicTray = $("relic-tray");
@@ -9149,7 +9255,7 @@ window.Inkbound = window.Inkbound || {};
         },
       },
       {
-        title: "복선과 플롯 재점검 (영감 +2 회복)",
+        title: "떡밥과 플롯 재점검 (영감 +2 회복)",
         meta: "원고 여백에 메모를 덧대어 위기 시 고쳐쓰기 자원을 보충합니다.",
         apply: () => {
           ns.State.applyStatDelta(runState, 0, 2);
@@ -9270,6 +9376,62 @@ window.Inkbound = window.Inkbound || {};
       });
       stage.appendChild(twistList);
 
+      const unpaidList = ns.State.getUnpaidForeshadows(runState);
+      const canPlantCardBait = card.foreshadowPlant && card.foreshadowPlant.id && !runState.foreshadowsPlanted.some((x) => x.id === card.foreshadowPlant.id);
+      if (canPlantCardBait) {
+        const plantBtn = document.createElement("button");
+        plantBtn.type = "button";
+        plantBtn.className = "choice-btn" + (composerState.plantCardBait ? " payoff-choice" : "");
+        plantBtn.style.marginBottom = "10px";
+        plantBtn.innerHTML = `
+          <strong>${composerState.plantCardBait ? "☑" : "☐"} 이번 장에 새 떡밥 투척: '${escapeHtml(card.foreshadowPlant.label)}'</strong>
+          <span class="choice-meta">미회수 떡밥이 2개 이상이면 꼭 회수할 떡밥만 엄선하세요! (현재 미회수 ${unpaidList.length}개)</span>
+        `;
+        plantBtn.addEventListener("click", () => {
+          composerState.plantCardBait = !composerState.plantCardBait;
+          renderCardSelection(stage, chapter);
+        });
+        stage.appendChild(plantBtn);
+      }
+
+      const isAct3 = runState.lengthMode === "short" ? runState.chapterIndex >= 4 : runState.chapterIndex >= 8;
+      if (isAct3 && (runState.manualPayoffQuota || 0) > 0 && unpaidList.length > 0) {
+        const targetBait = unpaidList.find((x) => x.id === composerState.payoffBaitId) || unpaidList[0];
+        const slotActive = Boolean(composerState.payoffBaitId);
+        const slotBox = document.createElement("div");
+        slotBox.style.marginBottom = "10px";
+        const payoffBtn = document.createElement("button");
+        payoffBtn.type = "button";
+        payoffBtn.className = "choice-btn" + (slotActive ? " payoff-choice" : "");
+        payoffBtn.innerHTML = `
+          <strong>${slotActive ? "☑" : "☐"} ★ 떡밥회수 집필 슬롯 (남은 기회 ${runState.manualPayoffQuota}회): '${escapeHtml(targetBait.label)}' 회수 시도</strong>
+          <span class="choice-meta">체크 후 이어지는 미니게임을 클리어하면 해당 떡밥이 100% 회수됩니다! (실패 시 기회만 소모)</span>
+        `;
+        payoffBtn.addEventListener("click", () => {
+          composerState.payoffBaitId = slotActive ? null : targetBait.id;
+          renderCardSelection(stage, chapter);
+        });
+        slotBox.appendChild(payoffBtn);
+
+        if (slotActive && unpaidList.length > 1) {
+          const picker = document.createElement("div");
+          picker.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;";
+          unpaidList.forEach((ub) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "btn btn-sm " + (ub.id === targetBait.id ? "btn-primary" : "");
+            chip.textContent = ub.label;
+            chip.addEventListener("click", () => {
+              composerState.payoffBaitId = ub.id;
+              renderCardSelection(stage, chapter);
+            });
+            picker.appendChild(chip);
+          });
+          slotBox.appendChild(picker);
+        }
+        stage.appendChild(slotBox);
+      }
+
       if (ns.Meta && ns.Meta.hasPerk("concept_corruption")) {
         const corruptBtn = document.createElement("button");
         corruptBtn.type = "button";
@@ -9324,11 +9486,17 @@ window.Inkbound = window.Inkbound || {};
         }
 
         let badge = chosenTwist ? `수식 효과: ${chosenTwist.name}` : null;
-        if (card.foreshadowPlant && card.foreshadowPlant.id) {
+        if (composerState.plantCardBait && card.foreshadowPlant && card.foreshadowPlant.id) {
           const planted = ns.State.plantForeshadow(runState, card.foreshadowPlant, chapter.chapterNo);
           if (planted) {
-            badge = `복선 심기: ${card.foreshadowPlant.label}` + (chosenTwist ? ` · ${chosenTwist.name}` : "");
+            badge = `떡밥 투척: ${card.foreshadowPlant.label}` + (chosenTwist ? ` · ${chosenTwist.name}` : "");
           }
+        }
+        if (composerState.payoffBaitId) {
+          runState._pendingManualPayoffId = composerState.payoffBaitId;
+          runState.manualPayoffQuota = Math.max(0, (runState.manualPayoffQuota || 0) - 1);
+        } else {
+          runState._pendingManualPayoffId = null;
         }
 
         const fullProse = (chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse) +
@@ -9370,13 +9538,13 @@ window.Inkbound = window.Inkbound || {};
       const modeBadgeClass = `mode-${card.mode}`;
       const tags = [`긴장도 +${card.tensionDelta}`];
       if (card.foreshadowPlant && card.foreshadowPlant.label) {
-        tags.push(`복선 암시: ${card.foreshadowPlant.label}`);
+        tags.push(`떡밥 선택: ${card.foreshadowPlant.label}`);
       }
       if (card.mode === "narrative" && card.narrativeConfig && card.narrativeConfig.choices) {
         const payoffReady = card.narrativeConfig.choices.some(
           (c) => c.requireForeshadowId && ns.State.hasForeshadow(runState, c.requireForeshadowId)
         );
-        if (payoffReady) tags.push("★ 복선 회수 분기 포함");
+        if (payoffReady) tags.push("★ 떡밥회수 분기 포함");
       }
       const gameHint = ns.MinigameRouter
         ? ns.MinigameRouter.formatCandidateHint(card.title + " " + card.summary, card.mode)
@@ -9403,10 +9571,13 @@ window.Inkbound = window.Inkbound || {};
           renderPlayView();
           return;
         }
+        const unpaidCnt = ns.State.getUnpaidForeshadows(runState).length;
         composerState = {
           card,
           twistOptions: opts,
           selectedTwistId: opts[0].id,
+          plantCardBait: Boolean(card.foreshadowPlant && card.foreshadowPlant.id && unpaidCnt < 2),
+          payoffBaitId: null,
         };
         renderCardSelection(stage, chapter);
       });
@@ -9431,6 +9602,25 @@ window.Inkbound = window.Inkbound || {};
         } else {
           runState.stats.prowess += 1;
           extraGrowth = " 극한의 사투를 버텨 낸 경험이 기백(+1)을 한 단계 끌어올렸다.";
+        }
+      }
+
+      if (runState._pendingManualPayoffId) {
+        const targetId = runState._pendingManualPayoffId;
+        runState._pendingManualPayoffId = null;
+        const succeeded = result.tone !== "wound";
+        if (succeeded) {
+          const paid = ns.State.payOffForeshadow(runState, targetId, chapter.chapterNo);
+          if (paid) {
+            ns.State.applyStatDelta(runState, ns.State.hasRelic(runState, "case_notebook") ? 2 : 0, ns.State.hasRelic(runState, "case_notebook") ? 2 : 1);
+            result.prose = (result.prose || "") + ` 결정적인 순간, 앞서 던져 두었던 '${paid.label}' 떡밥이 마침내 완벽한 해답으로 회수되며 극적인 전율을 선사했다.`;
+            result.badge = (result.badge ? result.badge + " · " : "") + `★ 떡밥회수: ${paid.label}`;
+            result.isPayoff = true;
+            result.tone = "payoff";
+          }
+        } else {
+          result.prose = (result.prose || "") + " 떡밥을 회수해 매듭지으려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
+          result.badge = (result.badge ? result.badge + " · " : "") + "떡밥회수 실패";
         }
       }
 
@@ -9793,6 +9983,13 @@ window.Inkbound = window.Inkbound || {};
     $("btn-close-meta-modal").addEventListener("click", () => {
       $("meta-modal").classList.add("hidden");
     });
+    const toggleLegacyBtn = $("btn-toggle-legacy-bait");
+    if (toggleLegacyBtn) {
+      toggleLegacyBtn.addEventListener("click", () => {
+        includeLegacyBait = !includeLegacyBait;
+        renderIntro();
+      });
+    }
     $("meta-tab-perks").addEventListener("click", () => {
       metaModalTab = "perks";
       renderMetaModal();

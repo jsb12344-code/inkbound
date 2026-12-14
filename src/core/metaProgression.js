@@ -45,7 +45,7 @@ window.Inkbound = window.Inkbound || {};
       category: "스토리 교차 전환",
       name: "평행세계의 책갈피",
       cost: 80,
-      desc: "집필 중 다른 장르 스토리라인으로 세계관 차원 전환 가능 · 이전 복선 차원 공명 호환",
+      desc: "집필 중 다른 장르 스토리라인으로 세계관 차원 전환 가능 · 이전 떡밥 차원 공명 호환",
     },
     {
       id: "concept_corruption",
@@ -66,7 +66,7 @@ window.Inkbound = window.Inkbound || {};
       category: "신규 개념 추가",
       name: "전생 원고의 잔향",
       cost: 70,
-      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 만능 복선 '전생의 예언' 보유",
+      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 전생 떡밥 선택 보유 (회수해야 100%)",
     },
   ];
 

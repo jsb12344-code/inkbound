@@ -25,24 +25,31 @@ window.Inkbound = window.Inkbound || {};
     }
     structureScore = clamp(structureScore, 4, 25);
 
-    // 2. 복선 회수율 (25점)
+    // 2. 떡밥회수율 (25점) — 많이 던지는 것보다 엄선해서 100% 회수하는 것이 핵심
     const plantedCnt = state.foreshadowsPlanted.length;
     const paidCnt = state.foreshadowsPaidOff.length;
-    let foreshadowScore = 10;
+    const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
+    let foreshadowScore = 12;
     if (plantedCnt > 0) {
-      const ratio = Math.min(1, paidCnt / plantedCnt);
-      foreshadowScore = 8 + Math.round(ratio * 13) + Math.min(4, paidCnt * 2);
+      if (unpaidCnt === 0) {
+        foreshadowScore = plantedCnt >= 2 ? 25 : 21;
+      } else {
+        const ratio = Math.min(1, paidCnt / plantedCnt);
+        foreshadowScore = clamp(Math.round(ratio * 20) - unpaidCnt * 3, 3, 22);
+      }
     }
-    foreshadowScore = clamp(foreshadowScore, 5, 25);
 
-    // 3. 개연성 (20점) — 붉은 교정지 유물 보유 시 첫 2회 고쳐쓰기 감점 면제
+    // 3. 개연성 (20점) — 고쳐쓰기 감점 + 미회수 떡밥(맥거핀) 남발 감점 / 100% 회수 보너스
     const waiver = ns.State.hasRelic(state, "red_proof") ? 2 : 0;
     const effectiveRewrites = Math.max(0, state.rewritesUsed - waiver);
-    let plausibilityScore = 20 - effectiveRewrites * 2;
+    let plausibilityScore = 20 - effectiveRewrites * 2 - unpaidCnt * 3;
+    if (plantedCnt >= 2 && unpaidCnt === 0) {
+      plausibilityScore += 2;
+    }
     if (state.modeHistory.includes("narrative") && state.modeHistory.includes("tactical")) {
       plausibilityScore += 1;
     }
-    plausibilityScore = clamp(plausibilityScore, 6, 20);
+    plausibilityScore = clamp(plausibilityScore, 4, 20);
 
     // 4. 극적 긴장감 (15점)
     const tensionBonus = Math.round((state.stats.tension / 100) * 10);
@@ -99,16 +106,21 @@ window.Inkbound = window.Inkbound || {};
       actionScore,
     });
 
+    const pct = plantedCnt > 0 ? Math.round((paidCnt / plantedCnt) * 100) : 0;
+    const baitDesc = plantedCnt === 0
+      ? "떡밥 투척 없음 (담백한 전개)"
+      : `투척 ${plantedCnt}건 중 ${paidCnt}건 회수 (${pct}%)${unpaidCnt > 0 ? ` · 미회수 ${unpaidCnt}건 감점` : " · 100% 회수!"}`;
+
     return {
       totalScore,
       grade,
       gradeTitle,
       axes: [
         { name: "기승전결 구조미", score: structureScore, max: 25, desc: `${completedChapters}/${totalChapters}장 서사 완결성` },
-        { name: "복선 회수율", score: foreshadowScore, max: 25, desc: `심은 복선 ${plantedCnt}건 중 ${paidCnt}건 회수` },
-        { name: "개연성", score: plausibilityScore, max: 20, desc: `잉크 고쳐쓰기 ${state.rewritesUsed}회 사용` },
+        { name: "떡밥회수율", score: foreshadowScore, max: 25, desc: baitDesc },
+        { name: "개연성", score: plausibilityScore, max: 20, desc: `고쳐쓰기 ${state.rewritesUsed}회 · 미회수 떡밥 ${unpaidCnt}건` },
         { name: "극적 긴장감", score: tensionScore, max: 15, desc: `최종 긴장도 ${state.stats.tension}%` },
-        { name: "주인공 활약도", score: actionScore, max: 15, desc: `전술·2D 돌파 및 비밀 파편 ${state.secretFragmentsFound || 0}건` },
+        { name: "주인공 활약도", score: actionScore, max: 15, desc: `미니게임 돌파 및 비밀 파편 ${state.secretFragmentsFound || 0}건` },
       ],
       critics,
     };
@@ -116,6 +128,9 @@ window.Inkbound = window.Inkbound || {};
 
   function buildCritics(state, s) {
     const hero = state.heroName;
+    const plantedCnt = state.foreshadowsPlanted.length;
+    const paidCnt = state.foreshadowsPaidOff.length;
+    const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
     const critics = [];
 
     if ((state.corruption || 0) >= 60 && !state.isDead) {
@@ -126,17 +141,22 @@ window.Inkbound = window.Inkbound || {};
     } else if ((state.dimensionShifts || 0) > 0 && !state.isDead) {
       critics.push({
         name: "문예 비평가 한서연",
-        comment: `서로 다른 세계관(${state.dimensionShifts}회 차원 전환)의 복선을 한 줄기로 엮어 낸 대담한 크로스오버 서사입니다. 장르의 경계를 허문 수작이군요.`,
+        comment: `서로 다른 세계관(${state.dimensionShifts}회 차원 전환)의 떡밥을 한 줄기로 엮어 낸 대담한 크로스오버 서사입니다. 장르의 경계를 허문 수작이군요.`,
       });
     } else if (state.isDead) {
       critics.push({
         name: "문예 비평가 한서연",
         comment: `${hero}의 비극적인 퇴장으로 완결에는 이르지 못했으나, 꺾여 버린 여백 자체가 독자에게 짙은 잔상을 남기는 미완의 수작입니다.`,
       });
-    } else if (s.foreshadowScore >= 21) {
+    } else if (plantedCnt >= 2 && unpaidCnt === 0) {
       critics.push({
         name: "문예 비평가 한서연",
-        comment: `초·중반에 흩뿌린 복선들을 후반부 결정적 순간에 회수해 내는 솜씨가 탁월합니다. 서사적 설계가 매우 정교합니다.`,
+        comment: `초·중반에 엄선해 던진 ${plantedCnt}개의 떡밥을 단 하나도 버리지 않고 100% 회수해 낸 솜씨가 놀랍습니다. 빈틈없는 구성미입니다.`,
+      });
+    } else if (unpaidCnt >= 2) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `이야기 초반에 너무 많은 떡밥을 벌려 놓은 탓에 ${unpaidCnt}개나 맥거핀으로 남았습니다. 다음 작품에서는 감당할 만큼만 엄선해 보세요.`,
       });
     } else if (s.plausibilityScore <= 14) {
       critics.push({
@@ -146,7 +166,7 @@ window.Inkbound = window.Inkbound || {};
     } else {
       critics.push({
         name: "문예 비평가 한서연",
-        comment: `여러 막에 걸친 기승전결의 호흡이 흐트러지지 않고 매끄럽게 이어집니다. 대담한 복선 회수를 더한다면 평단의 극찬을 받을 것입니다.`,
+        comment: `여러 막에 걸친 기승전결의 호흡이 흐트러지지 않고 매끄럽게 이어집니다. 떡밥을 조금 더 대담하게 회수한다면 평단의 극찬을 받을 것입니다.`,
       });
     }
 
@@ -162,7 +182,17 @@ window.Inkbound = window.Inkbound || {};
       });
     }
 
-    if (state.secretFragmentsFound > 0) {
+    if (plantedCnt >= 2 && unpaidCnt === 0) {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `뿌려 둔 떡밥을 단 하나도 안 빼먹고 100% 다 회수하다니 작가님 천재 아님?! 소름 돋아서 정주행 다시 합니다!`,
+      });
+    } else if (unpaidCnt >= 2) {
+      critics.push({
+        name: "독자 '만년필중독자'",
+        comment: `재밌긴 한데 앞에서 잔뜩 뿌린 떡밥 ${unpaidCnt}개 안 줍고 완결 내시면 어떡해요 ㅠㅠ 외전으로 꼭 풀어주세요!`,
+      });
+    } else if (state.secretFragmentsFound > 0) {
       critics.push({
         name: "독자 '만년필중독자'",
         comment: `${hero}이(가) 2D 무대에서 숨겨진 비밀 파편까지 찾아내며 뒷이야기를 파헤칠 때 전율이 돋았습니다! 숨은 디테일 찾기가 최고네요.`,
@@ -175,7 +205,7 @@ window.Inkbound = window.Inkbound || {};
     } else if (state.tacticalStats.greats > 0) {
       critics.push({
         name: "독자 '만년필중독자'",
-        comment: `다합 공방전 끝에 결정타로 판을 뒤집는 장면이 진짜 통쾌했습니다. 2부 외전도 꼭 써주세요!`,
+        comment: `일섬 승부 끝에 결정타로 판을 뒤집는 장면이 진짜 통쾌했습니다. 2부 외전도 꼭 써주세요!`,
       });
     } else {
       critics.push({

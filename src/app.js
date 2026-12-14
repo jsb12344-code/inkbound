@@ -3,8 +3,8 @@ window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
   const MODE_LABEL = {
-    narrative: "서사 · 복선 분기",
-    tactical: "전술 주사위 · 개입",
+    narrative: "서사 · 떡밥 분기",
+    tactical: "전술 위기 · 개입",
     arena2d: "2D 현실 강림",
   };
 
@@ -13,6 +13,7 @@ window.Inkbound = window.Inkbound || {};
   let selectedPresetIdx = 0;
   let selectedLengthMode = "full";
   let selectedStartAct = 1;
+  let includeLegacyBait = true;
   let metaModalTab = "perks";
   let runState = null;
   let currentNovel = null;
@@ -106,6 +107,18 @@ window.Inkbound = window.Inkbound || {};
       actBox.querySelectorAll("[data-act]").forEach((b) => {
         b.classList.toggle("selected", Number(b.getAttribute("data-act")) === selectedStartAct);
       });
+    }
+
+    const legacyBox = $("legacy-bait-box");
+    const legacyBtn = $("btn-toggle-legacy-bait");
+    if (legacyBox && legacyBtn) {
+      const hasLegacy = Boolean(ns.Meta && ns.Meta.hasPerk("concept_legacy"));
+      legacyBox.classList.toggle("hidden", !hasLegacy);
+      legacyBtn.classList.toggle("payoff-choice", includeLegacyBait);
+      legacyBtn.innerHTML = `
+        <strong>${includeLegacyBait ? "☑" : "☐"} 전생 원고 떡밥('전생 원고의 예언') 들고 시작하기</strong>
+        <span class="choice-meta">전생 떡밥을 가져가면 회수해야 100% 달성 가능 · 해제 시 영감 +1만 계승</span>
+      `;
     }
 
     const genreList = $("genre-list");
@@ -206,7 +219,7 @@ window.Inkbound = window.Inkbound || {};
     };
     const heroName = $("input-hero-name").value;
     const penName = $("input-pen-name").value;
-    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode, selectedStartAct);
+    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode, selectedStartAct, includeLegacyBait);
     intermissionState = null;
     composerState = null;
     currentNovel = null;
@@ -267,16 +280,25 @@ window.Inkbound = window.Inkbound || {};
     `;
 
     const tray = $("foreshadow-tray");
-    if (runState.foreshadowsPlanted.length === 0) {
-      tray.innerHTML = `<span style="color:#9FB0C4;">보유 복선: 아직 심어둔 복선이 없습니다.</span>`;
+    const unpaidList = ns.State.getUnpaidForeshadows(runState);
+    const plantedCnt = runState.foreshadowsPlanted.length;
+    const paidCnt = runState.foreshadowsPaidOff.length;
+    const quota = runState.manualPayoffQuota || 0;
+    const remainingCh = Math.max(0, runState.maxChapters - runState.chapterIndex);
+
+    if (plantedCnt === 0) {
+      tray.innerHTML = `<span style="color:#9FB0C4;">떡밥 노트: 투척한 떡밥 없음 (3막 자유 회수 슬롯 ${quota}회)</span>`;
     } else {
       const chips = runState.foreshadowsPlanted
         .map((fp) => {
           const paid = runState.foreshadowsPaidOff.some((x) => x.id === fp.id);
-          return `<span class="fp-chip ${paid ? "paid" : ""}">${escapeHtml(fp.label)}${paid ? " (회수됨)" : ""}</span>`;
+          return `<span class="fp-chip ${paid ? "paid" : ""}">${escapeHtml(fp.label)}${paid ? " (회수완료)" : ""}</span>`;
         })
         .join("");
-      tray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">복선 노트:</span>${chips}`;
+      const warn = unpaidList.length >= 3 || unpaidList.length > remainingCh + 1
+        ? `<div style="width:100%;color:#F28B82;font-size:0.78rem;margin-top:4px;">⚠️ 미회수 떡밥 ${unpaidList.length}개 과적 주의! 일부만 엄선하지 않으면 100% 회수가 불가능해 감점됩니다.</div>`
+        : "";
+      tray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">떡밥 노트 (${paidCnt}/${plantedCnt} 회수 · 3막 슬롯 ${quota}회):</span>${chips}${warn}`;
     }
 
     const relicTray = $("relic-tray");
@@ -407,7 +429,7 @@ window.Inkbound = window.Inkbound || {};
         },
       },
       {
-        title: "복선과 플롯 재점검 (영감 +2 회복)",
+        title: "떡밥과 플롯 재점검 (영감 +2 회복)",
         meta: "원고 여백에 메모를 덧대어 위기 시 고쳐쓰기 자원을 보충합니다.",
         apply: () => {
           ns.State.applyStatDelta(runState, 0, 2);
@@ -528,6 +550,62 @@ window.Inkbound = window.Inkbound || {};
       });
       stage.appendChild(twistList);
 
+      const unpaidList = ns.State.getUnpaidForeshadows(runState);
+      const canPlantCardBait = card.foreshadowPlant && card.foreshadowPlant.id && !runState.foreshadowsPlanted.some((x) => x.id === card.foreshadowPlant.id);
+      if (canPlantCardBait) {
+        const plantBtn = document.createElement("button");
+        plantBtn.type = "button";
+        plantBtn.className = "choice-btn" + (composerState.plantCardBait ? " payoff-choice" : "");
+        plantBtn.style.marginBottom = "10px";
+        plantBtn.innerHTML = `
+          <strong>${composerState.plantCardBait ? "☑" : "☐"} 이번 장에 새 떡밥 투척: '${escapeHtml(card.foreshadowPlant.label)}'</strong>
+          <span class="choice-meta">미회수 떡밥이 2개 이상이면 꼭 회수할 떡밥만 엄선하세요! (현재 미회수 ${unpaidList.length}개)</span>
+        `;
+        plantBtn.addEventListener("click", () => {
+          composerState.plantCardBait = !composerState.plantCardBait;
+          renderCardSelection(stage, chapter);
+        });
+        stage.appendChild(plantBtn);
+      }
+
+      const isAct3 = runState.lengthMode === "short" ? runState.chapterIndex >= 4 : runState.chapterIndex >= 8;
+      if (isAct3 && (runState.manualPayoffQuota || 0) > 0 && unpaidList.length > 0) {
+        const targetBait = unpaidList.find((x) => x.id === composerState.payoffBaitId) || unpaidList[0];
+        const slotActive = Boolean(composerState.payoffBaitId);
+        const slotBox = document.createElement("div");
+        slotBox.style.marginBottom = "10px";
+        const payoffBtn = document.createElement("button");
+        payoffBtn.type = "button";
+        payoffBtn.className = "choice-btn" + (slotActive ? " payoff-choice" : "");
+        payoffBtn.innerHTML = `
+          <strong>${slotActive ? "☑" : "☐"} ★ 떡밥회수 집필 슬롯 (남은 기회 ${runState.manualPayoffQuota}회): '${escapeHtml(targetBait.label)}' 회수 시도</strong>
+          <span class="choice-meta">체크 후 이어지는 미니게임을 클리어하면 해당 떡밥이 100% 회수됩니다! (실패 시 기회만 소모)</span>
+        `;
+        payoffBtn.addEventListener("click", () => {
+          composerState.payoffBaitId = slotActive ? null : targetBait.id;
+          renderCardSelection(stage, chapter);
+        });
+        slotBox.appendChild(payoffBtn);
+
+        if (slotActive && unpaidList.length > 1) {
+          const picker = document.createElement("div");
+          picker.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;";
+          unpaidList.forEach((ub) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "btn btn-sm " + (ub.id === targetBait.id ? "btn-primary" : "");
+            chip.textContent = ub.label;
+            chip.addEventListener("click", () => {
+              composerState.payoffBaitId = ub.id;
+              renderCardSelection(stage, chapter);
+            });
+            picker.appendChild(chip);
+          });
+          slotBox.appendChild(picker);
+        }
+        stage.appendChild(slotBox);
+      }
+
       if (ns.Meta && ns.Meta.hasPerk("concept_corruption")) {
         const corruptBtn = document.createElement("button");
         corruptBtn.type = "button";
@@ -582,11 +660,17 @@ window.Inkbound = window.Inkbound || {};
         }
 
         let badge = chosenTwist ? `수식 효과: ${chosenTwist.name}` : null;
-        if (card.foreshadowPlant && card.foreshadowPlant.id) {
+        if (composerState.plantCardBait && card.foreshadowPlant && card.foreshadowPlant.id) {
           const planted = ns.State.plantForeshadow(runState, card.foreshadowPlant, chapter.chapterNo);
           if (planted) {
-            badge = `복선 심기: ${card.foreshadowPlant.label}` + (chosenTwist ? ` · ${chosenTwist.name}` : "");
+            badge = `떡밥 투척: ${card.foreshadowPlant.label}` + (chosenTwist ? ` · ${chosenTwist.name}` : "");
           }
+        }
+        if (composerState.payoffBaitId) {
+          runState._pendingManualPayoffId = composerState.payoffBaitId;
+          runState.manualPayoffQuota = Math.max(0, (runState.manualPayoffQuota || 0) - 1);
+        } else {
+          runState._pendingManualPayoffId = null;
         }
 
         const fullProse = (chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse) +
@@ -628,13 +712,13 @@ window.Inkbound = window.Inkbound || {};
       const modeBadgeClass = `mode-${card.mode}`;
       const tags = [`긴장도 +${card.tensionDelta}`];
       if (card.foreshadowPlant && card.foreshadowPlant.label) {
-        tags.push(`복선 암시: ${card.foreshadowPlant.label}`);
+        tags.push(`떡밥 선택: ${card.foreshadowPlant.label}`);
       }
       if (card.mode === "narrative" && card.narrativeConfig && card.narrativeConfig.choices) {
         const payoffReady = card.narrativeConfig.choices.some(
           (c) => c.requireForeshadowId && ns.State.hasForeshadow(runState, c.requireForeshadowId)
         );
-        if (payoffReady) tags.push("★ 복선 회수 분기 포함");
+        if (payoffReady) tags.push("★ 떡밥회수 분기 포함");
       }
       const gameHint = ns.MinigameRouter
         ? ns.MinigameRouter.formatCandidateHint(card.title + " " + card.summary, card.mode)
@@ -661,10 +745,13 @@ window.Inkbound = window.Inkbound || {};
           renderPlayView();
           return;
         }
+        const unpaidCnt = ns.State.getUnpaidForeshadows(runState).length;
         composerState = {
           card,
           twistOptions: opts,
           selectedTwistId: opts[0].id,
+          plantCardBait: Boolean(card.foreshadowPlant && card.foreshadowPlant.id && unpaidCnt < 2),
+          payoffBaitId: null,
         };
         renderCardSelection(stage, chapter);
       });
@@ -689,6 +776,25 @@ window.Inkbound = window.Inkbound || {};
         } else {
           runState.stats.prowess += 1;
           extraGrowth = " 극한의 사투를 버텨 낸 경험이 기백(+1)을 한 단계 끌어올렸다.";
+        }
+      }
+
+      if (runState._pendingManualPayoffId) {
+        const targetId = runState._pendingManualPayoffId;
+        runState._pendingManualPayoffId = null;
+        const succeeded = result.tone !== "wound";
+        if (succeeded) {
+          const paid = ns.State.payOffForeshadow(runState, targetId, chapter.chapterNo);
+          if (paid) {
+            ns.State.applyStatDelta(runState, ns.State.hasRelic(runState, "case_notebook") ? 2 : 0, ns.State.hasRelic(runState, "case_notebook") ? 2 : 1);
+            result.prose = (result.prose || "") + ` 결정적인 순간, 앞서 던져 두었던 '${paid.label}' 떡밥이 마침내 완벽한 해답으로 회수되며 극적인 전율을 선사했다.`;
+            result.badge = (result.badge ? result.badge + " · " : "") + `★ 떡밥회수: ${paid.label}`;
+            result.isPayoff = true;
+            result.tone = "payoff";
+          }
+        } else {
+          result.prose = (result.prose || "") + " 떡밥을 회수해 매듭지으려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
+          result.badge = (result.badge ? result.badge + " · " : "") + "떡밥회수 실패";
         }
       }
 
@@ -1051,6 +1157,13 @@ window.Inkbound = window.Inkbound || {};
     $("btn-close-meta-modal").addEventListener("click", () => {
       $("meta-modal").classList.add("hidden");
     });
+    const toggleLegacyBtn = $("btn-toggle-legacy-bait");
+    if (toggleLegacyBtn) {
+      toggleLegacyBtn.addEventListener("click", () => {
+        includeLegacyBait = !includeLegacyBait;
+        renderIntro();
+      });
+    }
     $("meta-tab-perks").addEventListener("click", () => {
       metaModalTab = "perks";
       renderMetaModal();

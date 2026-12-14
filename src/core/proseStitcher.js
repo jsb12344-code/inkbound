@@ -26,7 +26,7 @@ window.Inkbound = window.Inkbound || {};
 
     let opener = `'${title}'의 여파를 뒤로하고 숨을 고른 뒤, `;
     if (tone === "payoff") {
-      opener = `'${title}'에서 오래된 복선의 실마리를 풀어낸 전율이 채 가시기도 전에, `;
+      opener = `'${title}'에서 오래된 떡밥의 실마리를 풀어낸 전율이 채 가시기도 전에, `;
     } else if (tone === "triumph") {
       opener = `'${title}'의 난관을 흐트러짐 없이 돌파해 낸 기세를 몰아, `;
     } else if (tone === "rewrite") {
@@ -58,6 +58,16 @@ window.Inkbound = window.Inkbound || {};
   }
 
   function finalizeEpilogue(state) {
+    const plantedCnt = state.foreshadowsPlanted ? state.foreshadowsPlanted.length : 0;
+    const paidCnt = state.foreshadowsPaidOff ? state.foreshadowsPaidOff.length : 0;
+    const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
+    const looseNote =
+      unpaidCnt >= 2
+        ? ` 다만 끝내 풀리지 않은 채 여백 속에 남겨진 ${unpaidCnt}개의 떡밥이 독자들에게 찜찜하고 아쉬운 의문을 남겼다.`
+        : unpaidCnt === 1
+        ? " 다만 한 가지 회수되지 못한 떡밥이 작은 맥거핀처럼 여운 뒤에 남았다."
+        : "";
+
     if (state.isDead) {
       appendParagraph(
         state,
@@ -72,34 +82,34 @@ window.Inkbound = window.Inkbound || {};
         state,
         state.maxChapters + 1,
         "히든 진엔딩 · 심연의 저자",
-        `금기 잉크의 검은 파동이 {hero}의 온몸과 세계의 경계를 집어삼켰다. {hero}은(는) 더 이상 누군가가 써 둔 이야기 속 주인공에 머물지 않고, 스스로 만년필을 움켜쥐어 새로운 세계의 법칙을 고쳐 쓰는 심연의 저자로 다시 태어났다. 원고의 마지막 장은 붉고 검은 금빛으로 영원히 봉인되었다.`,
+        `금기 잉크의 검은 파동이 {hero}의 온몸과 세계의 경계를 집어삼켰다. {hero}은(는) 더 이상 누군가가 써 둔 이야기 속 주인공에 머물지 않고, 스스로 만년필을 움켜쥐어 새로운 세계의 법칙을 고쳐 쓰는 심연의 저자로 다시 태어났다. 원고의 마지막 장은 붉고 검은 금빛으로 영원히 봉인되었다.${looseNote}`,
         `히든 진엔딩 (침식도 ${state.corruption}%)`,
         true
       );
-    } else if (state.foreshadowsPaidOff.length >= 2) {
+    } else if (plantedCnt > 0 && unpaidCnt === 0) {
       appendParagraph(
         state,
         state.maxChapters + 1,
-        "완결 · 대단원 에필로그",
-        `여정의 초입부터 겹겹이 숨겨 두었던 복선들이 마침내 단 하나의 어긋남도 없이 완벽하게 맞물려 돌아갔다. {hero}은(는) 치열했던 사투와 고뇌의 끝에서 비로소 모든 진실의 무게를 감당해 내며, 스스로의 손으로 찬란한 마침표를 찍었다. 원고지의 마지막 줄은 황금빛 잉크로 굳어 한 편의 걸작으로 영원히 남았다.`,
-        `완전 복선 완결 (${state.foreshadowsPaidOff.length}건 회수)`,
+        "완결 · 100% 떡밥회수 에필로그",
+        `여정의 초입부터 엄선해 심어 두었던 모든 떡밥들이 마침내 단 하나의 낭비도 없이 완벽하게 맞물려 회수되었다. {hero}은(는) 치열했던 사투와 고뇌의 끝에서 비로소 모든 진실의 매듭을 지으며, 스스로의 손으로 찬란한 마침표를 찍었다. 원고지의 마지막 줄은 황금빛 잉크로 굳어 한 편의 걸작으로 영원히 남았다.`,
+        `완전 떡밥회수 100% (${paidCnt}/${plantedCnt}건)`,
         true
       );
-    } else if (state.foreshadowsPaidOff.length === 1) {
+    } else if (paidCnt >= 1) {
       appendParagraph(
         state,
         state.maxChapters + 1,
         "완결 · 에필로그",
-        `처음부터 심어 두었던 결정적인 단서가 마침내 마지막 열쇠가 되어 긴 이야기를 닫아 주었다. {hero}은(는) 자신이 살아온 이 치열한 사건의 끝에 조용히 숨을 고르며 마침표를 찍었고, 원고지의 여백에는 긴 여운이 내려앉았다.`,
-        "복선 완결",
-        true
+        `초반에 던져 둔 결정적인 단서가 마침내 마지막 열쇠가 되어 긴 이야기를 닫아 주었다. {hero}은(는) 자신이 살아온 이 치열한 사건의 끝에 조용히 숨을 고르며 마침표를 찍었다.${looseNote}`,
+        `떡밥회수 완결 (${paidCnt}/${plantedCnt}건)`,
+        unpaidCnt === 0
       );
     } else {
       appendParagraph(
         state,
         state.maxChapters + 1,
         "완결 · 에필로그",
-        `수많은 선택과 치열한 위기를 정면으로 돌파한 {hero}은(는) 드디어 긴 여정의 끝에 다다랐다. 비록 세상 모든 비밀이 낱낱이 밝혀진 것은 아니었으나, 잉크와 땀으로 써 내려간 생생한 생존의 기록은 한 권의 당당한 소설로 온전히 완성되었다.`,
+        `수많은 선택과 치열한 위기를 정면으로 돌파한 {hero}은(는) 드디어 긴 여정의 끝에 다다랐다. 흩어진 의문을 억지로 늘리지 않고 오직 생존과 돌파의 기록만으로 한 권의 소설을 담백하게 완성했다.${looseNote}`,
         "탈고 완료",
         false
       );

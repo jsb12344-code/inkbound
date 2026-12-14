@@ -479,7 +479,7 @@ window.Inkbound = window.Inkbound || {};
     let lockInput = false;
     let ended = false;
 
-    // 보유 복선 있으면 1쌍 미리 오픈
+    // 보유 떡밥 있으면 1쌍 미리 오픈
     if (state.foreshadowsPlanted && state.foreshadowsPlanted.length > 0) {
       const firstSym = symbols[0];
       deck.forEach((c) => { if (c.sym === firstSym) c.matched = true; });
