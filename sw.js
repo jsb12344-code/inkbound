@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v5: Network-First 전략으로 최신 업데이트 즉시 반영)
-const CACHE_NAME = "inkbound-pwa-v5";
+// 오프라인 캐시 서비스 워커 (v6: 휴머나이저·번역체 교정·돌발 변수 반영)
+const CACHE_NAME = "inkbound-pwa-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./styles/main.css",
   "./src/data/genres.js",
   "./src/core/metaProgression.js",
+  "./src/core/koreanHumanizer.js",
   "./src/core/proseStitcher.js",
   "./src/core/state.js",
   "./src/core/evaluator.js",

@@ -24,6 +24,18 @@ window.Inkbound = window.Inkbound || {};
   let intermissionState = null; // { relicChoices: [], pickedRelic: null }
   let composerState = null; // { card, twistOptions, selectedTwistId }
 
+  const RANDOM_COMPLICATIONS = [
+    { id: "blackout", name: "갑작스러운 암전", desc: "긴장도 +5 · 영감 +1", hpDelta: 0, inkDelta: 1, tensionDelta: 5, line: "불현듯 사방의 빛이 한꺼번에 꺼지며 짙은 어둠이 내려앉았다." },
+    { id: "shortcut", name: "우연한 샛길 발견", desc: "체력 +1 회복", hpDelta: 1, inkDelta: 0, tensionDelta: 0, line: "무너진 벽 틈새로 인적이 끊긴 좁은 샛길이 희미하게 열려 있었다." },
+    { id: "whisper", name: "옛 기억의 환청", desc: "영감 +1 회복", hpDelta: 0, inkDelta: 1, tensionDelta: 3, line: "스산한 바람결을 타고 낯익은 속삭임이 귓가를 스치고 지나갔다." },
+    { id: "infight", name: "적들의 내부 균열", desc: "체력 +1 · 영감 +1", hpDelta: 1, inkDelta: 1, tensionDelta: 4, line: "어둠 너머에서 적들끼리 날 선 고성이 오가며 경계망이 순간 느슨해졌다." },
+    { id: "omen", name: "서늘한 흉조", desc: "긴장도 +8 · 체력 -1", hpDelta: -1, inkDelta: 0, tensionDelta: 8, line: "등골을 타고 흐르는 서늘한 한기가 앞날의 위기를 무겁게 예고했다." },
+    { id: "ink_surge", name: "만년필의 공명", desc: "영감 +1 충전", hpDelta: 0, inkDelta: 1, tensionDelta: 2, line: "만년필 촉이 가늘게 떨리더니 맑은 잉크가 저절로 고여 들었다." },
+    { id: "faded_memo", name: "선행자의 흔적", desc: "영감 +1 · 긴장도 +3", hpDelta: 0, inkDelta: 1, tensionDelta: 3, line: "바닥 모서리에 앞선 누군가가 급히 남긴 짧은 메모가 눈에 띄었다." },
+    { id: "broken_trap", name: "오래된 함정의 오작동", desc: "긴장도 +5", hpDelta: 0, inkDelta: 0, tensionDelta: 5, line: "멀지 않은 곳에서 낡은 함정이 혼자 작동하며 요란한 파열음을 울렸다." },
+    { id: "cold_rain", name: "차가운 빗방울", desc: "체력 +1 회복", hpDelta: 1, inkDelta: 0, tensionDelta: 0, line: "서늘한 물방울이 뺨을 적시며 흐려지던 정신을 단번에 일깨웠다." },
+  ];
+
   const $ = (id) => document.getElementById(id);
 
   function clearActiveMode() {
@@ -674,7 +686,15 @@ window.Inkbound = window.Inkbound || {};
         }
 
         const fullProse = (chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse) +
-          (runState.corruptionActiveThisChapter ? " 붉고 검은 금기 잉크가 펜촉에서 뿜어져 나오며 세계의 법칙마저 비틀어 놓기 시작했다." : "");
+          (composerState.complication ? ` ${composerState.complication.line}` : "") +
+          (runState.corruptionActiveThisChapter ? " 붉고 검은 금기 잉크가 펜촉에서 뿜어져 나와 세계의 법칙마저 비틀었다." : "");
+        if (composerState.complication) {
+          const cp = composerState.complication;
+          const safeHp = cp.hpDelta < 0 && runState.stats.hp <= 2 ? 0 : cp.hpDelta;
+          ns.State.applyStatDelta(runState, safeHp, cp.inkDelta);
+          runState.stats.tension = Math.min(100, runState.stats.tension + cp.tensionDelta);
+          badge = (badge ? badge + " · " : "") + `돌발: ${cp.name}`;
+        }
         ns.ProseStitcher.appendParagraph(
           runState,
           chapter.chapterNo,
@@ -700,6 +720,23 @@ window.Inkbound = window.Inkbound || {};
     sub.className = "stage-sub";
     sub.textContent = "1단계: 중심 사건 카드 한 장을 고르면, 이어서 문장을 조립할 수식어가 열립니다.";
     stage.appendChild(sub);
+
+    // 매 장 약 38% 확률로 돌발 서사 변수 발생 (2장 이후)
+    if (runState.chapterIndex >= 1 && !runState._rolledComplicationForChapter) {
+      runState._rolledComplicationForChapter = true;
+      if (Math.random() < 0.38) {
+        runState._chapterComplication = RANDOM_COMPLICATIONS[Math.floor(Math.random() * RANDOM_COMPLICATIONS.length)];
+      } else {
+        runState._chapterComplication = null;
+      }
+    }
+    if (runState._chapterComplication) {
+      const cp = runState._chapterComplication;
+      const cpBox = document.createElement("div");
+      cpBox.style.cssText = "padding:9px 12px;border-radius:6px;background:rgba(198,156,71,0.12);border:1px dashed var(--gold-nib);margin-bottom:12px;font-size:0.84rem;";
+      cpBox.innerHTML = `<strong style="color:var(--gold-nib);">⚡ 이번 장 돌발 변수 · ${escapeHtml(cp.name)}</strong> (${escapeHtml(cp.desc)})<div style="color:#D8E2EE;margin-top:2px;">${escapeHtml(cp.line)}</div>`;
+      stage.appendChild(cpBox);
+    }
 
     const stack = document.createElement("div");
     stack.className = "cards-stack";
@@ -752,6 +789,7 @@ window.Inkbound = window.Inkbound || {};
           selectedTwistId: opts[0].id,
           plantCardBait: Boolean(card.foreshadowPlant && card.foreshadowPlant.id && unpaidCnt < 2),
           payoffBaitId: null,
+          complication: runState._chapterComplication || null,
         };
         renderCardSelection(stage, chapter);
       });
@@ -802,6 +840,8 @@ window.Inkbound = window.Inkbound || {};
       mem.activeTwist = null;
       runState._companionRescuedThisChapter = false;
       runState.corruptionActiveThisChapter = false;
+      runState._rolledComplicationForChapter = false;
+      runState._chapterComplication = null;
       if (ns.Meta) ns.Meta.markChapterVisited(runState.genreId, chapter.chapterNo);
 
       let companionLine = "";
@@ -1002,11 +1042,13 @@ window.Inkbound = window.Inkbound || {};
     renderManuscriptInto($("eval-manuscript"), novel, false);
 
     const ev = novel.evaluation;
+    const nat = ns.Humanizer ? ns.Humanizer.auditNovelNaturalness(novel.paragraphs) : null;
     $("eval-score-header").innerHTML = `
       <div>
         <div style="font-size:0.84rem;color:var(--gold-nib);font-weight:700;">탈고 · 문학 비평 성적표</div>
         <h3 style="font-family:var(--font-serif);font-size:1.45rem;margin:4px 0;">${escapeHtml(novel.title)}</h3>
         <div style="font-size:0.88rem;color:var(--ink-light-muted);">총점 <strong>${ev.totalScore}점 / 100점</strong> · ${escapeHtml(ev.gradeTitle)}</div>
+        ${nat ? `<div style="font-size:0.8rem;color:#86EFAC;margin-top:4px;">✨ 휴머나이저 문체 자연도: <strong>${nat.grade}등급</strong> (S1 ${nat.s1Count}건 · S2 ${nat.s2Count}건 · 쉼표율 ${nat.commaRate})</div>` : ""}
       </div>
       <div class="grade-seal">
         <strong>${escapeHtml(ev.grade)}</strong>

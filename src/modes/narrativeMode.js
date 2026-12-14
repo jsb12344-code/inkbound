@@ -102,13 +102,13 @@ window.Inkbound = window.Inkbound || {};
               state.tacticalStats.greats += 1;
               hpDelta = Math.max(0, hpDelta);
               inkDelta += 1;
-              extraNote += ` [${mgRes.gameName} 대성공] 완벽한 실력으로 한 치의 빈틈도 없이 국면을 장악했다.`;
+              extraNote += " 한 치의 빈틈도 없이 국면을 완벽하게 장악했다.";
             } else if (succeeded) {
               state.tacticalStats.wins += 1;
-              extraNote += ` [${mgRes.gameName} ${mgRes.tier === "rewrite" ? "잉크 역전" : "돌파"}]` + (mgRes.note ? " " + mgRes.note : "");
+              if (mgRes.note) extraNote += " " + mgRes.note;
             } else {
               hpDelta -= 2;
-              extraNote += ` [${mgRes.gameName} 실패] 적의 압박에 상처를 입으며 물러났다.`;
+              extraNote += " 거친 압박에 상처를 입으며 물러났다.";
             }
 
             if (reqId && hasReq) {

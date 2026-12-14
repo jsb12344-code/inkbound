@@ -4,6 +4,9 @@ window.Inkbound = window.Inkbound || {};
 (function (ns) {
   function applyTokens(text, heroName) {
     const safeHero = heroName || "주인공";
+    if (ns.Humanizer && typeof ns.Humanizer.humanizeParagraph === "function") {
+      return ns.Humanizer.humanizeParagraph(text, safeHero);
+    }
     return String(text || "").replace(/\{hero\}/g, safeHero);
   }
 
