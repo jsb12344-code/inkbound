@@ -1,0 +1,137 @@
+// 선택지/사건 문장 내용에 따라 8종 실전 미니게임 중 1종을 랜덤 추첨 및 실행하는 라우터
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const GAME_META = {
+    maze_escape: { id: "maze_escape", name: "어둠의 미로 탈출", icon: "🌀" },
+    pipe_puzzle: { id: "pipe_puzzle", name: "봉인 선로 연결 퍼즐", icon: "🧩" },
+    memory_match: { id: "memory_match", name: "단서 기억 짝맞추기", icon: "🃏" },
+    fate_draw: { id: "fate_draw", name: "운명의 랜덤 뽑기", icon: "🎰" },
+    clash_timing: { id: "clash_timing", name: "일섬 타이밍 결투", icon: "⚔️" },
+    bullet_dodge: { id: "bullet_dodge", name: "탄막 · 함정 회피", icon: "🔥" },
+    lockpick_dial: { id: "lockpick_dial", name: "삼중 자물쇠 따기", icon: "🔐" },
+    arena2d: { id: "arena2d", name: "2D 현실 강림 돌파", icon: "🏃" },
+  };
+
+  function getCandidateGames(text, cardMode) {
+    const t = String(text || "");
+
+    if (cardMode === "arena2d" || /붕괴|질주|현수교|부교|고가도로|탈출|혈탑|첨탑|추격/.test(t)) {
+      return ["arena2d", "maze_escape", "bullet_dodge", "pipe_puzzle"];
+    }
+    if (/사냥개|백작|수호자|파수꾼|집행관|발렌타인|거신|군주|드론|카일|아폴론|세라핌|노아|레오나르드|아르카디아|척후|강귀|사수|진무|마장|호법|신장|흑살마군|무영천존|격돌|결전|습격|단검|노궁|검법|부수/.test(t)) {
+      return ["clash_timing", "bullet_dodge", "fate_draw", "arena2d"];
+    }
+    if (/암호|해독|금서|장부|문양|비석|기억|서버|방화벽|동기화|진법|계약|거울|출납부|밀서|단말기|대조/.test(t)) {
+      return ["pipe_puzzle", "memory_match", "lockpick_dial", "fate_draw"];
+    }
+    if (/자물쇠|금고|문턱|석문|게이트|보석함|거래|암시장|유품|석관|회중시계|백옥|앰플|밀랍/.test(t)) {
+      return ["lockpick_dial", "fate_draw", "pipe_puzzle", "memory_match"];
+    }
+    if (/안개|회랑|수로|죽림|뒷골목|환기구|계단|사당|객잔|은신|수색|정찰|나루터|복도/.test(t)) {
+      return ["maze_escape", "memory_match", "fate_draw", "lockpick_dial"];
+    }
+
+    return ["maze_escape", "pipe_puzzle", "memory_match", "fate_draw", "clash_timing", "lockpick_dial"];
+  }
+
+  function formatCandidateHint(text, cardMode) {
+    const cands = getCandidateGames(text, cardMode).slice(0, 3);
+    return cands.map((id) => `${GAME_META[id].icon} ${GAME_META[id].name.split(" ")[0]}`).join(" / ");
+  }
+
+  function rollGameForChoice(state, text, cardMode) {
+    const cands = getCandidateGames(text, cardMode);
+    const mem = state.storyMemory || (state.storyMemory = { recentGames: [] });
+    const recent = mem.recentGames || [];
+
+    let pool = cands.filter((id) => !recent.slice(-2).includes(id));
+    if (pool.length === 0) pool = cands;
+
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    mem.recentGames = recent.concat([chosen]).slice(-5);
+    return chosen;
+  }
+
+  function launchGameById(gameId, container, state, card, onFinish) {
+    if (gameId === "arena2d") {
+      return ns.Arena2dMode.render(container, state, card, (arenaRes) => {
+        const tier = arenaRes.tone === "wound" ? "fail" : (arenaRes.badge && arenaRes.badge.includes("무피격") ? "great" : "clear");
+        onFinish({
+          gameId: "arena2d",
+          gameName: "2D 현실 강림 돌파",
+          tier,
+          arenaResult: arenaRes,
+        });
+      });
+    }
+    const suite = ns.MinigameSuite;
+    if (gameId === "maze_escape") return suite.runMazeEscape(container, state, card, onFinish);
+    if (gameId === "pipe_puzzle") return suite.runPipePuzzle(container, state, card, onFinish);
+    if (gameId === "memory_match") return suite.runMemoryMatch(container, state, card, onFinish);
+    if (gameId === "fate_draw") return suite.runFateDraw(container, state, card, onFinish);
+    if (gameId === "clash_timing") return suite.runClashTiming(container, state, card, onFinish);
+    if (gameId === "bullet_dodge") return suite.runBulletDodge(container, state, card, onFinish);
+    return suite.runLockpickDial(container, state, card, onFinish);
+  }
+
+  // 룰렛 추첨 연출 후 미니게임 실행
+  function launchWithRoulette(container, state, text, card, onComplete) {
+    const cands = getCandidateGames(text, card.mode);
+    const chosenId = rollGameForChoice(state, text, card.mode);
+    const chosenMeta = GAME_META[chosenId];
+
+    let cancelled = false;
+    let activeCleanup = null;
+
+    container.innerHTML = `
+      <div class="tactical-box" style="text-align:center;padding:28px 18px;">
+        <div style="font-size:0.86rem;color:var(--gold-nib);margin-bottom:8px;">선택지 문장을 현실 게임으로 변환 중...</div>
+        <div id="roulette-slot" style="font-family:var(--font-serif);font-size:1.55rem;color:var(--paper-sheet);margin:10px 0;">🎲 추첨 중</div>
+        <div style="font-size:0.82rem;color:#9FB0C4;">후보: ${cands.map((id) => GAME_META[id].icon + " " + GAME_META[id].name).join(" · ")}</div>
+      </div>
+    `;
+
+    const slotEl = container.querySelector("#roulette-slot");
+    let step = 0;
+    const spinTimer = setInterval(() => {
+      if (cancelled) return;
+      const g = GAME_META[cands[step % cands.length]];
+      slotEl.textContent = `${g.icon} ${g.name}`;
+      step += 1;
+    }, 95);
+
+    const launchTimer = setTimeout(() => {
+      if (cancelled) return;
+      clearInterval(spinTimer);
+      slotEl.innerHTML = `<span style="color:var(--gold-nib);">${chosenMeta.icon} ${chosenMeta.name} 발동!</span>`;
+      setTimeout(() => {
+        if (cancelled) return;
+        activeCleanup = launchGameById(chosenId, container, state, card, (res) => {
+          // 명성 적립
+          if (ns.Meta) {
+            ns.Meta.addXp(res.tier === "great" ? 15 : 10);
+          }
+          onComplete(res);
+        });
+      }, 240);
+    }, 580);
+
+    return function cleanupRoulette() {
+      cancelled = true;
+      clearInterval(spinTimer);
+      clearTimeout(launchTimer);
+      if (typeof activeCleanup === "function") {
+        try { activeCleanup(); } catch (_) {}
+      }
+    };
+  }
+
+  ns.MinigameRouter = {
+    GAME_META,
+    getCandidateGames,
+    formatCandidateHint,
+    rollGameForChoice,
+    launchWithRoulette,
+  };
+})(window.Inkbound);

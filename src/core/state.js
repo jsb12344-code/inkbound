@@ -39,10 +39,11 @@ window.Inkbound = window.Inkbound || {};
     },
   ];
 
-  function createRunState(genre, preset, heroName, penName, lengthMode) {
+  function createRunState(genre, preset, heroName, penName, lengthMode, startAct) {
     const cleanHero = (heroName || "").trim() || "서진";
     const cleanPen = (penName || "").trim() || "익명의 작가";
     const mode = lengthMode === "short" ? "short" : "full";
+    const actNum = Number(startAct || 1);
 
     const totalAvail = (genre.chapters && genre.chapters.length) || 5;
     let chapterOrder;
@@ -55,7 +56,80 @@ window.Inkbound = window.Inkbound || {};
       intermissionAfter = totalAvail >= 12 ? [4, 8] : [];
     }
 
-    const baseHp = preset.hp + (mode === "full" ? 4 : 0);
+    let startIndex = 0;
+    if (actNum === 2) {
+      startIndex = mode === "short" ? 2 : 4;
+    } else if (actNum === 3) {
+      startIndex = mode === "short" ? 4 : 8;
+    }
+    startIndex = Math.min(startIndex, Math.max(0, chapterOrder.length - 1));
+
+    const hasLegacy = ns.Meta && ns.Meta.hasPerk("concept_legacy");
+    const hasCompanion = ns.Meta && ns.Meta.hasPerk("concept_companion");
+    const baseHp = preset.hp + (mode === "full" ? 4 : 0) + (actNum === 3 ? 2 : 0);
+    const baseInk = preset.ink + (hasLegacy ? 1 : 0);
+
+    const paragraphs = [
+      {
+        chapterNo: 0,
+        stageLabel: "서문",
+        text: ns.ProseStitcher.applyTokens(genre.openingPrologue, cleanHero),
+        badge: null,
+        isPayoff: false,
+      },
+    ];
+
+    const planted = [];
+    if (hasLegacy) {
+      const lib = loadLibrary();
+      const prevTitle = lib.length > 0 ? `『${lib[0].title}』` : "『이름 없는 선구자의 기록』";
+      paragraphs.push({
+        chapterNo: 0,
+        stageLabel: "",
+        text: ns.ProseStitcher.applyTokens(
+          `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언을 품은 채 발을 떼었다.`,
+          cleanHero
+        ),
+        badge: "신규 개념: 전생 원고의 잔향 (영감 +1)",
+        isPayoff: false,
+      });
+      planted.push({ id: "legacy_echo", label: "전생 원고의 예언", chapterNo: 0 });
+    }
+
+    if (actNum >= 2) {
+      const firstFp = genre.chapters[0] && genre.chapters[0].cards[0] && genre.chapters[0].cards[0].foreshadowPlant;
+      if (firstFp) planted.push({ id: firstFp.id, label: firstFp.label, chapterNo: 1 });
+      if (actNum === 3) {
+        const midFp = genre.chapters[2] && genre.chapters[2].cards[1] && genre.chapters[2].cards[1].foreshadowPlant;
+        if (midFp && !planted.some((x) => x.id === midFp.id)) {
+          planted.push({ id: midFp.id, label: midFp.label, chapterNo: 3 });
+        }
+      }
+      paragraphs.push({
+        chapterNo: startIndex,
+        stageLabel: "",
+        text: ns.ProseStitcher.applyTokens(
+          `{hero}은(는) 이미 수많은 관문을 돌파한 상태로 제${actNum}막의 분기점에서 직접 펜을 들었다. 앞선 여정의 단서와 성장이 몸에 배어 있었다.`,
+          cleanHero
+        ),
+        badge: `전지적 도약 · 제${actNum}막부터 시작`,
+        isPayoff: false,
+      });
+    }
+
+    const companionInfo = hasCompanion && ns.Meta ? ns.Meta.getCompanion(genre.id) : null;
+    if (companionInfo) {
+      paragraphs.push({
+        chapterNo: startIndex,
+        stageLabel: "",
+        text: ns.ProseStitcher.applyTokens(
+          `이번 여정에는 이 세계의 문장 속에서 깨어난 동행자 '${companionInfo.name}'이(가) {hero}의 곁에 함께한다.`,
+          cleanHero
+        ),
+        badge: `동행 합류: ${companionInfo.name}`,
+        isPayoff: false,
+      });
+    }
 
     return {
       runId: "run_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -67,10 +141,11 @@ window.Inkbound = window.Inkbound || {};
       penName: cleanPen,
       presetName: preset.name,
       lengthMode: mode,
+      startAct: actNum,
       chapterOrder: chapterOrder,
       intermissionAfter: intermissionAfter,
       customTitle: "",
-      chapterIndex: 0,
+      chapterIndex: startIndex,
       maxChapters: chapterOrder.length,
       phase: "choose_card", // choose_card | playing_mode | intermission | finished
       activeCard: null,
@@ -78,25 +153,21 @@ window.Inkbound = window.Inkbound || {};
       stats: {
         hp: baseHp,
         maxHp: baseHp,
-        ink: preset.ink,
-        maxInk: preset.ink + 4,
-        prowess: preset.prowess,
-        wit: preset.wit,
-        tension: 10,
+        ink: baseInk,
+        maxInk: baseInk + 4,
+        prowess: preset.prowess + (actNum - 1),
+        wit: preset.wit + (actNum - 1),
+        tension: actNum === 1 ? 10 : actNum === 2 ? 32 : 54,
       },
-      paragraphs: [
-        {
-          chapterNo: 0,
-          stageLabel: "서문",
-          text: ns.ProseStitcher.applyTokens(genre.openingPrologue, cleanHero),
-          badge: null,
-          isPayoff: false,
-        },
-      ],
-      tensionHistory: [10],
-      foreshadowsPlanted: [], // {id, label, chapterNo}
-      foreshadowsPaidOff: [], // {id, label, chapterNo}
-      relics: [], // relic id list
+      corruption: 0,
+      corruptionActiveThisChapter: false,
+      dimensionShifts: 0,
+      companionName: companionInfo ? companionInfo.name : null,
+      paragraphs: paragraphs,
+      tensionHistory: [actNum === 1 ? 10 : actNum === 2 ? 32 : 54],
+      foreshadowsPlanted: planted,
+      foreshadowsPaidOff: [],
+      relics: [],
       rewritesUsed: 0,
       modeHistory: [],
       tacticalStats: { attempts: 0, wins: 0, greats: 0 },
@@ -110,8 +181,34 @@ window.Inkbound = window.Inkbound || {};
         activeTwist: null,
         usedFollowups: [],
         usedBattleLines: [],
+        recentGames: [],
       },
     };
+  }
+
+  function switchStorylineGenre(state, targetGenre) {
+    if (!state || !targetGenre || state.genreId === targetGenre.id) return false;
+    const prevTitle = state.genreTitle;
+    state.genreId = targetGenre.id;
+    state.genreTitle = targetGenre.title;
+    state.themePalette = targetGenre.themePalette;
+    state.dimensionShifts = (state.dimensionShifts || 0) + 1;
+
+    if (state.companionName && ns.Meta) {
+      state.companionName = ns.Meta.getCompanion(targetGenre.id).name;
+    }
+
+    state.paragraphs.push({
+      chapterNo: state.chapterIndex + 1,
+      stageLabel: "차원 전이 · 평행세계의 책갈피",
+      text: ns.ProseStitcher.applyTokens(
+        `원고의 페이지가 거세게 떨리더니 『${prevTitle}』의 배경이 잉크 안개처럼 흩어지고, 그 자리에 『${targetGenre.title}』의 차원이 겹쳐서기 시작했다. {hero}은(는) 다른 세계에서 건져 올린 단서를 손에 꼭 쥔 채 새로운 법칙의 땅을 밟았다.`,
+        state.heroName
+      ),
+      badge: `스토리라인 전환: ${targetGenre.title}`,
+      isPayoff: true,
+    });
+    return true;
   }
 
   function hasRelic(state, relicId) {
@@ -146,17 +243,35 @@ window.Inkbound = window.Inkbound || {};
   }
 
   function hasForeshadow(state, id) {
-    return Boolean(id) && state.foreshadowsPlanted.some((item) => item.id === id);
+    if (!id) return false;
+    if (state.foreshadowsPlanted.some((item) => item.id === id)) return true;
+    const canResonate = state.dimensionShifts > 0 || state.foreshadowsPlanted.some((item) => item.id === "legacy_echo");
+    if (canResonate) {
+      return state.foreshadowsPlanted.some(
+        (item) => !state.foreshadowsPaidOff.some((p) => p.id === item.id)
+      );
+    }
+    return false;
   }
 
   function payOffForeshadow(state, id, chapterNo) {
     if (!id) return null;
-    const found = state.foreshadowsPlanted.find((item) => item.id === id);
+    let found = state.foreshadowsPlanted.find((item) => item.id === id);
+    let resonant = false;
+    if (!found) {
+      const canResonate = state.dimensionShifts > 0 || state.foreshadowsPlanted.some((item) => item.id === "legacy_echo");
+      if (canResonate) {
+        found = state.foreshadowsPlanted.find(
+          (item) => !state.foreshadowsPaidOff.some((p) => p.id === item.id)
+        );
+        resonant = true;
+      }
+    }
     if (!found) return null;
-    if (!state.foreshadowsPaidOff.some((item) => item.id === id)) {
+    if (!state.foreshadowsPaidOff.some((item) => item.id === found.id)) {
       state.foreshadowsPaidOff.push({
         id: found.id,
-        label: found.label,
+        label: found.label + (resonant ? " (차원 공명)" : ""),
         chapterNo: chapterNo,
       });
     }
@@ -177,13 +292,14 @@ window.Inkbound = window.Inkbound || {};
 
   function saveAutoRun(state) {
     try {
-      if (!state || state.isDead || state.phase === "finished") return;
+      if (typeof localStorage === "undefined" || !state || state.isDead || state.phase === "finished") return;
       localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
     } catch (_) {}
   }
 
   function loadAutoRun() {
     try {
+      if (typeof localStorage === "undefined") return null;
       const raw = localStorage.getItem(AUTOSAVE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
@@ -195,12 +311,13 @@ window.Inkbound = window.Inkbound || {};
 
   function clearAutoRun() {
     try {
-      localStorage.removeItem(AUTOSAVE_KEY);
+      if (typeof localStorage !== "undefined") localStorage.removeItem(AUTOSAVE_KEY);
     } catch (_) {}
   }
 
   function loadLibrary() {
     try {
+      if (typeof localStorage === "undefined") return [];
       const raw = localStorage.getItem(LIBRARY_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
@@ -214,9 +331,13 @@ window.Inkbound = window.Inkbound || {};
     const filtered = list.filter((item) => item.id !== novelRecord.id);
     filtered.unshift(novelRecord);
     try {
-      localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 40)));
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 40)));
+      }
     } catch (_) {
-      localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 15)));
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 15)));
+      }
     }
     return filtered;
   }
@@ -307,6 +428,7 @@ window.Inkbound = window.Inkbound || {};
   ns.RELICS = RELICS;
   ns.State = {
     createRunState,
+    switchStorylineGenre,
     hasRelic,
     grantRelic,
     plantForeshadow,

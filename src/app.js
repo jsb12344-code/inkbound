@@ -12,6 +12,8 @@ window.Inkbound = window.Inkbound || {};
   let selectedGenreId = "";
   let selectedPresetIdx = 0;
   let selectedLengthMode = "full";
+  let selectedStartAct = 1;
+  let metaModalTab = "perks";
   let runState = null;
   let currentNovel = null;
   let libraryTab = "local"; // local | online
@@ -94,6 +96,17 @@ window.Inkbound = window.Inkbound || {};
 
     $("btn-len-full").classList.toggle("selected", selectedLengthMode === "full");
     $("btn-len-short").classList.toggle("selected", selectedLengthMode === "short");
+
+    refreshMetaBadge();
+    const actBox = $("start-act-box");
+    if (actBox) {
+      const canJump = Boolean(ns.Meta && ns.Meta.hasPerk("perk_atlas"));
+      actBox.classList.toggle("hidden", !canJump);
+      if (!canJump) selectedStartAct = 1;
+      actBox.querySelectorAll("[data-act]").forEach((b) => {
+        b.classList.toggle("selected", Number(b.getAttribute("data-act")) === selectedStartAct);
+      });
+    }
 
     const genreList = $("genre-list");
     genreList.innerHTML = "";
@@ -193,7 +206,7 @@ window.Inkbound = window.Inkbound || {};
     };
     const heroName = $("input-hero-name").value;
     const penName = $("input-pen-name").value;
-    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode);
+    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode, selectedStartAct);
     intermissionState = null;
     composerState = null;
     currentNovel = null;
@@ -243,12 +256,14 @@ window.Inkbound = window.Inkbound || {};
     renderManuscriptInto($("play-manuscript"), runState, true);
 
     const s = runState.stats;
+    const hasCorruption = Boolean(ns.Meta && ns.Meta.hasPerk("concept_corruption"));
     $("play-status-strip").innerHTML = `
       <div class="stat-pill"><span class="stat-label">체력</span><span class="stat-value hp">${s.hp}/${s.maxHp}</span></div>
       <div class="stat-pill"><span class="stat-label">영감</span><span class="stat-value ink">${s.ink}/${s.maxInk}</span></div>
       <div class="stat-pill"><span class="stat-label">기백</span><span class="stat-value">${s.prowess}</span></div>
       <div class="stat-pill"><span class="stat-label">지략</span><span class="stat-value">${s.wit}</span></div>
       <div class="stat-pill"><span class="stat-label">긴장도</span><span class="stat-value tension">${s.tension}%</span></div>
+      ${hasCorruption ? `<div class="stat-pill"><span class="stat-label">침식</span><span class="stat-value" style="color:#C084FC;">${runState.corruption || 0}%</span></div>` : ""}
     `;
 
     const tray = $("foreshadow-tray");
@@ -269,12 +284,41 @@ window.Inkbound = window.Inkbound || {};
       const owned = (runState.relics || [])
         .map((rid) => (ns.RELICS || []).find((r) => r.id === rid))
         .filter(Boolean);
-      if (owned.length === 0) {
+      const hasAny = owned.length > 0 || Boolean(runState.companionName);
+      if (!hasAny) {
         relicTray.classList.add("hidden");
       } else {
         relicTray.classList.remove("hidden");
-        relicTray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">집필 유물:</span>` +
+        const compChip = runState.companionName
+          ? `<span class="fp-chip" style="border-color:#A78BFA;color:#EDE9FE;">★ 동행: ${escapeHtml(runState.companionName)}</span>`
+          : "";
+        relicTray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">특수 자산:</span>${compChip}` +
           owned.map((r) => `<span class="relic-chip" title="${escapeHtml(r.desc)}">✦ ${escapeHtml(r.name)}</span>`).join("");
+      }
+    }
+
+    const dimBar = $("dimension-bar");
+    if (dimBar) {
+      const canShift = Boolean(ns.Meta && ns.Meta.hasPerk("perk_dimension")) && (runState.phase === "choose_card" || runState.phase === "intermission") && !composerState;
+      if (!canShift) {
+        dimBar.classList.add("hidden");
+        dimBar.innerHTML = "";
+      } else {
+        dimBar.classList.remove("hidden");
+        const others = genres.filter((g) => g.id !== runState.genreId);
+        dimBar.innerHTML = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:6px;background:rgba(167,139,250,0.12);border:1px solid #8B5CF6;font-size:0.82rem;">
+          <span style="color:#DDD6FE;">🌀 평행세계의 책갈피(스토리라인 전환):</span>
+          ${others.map((og) => `<button type="button" class="btn btn-sm" data-shift-genre="${escapeHtml(og.id)}">${escapeHtml(og.title)}로 전환</button>`).join("")}
+        </div>`;
+        dimBar.querySelectorAll("[data-shift-genre]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const target = genres.find((g) => g.id === b.getAttribute("data-shift-genre"));
+            if (target && ns.State.switchStorylineGenre(runState, target)) {
+              showToast(`스토리라인을 『${target.title}』 차원으로 전환했습니다!`);
+              renderPlayView();
+            }
+          });
+        });
       }
     }
 
@@ -484,6 +528,19 @@ window.Inkbound = window.Inkbound || {};
       });
       stage.appendChild(twistList);
 
+      if (ns.Meta && ns.Meta.hasPerk("concept_corruption")) {
+        const corruptBtn = document.createElement("button");
+        corruptBtn.type = "button";
+        corruptBtn.className = "choice-btn" + (composerState.injectCorruption ? " payoff-choice" : "");
+        corruptBtn.style.marginBottom = "12px";
+        corruptBtn.innerHTML = `<strong>${composerState.injectCorruption ? "☑" : "☐"} 🩸 금기 잉크 주입 (침식 +25% · 미니게임 강력 버프)</strong><span class="choice-meta">미로 시야/퍼즐·자물쇠 시간/급소 구간 대폭 강화 · 침식 60%↑ 완주 시 히든 진엔딩</span>`;
+        corruptBtn.addEventListener("click", () => {
+          composerState.injectCorruption = !composerState.injectCorruption;
+          renderCardSelection(stage, chapter);
+        });
+        stage.appendChild(corruptBtn);
+      }
+
       const commitBtn = document.createElement("button");
       commitBtn.type = "button";
       commitBtn.className = "btn btn-primary";
@@ -498,10 +555,14 @@ window.Inkbound = window.Inkbound || {};
         runState.tensionHistory.push(runState.stats.tension);
         if (card.tensionDelta >= 12) runState.highRiskCount += 1;
 
-        runState.storyMemory = runState.storyMemory || { usedFollowups: [], usedBattleLines: [] };
+        runState.storyMemory = runState.storyMemory || { usedFollowups: [], usedBattleLines: [], recentGames: [] };
         runState.storyMemory.lastCardTitle = card.title;
         runState.storyMemory.lastMode = card.mode;
         runState.storyMemory.activeTwist = chosenTwist;
+        runState.corruptionActiveThisChapter = Boolean(composerState.injectCorruption);
+        if (runState.corruptionActiveThisChapter) {
+          runState.corruption = Math.min(100, (runState.corruption || 0) + 25);
+        }
 
         if (chosenTwist) {
           let tHp = Number(chosenTwist.hpDelta || 0);
@@ -528,7 +589,8 @@ window.Inkbound = window.Inkbound || {};
           }
         }
 
-        const fullProse = chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse;
+        const fullProse = (chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse) +
+          (runState.corruptionActiveThisChapter ? " 붉고 검은 금기 잉크가 펜촉에서 뿜어져 나오며 세계의 법칙마저 비틀어 놓기 시작했다." : "");
         ns.ProseStitcher.appendParagraph(
           runState,
           chapter.chapterNo,
@@ -574,14 +636,10 @@ window.Inkbound = window.Inkbound || {};
         );
         if (payoffReady) tags.push("★ 복선 회수 분기 포함");
       }
-      if (card.mode === "arena2d" && card.arenaConfig && card.arenaConfig.arenaType) {
-        const atLabel = card.arenaConfig.arenaType === "bridge_rush"
-          ? "화염 추격 질주"
-          : card.arenaConfig.arenaType === "seal_purge"
-          ? "결계 석판 정화"
-          : "은신 파편 회수";
-        tags.push(`2D: ${atLabel}`);
-      }
+      const gameHint = ns.MinigameRouter
+        ? ns.MinigameRouter.formatCandidateHint(card.title + " " + card.summary, card.mode)
+        : (MODE_LABEL[card.mode] || card.mode);
+      tags.push(`🎲 예상 게임: ${gameHint}`);
 
       btn.innerHTML = `
         <div class="card-top-row">
@@ -636,12 +694,23 @@ window.Inkbound = window.Inkbound || {};
 
       mem.lastOutcomeTone = result.tone || (result.isPayoff ? "payoff" : "normal");
       mem.activeTwist = null;
+      runState._companionRescuedThisChapter = false;
+      runState.corruptionActiveThisChapter = false;
+      if (ns.Meta) ns.Meta.markChapterVisited(runState.genreId, chapter.chapterNo);
+
+      let companionLine = "";
+      if (runState.companionName && ns.Meta && !runState.isDead) {
+        const comp = ns.Meta.getCompanion(runState.genreId);
+        if (comp && comp.lines && comp.lines.length > 0) {
+          companionLine = " " + comp.lines[runState.chapterIndex % comp.lines.length];
+        }
+      }
 
       ns.ProseStitcher.appendParagraph(
         runState,
         chapter.chapterNo,
         "",
-        (result.prose || "") + extraGrowth,
+        (result.prose || "") + extraGrowth + companionLine,
         result.badge,
         result.isPayoff
       );
@@ -670,11 +739,50 @@ window.Inkbound = window.Inkbound || {};
     }
 
     if (card.mode === "narrative") {
-      ns.NarrativeMode.render(stage, runState, card, handleModeComplete);
-    } else if (card.mode === "tactical") {
-      ns.TacticalMode.render(stage, runState, card, handleModeComplete);
+      activeCleanup = ns.NarrativeMode.render(stage, runState, card, handleModeComplete);
     } else {
-      activeCleanup = ns.Arena2dMode.render(stage, runState, card, handleModeComplete);
+      activeCleanup = ns.MinigameRouter.launchWithRoulette(
+        stage,
+        runState,
+        card.title + " " + card.summary,
+        card,
+        (mgRes) => {
+          if (mgRes.arenaResult) {
+            handleModeComplete(mgRes.arenaResult);
+            return;
+          }
+          const tc = card.tacticalConfig || {};
+          const ac = card.arenaConfig || {};
+          let prose = "";
+          let badge = mgRes.gameName;
+          let tone = "triumph";
+
+          runState.tacticalStats.attempts += 1;
+          if (mgRes.tier === "great") {
+            runState.tacticalStats.wins += 1;
+            runState.tacticalStats.greats += 1;
+            ns.State.applyStatDelta(runState, 0, 1);
+            prose = tc.greatProse || ac.flawlessProse || "{hero}은(는) 눈부신 실력으로 위기를 단숨에 제압했다.";
+            badge += " · 대성공 (영감 +1)";
+          } else if (mgRes.tier === "rewrite") {
+            runState.tacticalStats.wins += 1;
+            prose = tc.rewriteProse || ac.clearProse || "잉크로 현실을 고쳐 쓰며 위기를 역전시켰다.";
+            badge += " · 잉크 역전";
+            tone = "rewrite";
+          } else if (mgRes.tier === "clear") {
+            runState.tacticalStats.wins += 1;
+            prose = (tc.successProse || ac.clearProse || "{hero}은(는) 치열한 승부 끝에 활로를 열어젖혔다.") + (mgRes.note ? " " + mgRes.note : "");
+            badge += " · 돌파";
+          } else {
+            ns.State.applyStatDelta(runState, -2, 0);
+            prose = tc.failProse || ac.hurtProse || "{hero}은(는) 상처를 안은 채 가까스로 다음 장으로 몸을 던졌다.";
+            badge += " · 위기 돌파 (체력 -2)";
+            tone = "wound";
+          }
+
+          handleModeComplete({ prose, badge, isPayoff: false, tone });
+        }
+      );
     }
   }
 
@@ -697,7 +805,87 @@ window.Inkbound = window.Inkbound || {};
     };
 
     ns.State.saveToLibrary(currentNovel);
+    if (ns.Meta) {
+      const res = ns.Meta.recordRunComplete(evaluation.totalScore);
+      refreshMetaBadge();
+      showToast(`탈고 완료! 작가 명성 +${res.reward} P를 획득했습니다.`);
+    }
     openNovelReport(currentNovel, false);
+  }
+
+  function refreshMetaBadge() {
+    if (!ns.Meta) return;
+    const meta = ns.Meta.loadMeta();
+    const btn = $("btn-open-meta-modal");
+    if (btn) btn.textContent = `✦ 특전 · 도감 (${meta.xp} P)`;
+    const badge = $("meta-xp-badge");
+    if (badge) badge.textContent = `보유 명성: ${meta.xp} P`;
+  }
+
+  function renderMetaModal() {
+    if (!ns.Meta) return;
+    const meta = ns.Meta.loadMeta();
+    refreshMetaBadge();
+
+    $("meta-tab-perks").classList.toggle("btn-primary", metaModalTab === "perks");
+    $("meta-tab-atlas").classList.toggle("btn-primary", metaModalTab === "atlas");
+
+    const body = $("meta-modal-body");
+    if (metaModalTab === "perks") {
+      body.innerHTML = `<div class="cards-stack">${ns.Meta.PERKS.map((p) => {
+        const owned = meta.unlockedPerks.includes(p.id);
+        return `
+          <div class="shelf-item" style="align-items:flex-start;">
+            <div class="shelf-meta">
+              <h4><span class="mode-badge mode-narrative" style="margin-right:6px;">${escapeHtml(p.category)}</span>${escapeHtml(p.name)}</h4>
+              <p>${escapeHtml(p.desc)}</p>
+            </div>
+            <button type="button" class="btn btn-sm ${owned ? "" : "btn-primary"}" ${owned ? "disabled" : `data-unlock-perk="${escapeHtml(p.id)}"`}>
+              ${owned ? "해금 완료" : `${p.cost} P 해금`}
+            </button>
+          </div>
+        `;
+      }).join("")}</div>`;
+
+      body.querySelectorAll("[data-unlock-perk]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const res = ns.Meta.unlockPerk(b.getAttribute("data-unlock-perk"));
+          if (res.ok) {
+            showToast(`특전 '${res.perk.name}'을(를) 해금했습니다!`);
+            renderMetaModal();
+            if (!$("view-intro").classList.contains("hidden")) renderIntro();
+          } else {
+            showToast(res.reason || "명성이 부족합니다.");
+          }
+        });
+      });
+    } else {
+      const allOpen = ns.Meta.hasPerk("perk_atlas");
+      body.innerHTML = `
+        <p class="stage-sub" style="margin-bottom:10px;">
+          ${allOpen ? "★ 전지적 작가 도감 활성화: 3대 장르 36개 챕터 전체 내용이 전면 공개되었습니다." : "방문한 장만 표시됩니다. '전지적 작가 도감' 특전을 해금하면 36개 전체 스토리라인이 즉시 공개됩니다."}
+        </p>
+        ${genres.map((g) => `
+          <div style="margin-bottom:16px;">
+            <h4 style="font-family:var(--font-serif);margin:0 0 8px;color:var(--gold-nib);">${escapeHtml(g.title)}</h4>
+            <div style="display:grid;gap:6px;">
+              ${g.chapters.map((ch) => {
+                const seen = allOpen || ns.Meta.isChapterVisited(g.id, ch.chapterNo);
+                return `
+                  <div style="padding:8px 10px;border-radius:6px;background:var(--desk-night);border:1px solid var(--desk-border);font-size:0.82rem;">
+                    <strong>${escapeHtml(ch.stageLabel)}</strong>
+                    ${seen
+                      ? `<div style="color:#CBD5E1;margin-top:2px;">사건: ${ch.cards.map((c) => escapeHtml(c.title)).join(" / ")}</div>`
+                      : `<div style="color:#64748B;margin-top:2px;">🔒 미탐험 장 (플레이하거나 도감 특전 해금 시 공개)</div>`
+                    }
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
   }
 
   function openNovelReport(novel, isReadOnly) {
@@ -845,6 +1033,32 @@ window.Inkbound = window.Inkbound || {};
     });
 
     $("btn-new-from-eval").addEventListener("click", renderIntro);
+
+    document.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStartAct = Number(btn.getAttribute("data-act") || 1);
+        renderIntro();
+      });
+    });
+
+    const openMetaBtn = $("btn-open-meta-modal");
+    if (openMetaBtn) {
+      openMetaBtn.addEventListener("click", () => {
+        renderMetaModal();
+        $("meta-modal").classList.remove("hidden");
+      });
+    }
+    $("btn-close-meta-modal").addEventListener("click", () => {
+      $("meta-modal").classList.add("hidden");
+    });
+    $("meta-tab-perks").addEventListener("click", () => {
+      metaModalTab = "perks";
+      renderMetaModal();
+    });
+    $("meta-tab-atlas").addEventListener("click", () => {
+      metaModalTab = "atlas";
+      renderMetaModal();
+    });
 
     const installBtn = $("btn-install-pwa");
     if (installBtn) {

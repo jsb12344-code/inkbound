@@ -67,6 +67,15 @@ window.Inkbound = window.Inkbound || {};
         "주인공 사망 · 미완의 유작",
         false
       );
+    } else if ((state.corruption || 0) >= 60) {
+      appendParagraph(
+        state,
+        state.maxChapters + 1,
+        "히든 진엔딩 · 심연의 저자",
+        `금기 잉크의 검은 파동이 {hero}의 온몸과 세계의 경계를 집어삼켰다. {hero}은(는) 더 이상 누군가가 써 둔 이야기 속 주인공에 머물지 않고, 스스로 만년필을 움켜쥐어 새로운 세계의 법칙을 고쳐 쓰는 심연의 저자로 다시 태어났다. 원고의 마지막 장은 붉고 검은 금빛으로 영원히 봉인되었다.`,
+        `히든 진엔딩 (침식도 ${state.corruption}%)`,
+        true
+      );
     } else if (state.foreshadowsPaidOff.length >= 2) {
       appendParagraph(
         state,

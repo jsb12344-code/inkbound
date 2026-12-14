@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v3: Network-First 전략으로 최신 업데이트 즉시 반영)
-const CACHE_NAME = "inkbound-pwa-v3";
+// 오프라인 캐시 서비스 워커 (v4: Network-First 전략으로 최신 업데이트 즉시 반영)
+const CACHE_NAME = "inkbound-pwa-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -7,12 +7,15 @@ const CORE_ASSETS = [
   "./assets/icon.svg",
   "./styles/main.css",
   "./src/data/genres.js",
+  "./src/core/metaProgression.js",
   "./src/core/proseStitcher.js",
   "./src/core/state.js",
   "./src/core/evaluator.js",
+  "./src/modes/arena2dMode.js",
+  "./src/modes/minigameSuite.js",
+  "./src/modes/minigameRouter.js",
   "./src/modes/narrativeMode.js",
   "./src/modes/tacticalMode.js",
-  "./src/modes/arena2dMode.js",
   "./src/platform/shareAndDrive.js",
   "./src/app.js"
 ];

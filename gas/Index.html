@@ -464,7 +464,7 @@ button, input, select, textarea {
 
 .status-strip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -984,6 +984,7 @@ button, input, select, textarea {
       <span class="brand-sub">INKBOUND · 문장이 현실이 되는 로그라이크</span>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btn-open-meta-modal">✦ 특전 · 스토리 도감</button>
       <button type="button" class="btn btn-sm" id="btn-install-pwa">앱으로 설치</button>
       <button type="button" class="btn btn-sm" id="btn-open-gas-modal">온라인 연동 설정</button>
       <button type="button" class="btn btn-sm" id="btn-home">서재로 돌아가기</button>
@@ -1026,15 +1027,24 @@ button, input, select, textarea {
         <div class="field-group" style="margin-bottom:8px;">
           <label>5. 집필 분량 선택</label>
         </div>
-        <div class="setup-fields" style="margin-bottom:18px;">
+        <div class="setup-fields" style="margin-bottom:14px;">
           <button type="button" class="preset-btn selected" id="btn-len-full">
             <div class="preset-name">3막 12장 장편 연재 (추천)</div>
-            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 다합 전투 · 복선 대서사</div>
+            <div class="preset-desc">막간 퇴고실 · 집필 유물 · 8종 실전 미니게임 · 복선 대서사</div>
           </button>
           <button type="button" class="preset-btn" id="btn-len-short">
             <div class="preset-name">핵심 6장 단편</div>
             <div class="preset-desc">핵심 장만 추려 빠르게 완주하는 압축 집필</div>
           </button>
+        </div>
+
+        <div id="start-act-box" class="hidden" style="margin-bottom:16px;">
+          <div class="field-group" style="margin-bottom:6px;"><label>✦ 전지적 작가 도감: 시작 막 선택</label></div>
+          <div class="stance-grid">
+            <button type="button" class="preset-btn selected" data-act="1"><div class="preset-name">제1막(1장)</div><div class="preset-desc">처음부터 차근차근</div></button>
+            <button type="button" class="preset-btn" data-act="2"><div class="preset-name">제2막(5장) 도약</div><div class="preset-desc">기본 성장·복선 1개 보유</div></button>
+            <button type="button" class="preset-btn" data-act="3"><div class="preset-name">제3막(9장) 도약</div><div class="preset-desc">클라이맥스 직행</div></button>
+          </div>
         </div>
 
         <button type="button" class="btn btn-primary" id="btn-start-run" style="width:100%;padding:13px;">
@@ -1059,6 +1069,7 @@ button, input, select, textarea {
         <div id="play-status-strip" class="status-strip"></div>
         <div id="foreshadow-tray" class="foreshadow-tray"></div>
         <div id="relic-tray" class="foreshadow-tray hidden" style="margin-top:-10px;"></div>
+        <div id="dimension-bar" class="hidden" style="margin-bottom:12px;"></div>
         <div id="play-stage-content"></div>
       </aside>
     </section>
@@ -1092,6 +1103,24 @@ button, input, select, textarea {
       </aside>
     </section>
   </main>
+
+  <!-- 로그라이트 작가 특전 & 전체 스토리라인 도감 모달 -->
+  <div id="meta-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="작가 특전 및 스토리라인 도감">
+    <div class="modal-box" style="max-width:740px;max-height:86vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+        <h3 style="margin:0;">✦ 작가 아틀리에 · 특전 & 스토리 도감</h3>
+        <span id="meta-xp-badge" class="mode-badge mode-arena2d" style="font-size:0.86rem;"></span>
+      </div>
+      <div class="library-tabs">
+        <button type="button" class="btn btn-sm btn-primary" id="meta-tab-perks">9종 로그라이트 특전 해금</button>
+        <button type="button" class="btn btn-sm" id="meta-tab-atlas">전체 스토리라인 도감 (36장)</button>
+      </div>
+      <div id="meta-modal-body" style="max-height:56vh;overflow-y:auto;padding-right:4px;"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-sm" id="btn-close-meta-modal">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Google Apps Script 연동 모달 -->
   <div id="gas-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="Google Apps Script 연동 설정">
@@ -4897,6 +4926,211 @@ window.Inkbound.GENRES = [
 ];
 
 
+// === src/core/metaProgression.js ===
+// 로그라이트 메타 성장(작가 명성, 9종 특전, 전체 스토리라인 도감, 신규 개념, 동행 페르소나)
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const META_KEY = "inkbound_meta_v1";
+
+  const PERKS = [
+    {
+      id: "perk_compass",
+      category: "미니게임 특전",
+      name: "야광 나침반",
+      cost: 60,
+      desc: "미로찾기 시야 +1.5칸 확장 및 출구 방향 힌트 · 2D 스테이지 이동속도 +15%",
+    },
+    {
+      id: "perk_chronos",
+      category: "미니게임 특전",
+      name: "황금 태엽",
+      cost: 60,
+      desc: "선로 연결 퍼즐 · 삼중 자물쇠 제한시간 +8초 · 기억 짝맞추기 실수 허용 +2회",
+    },
+    {
+      id: "perk_tarot",
+      category: "미니게임 특전",
+      name: "예언자의 타로",
+      cost: 60,
+      desc: "운명 뽑기에서 함정 패에 붉은 위험 테두리 힌트 표시 · 기본 +1점 시작",
+    },
+    {
+      id: "perk_blade",
+      category: "미니게임 특전",
+      name: "검호의 만년필 촉",
+      cost: 60,
+      desc: "일섬 타이밍 결투 급소·방어 구간 35% 확장 · 탄막 회피 첫 피격 1회 보호막",
+    },
+    {
+      id: "perk_atlas",
+      category: "스토리 개방 · 도약",
+      name: "전지적 작가 도감",
+      cost: 70,
+      desc: "3대 장르 36장 전체 스토리라인 열람 오픈 · 새 집필 시 1막/2막/3막 시작점 자유 선택",
+    },
+    {
+      id: "perk_dimension",
+      category: "스토리 교차 전환",
+      name: "평행세계의 책갈피",
+      cost: 80,
+      desc: "집필 중 다른 장르 스토리라인으로 세계관 차원 전환 가능 · 이전 복선 차원 공명 호환",
+    },
+    {
+      id: "concept_corruption",
+      category: "신규 개념 추가",
+      name: "금기 침식도와 심연",
+      cost: 80,
+      desc: "제6 스탯 '침식' 및 [금기 잉크 주입] 추가 · 미니게임 강력 버프 & 침식 60%↑ 히든 진엔딩",
+    },
+    {
+      id: "concept_companion",
+      category: "신규 개념 추가",
+      name: "자아를 가진 동행 페르소나",
+      cost: 80,
+      desc: "각 장르 고유 동료 합류 · 장당 1회 미니게임 위기 원호 및 원고에 동료 대사 문장 추가",
+    },
+    {
+      id: "concept_legacy",
+      category: "신규 개념 추가",
+      name: "전생 원고의 잔향",
+      cost: 70,
+      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 만능 복선 '전생의 예언' 보유",
+    },
+  ];
+
+  const COMPANIONS = {
+    gothic: {
+      name: "은촛대 정령 루시안",
+      rescueNote: "은촛대의 푸른 불꽃이 흔들리며 루시안이 위험한 틈새를 비추어 주었다.",
+      lines: [
+        "촛불의 그림자 속에서 루시안이 속삭였다. \"아직 마침표를 찍을 때가 아닙니다, 작가님.\"",
+        "\"저들의 맹세는 오래전에 썩어 버렸죠.\" 루시안의 작은 불꽃이 어둠을 가르며 길을 열었다.",
+        "\"조심하세요. 다음 페이지의 잉크 냄새가 유독 짙군요.\" 루시안이 소매 끝에서 조용히 경고했다.",
+      ],
+    },
+    cyberpunk: {
+      name: "고스트 AI 에코-7",
+      rescueNote: "에코-7이 적의 연산 회선에 역재밍을 걸어 위기의 찰나를 되돌렸다.",
+      lines: [
+        "고막 진동자를 통해 에코-7의 차분한 음성이 울렸다. \"확률 계산 완료. 아직 역전 가능합니다.\"",
+        "\"기업의 방화벽도 결국 사람이 짠 문장일 뿐이죠.\" 에코-7이 시야에 푸른 우회로를 띄웠다.",
+        "\"생체 수치가 흔들리고 있어요. 다음 섹터에선 제가 백업을 맡죠.\" 에코-7의 빛이 깜빡였다.",
+      ],
+    },
+    murim: {
+      name: "청명검령 청하",
+      rescueNote: "검집 속에서 청하의 맑은 검명이 울려 퍼지며 적의 사기를 흩트렸다.",
+      lines: [
+        "청명한 검명과 함께 청하의 목소리가 귓가에 닿았다. \"기죽지 마시오. 그대의 검길은 아직 꺾이지 않았소.\"",
+        "\"마교의 진법 따위, 선대 장문인의 일검 앞에선 낡은 종이일 뿐이오.\" 청하가 서늘하게 웃었다.",
+        "\"숨을 고르시오. 진정한 승부는 다음 초식부터 시작이오.\" 검자루에서 온기가 전해졌다.",
+      ],
+    },
+  };
+
+  function defaultMeta() {
+    return {
+      xp: 140,
+      totalRuns: 0,
+      visitedChapters: {},
+      unlockedPerks: [],
+    };
+  }
+
+  function loadMeta() {
+    try {
+      if (typeof localStorage === "undefined") return defaultMeta();
+      const raw = localStorage.getItem(META_KEY);
+      if (!raw) {
+        const init = defaultMeta();
+        saveMeta(init);
+        return init;
+      }
+      const parsed = JSON.parse(raw);
+      return {
+        xp: typeof parsed.xp === "number" ? parsed.xp : 140,
+        totalRuns: Number(parsed.totalRuns || 0),
+        visitedChapters: parsed.visitedChapters || {},
+        unlockedPerks: Array.isArray(parsed.unlockedPerks) ? parsed.unlockedPerks : [],
+      };
+    } catch (_) {
+      return defaultMeta();
+    }
+  }
+
+  function saveMeta(meta) {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(META_KEY, JSON.stringify(meta));
+      }
+    } catch (_) {}
+  }
+
+  function hasPerk(perkId) {
+    const meta = loadMeta();
+    return meta.unlockedPerks.includes(perkId);
+  }
+
+  function unlockPerk(perkId) {
+    const perk = PERKS.find((p) => p.id === perkId);
+    if (!perk) return { ok: false, reason: "존재하지 않는 특전" };
+    const meta = loadMeta();
+    if (meta.unlockedPerks.includes(perkId)) return { ok: true, already: true, meta };
+    if (meta.xp < perk.cost) return { ok: false, reason: "작가 명성(P)이 부족합니다", meta };
+    meta.xp -= perk.cost;
+    meta.unlockedPerks.push(perkId);
+    saveMeta(meta);
+    return { ok: true, perk, meta };
+  }
+
+  function addXp(amount) {
+    const meta = loadMeta();
+    meta.xp = Math.max(0, meta.xp + Number(amount || 0));
+    saveMeta(meta);
+    return meta.xp;
+  }
+
+  function markChapterVisited(genreId, chapterNo) {
+    const meta = loadMeta();
+    meta.visitedChapters[`${genreId}:${chapterNo}`] = true;
+    saveMeta(meta);
+  }
+
+  function isChapterVisited(genreId, chapterNo) {
+    const meta = loadMeta();
+    return Boolean(meta.visitedChapters[`${genreId}:${chapterNo}`]);
+  }
+
+  function recordRunComplete(totalScore) {
+    const meta = loadMeta();
+    const reward = 40 + Math.round((Number(totalScore || 50) / 100) * 60);
+    meta.xp += reward;
+    meta.totalRuns += 1;
+    saveMeta(meta);
+    return { reward, meta };
+  }
+
+  function getCompanion(genreId) {
+    return COMPANIONS[genreId] || COMPANIONS.gothic;
+  }
+
+  ns.Meta = {
+    PERKS,
+    COMPANIONS,
+    loadMeta,
+    saveMeta,
+    hasPerk,
+    unlockPerk,
+    addXp,
+    markChapterVisited,
+    isChapterVisited,
+    recordRunComplete,
+    getCompanion,
+  };
+})(window.Inkbound);
+
+
 // === src/core/proseStitcher.js ===
 // 문단 결합, 토큰 치환, 자동 제목 및 완결 문장 생성
 window.Inkbound = window.Inkbound || {};
@@ -4966,6 +5200,15 @@ window.Inkbound = window.Inkbound || {};
         `결국 {hero}의 심장 박동이 잦아드는 순간, 원고지 위를 달리던 만년필 촉도 소리 없이 꺾이고 말았다. 끝내 마침표를 찍지 못한 마지막 문장 위로 검은 잉크 방울만이 묵직한 여백처럼 번져 나갔다. 미처 쓰이지 못한 뒷이야기는 오래도록 읽는 이의 가슴속에 서늘한 잔상으로 남았다.`,
         "주인공 사망 · 미완의 유작",
         false
+      );
+    } else if ((state.corruption || 0) >= 60) {
+      appendParagraph(
+        state,
+        state.maxChapters + 1,
+        "히든 진엔딩 · 심연의 저자",
+        `금기 잉크의 검은 파동이 {hero}의 온몸과 세계의 경계를 집어삼켰다. {hero}은(는) 더 이상 누군가가 써 둔 이야기 속 주인공에 머물지 않고, 스스로 만년필을 움켜쥐어 새로운 세계의 법칙을 고쳐 쓰는 심연의 저자로 다시 태어났다. 원고의 마지막 장은 붉고 검은 금빛으로 영원히 봉인되었다.`,
+        `히든 진엔딩 (침식도 ${state.corruption}%)`,
+        true
       );
     } else if (state.foreshadowsPaidOff.length >= 2) {
       appendParagraph(
@@ -5125,10 +5368,11 @@ window.Inkbound = window.Inkbound || {};
     },
   ];
 
-  function createRunState(genre, preset, heroName, penName, lengthMode) {
+  function createRunState(genre, preset, heroName, penName, lengthMode, startAct) {
     const cleanHero = (heroName || "").trim() || "서진";
     const cleanPen = (penName || "").trim() || "익명의 작가";
     const mode = lengthMode === "short" ? "short" : "full";
+    const actNum = Number(startAct || 1);
 
     const totalAvail = (genre.chapters && genre.chapters.length) || 5;
     let chapterOrder;
@@ -5141,7 +5385,80 @@ window.Inkbound = window.Inkbound || {};
       intermissionAfter = totalAvail >= 12 ? [4, 8] : [];
     }
 
-    const baseHp = preset.hp + (mode === "full" ? 4 : 0);
+    let startIndex = 0;
+    if (actNum === 2) {
+      startIndex = mode === "short" ? 2 : 4;
+    } else if (actNum === 3) {
+      startIndex = mode === "short" ? 4 : 8;
+    }
+    startIndex = Math.min(startIndex, Math.max(0, chapterOrder.length - 1));
+
+    const hasLegacy = ns.Meta && ns.Meta.hasPerk("concept_legacy");
+    const hasCompanion = ns.Meta && ns.Meta.hasPerk("concept_companion");
+    const baseHp = preset.hp + (mode === "full" ? 4 : 0) + (actNum === 3 ? 2 : 0);
+    const baseInk = preset.ink + (hasLegacy ? 1 : 0);
+
+    const paragraphs = [
+      {
+        chapterNo: 0,
+        stageLabel: "서문",
+        text: ns.ProseStitcher.applyTokens(genre.openingPrologue, cleanHero),
+        badge: null,
+        isPayoff: false,
+      },
+    ];
+
+    const planted = [];
+    if (hasLegacy) {
+      const lib = loadLibrary();
+      const prevTitle = lib.length > 0 ? `『${lib[0].title}』` : "『이름 없는 선구자의 기록』";
+      paragraphs.push({
+        chapterNo: 0,
+        stageLabel: "",
+        text: ns.ProseStitcher.applyTokens(
+          `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언을 품은 채 발을 떼었다.`,
+          cleanHero
+        ),
+        badge: "신규 개념: 전생 원고의 잔향 (영감 +1)",
+        isPayoff: false,
+      });
+      planted.push({ id: "legacy_echo", label: "전생 원고의 예언", chapterNo: 0 });
+    }
+
+    if (actNum >= 2) {
+      const firstFp = genre.chapters[0] && genre.chapters[0].cards[0] && genre.chapters[0].cards[0].foreshadowPlant;
+      if (firstFp) planted.push({ id: firstFp.id, label: firstFp.label, chapterNo: 1 });
+      if (actNum === 3) {
+        const midFp = genre.chapters[2] && genre.chapters[2].cards[1] && genre.chapters[2].cards[1].foreshadowPlant;
+        if (midFp && !planted.some((x) => x.id === midFp.id)) {
+          planted.push({ id: midFp.id, label: midFp.label, chapterNo: 3 });
+        }
+      }
+      paragraphs.push({
+        chapterNo: startIndex,
+        stageLabel: "",
+        text: ns.ProseStitcher.applyTokens(
+          `{hero}은(는) 이미 수많은 관문을 돌파한 상태로 제${actNum}막의 분기점에서 직접 펜을 들었다. 앞선 여정의 단서와 성장이 몸에 배어 있었다.`,
+          cleanHero
+        ),
+        badge: `전지적 도약 · 제${actNum}막부터 시작`,
+        isPayoff: false,
+      });
+    }
+
+    const companionInfo = hasCompanion && ns.Meta ? ns.Meta.getCompanion(genre.id) : null;
+    if (companionInfo) {
+      paragraphs.push({
+        chapterNo: startIndex,
+        stageLabel: "",
+        text: ns.ProseStitcher.applyTokens(
+          `이번 여정에는 이 세계의 문장 속에서 깨어난 동행자 '${companionInfo.name}'이(가) {hero}의 곁에 함께한다.`,
+          cleanHero
+        ),
+        badge: `동행 합류: ${companionInfo.name}`,
+        isPayoff: false,
+      });
+    }
 
     return {
       runId: "run_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -5153,10 +5470,11 @@ window.Inkbound = window.Inkbound || {};
       penName: cleanPen,
       presetName: preset.name,
       lengthMode: mode,
+      startAct: actNum,
       chapterOrder: chapterOrder,
       intermissionAfter: intermissionAfter,
       customTitle: "",
-      chapterIndex: 0,
+      chapterIndex: startIndex,
       maxChapters: chapterOrder.length,
       phase: "choose_card", // choose_card | playing_mode | intermission | finished
       activeCard: null,
@@ -5164,25 +5482,21 @@ window.Inkbound = window.Inkbound || {};
       stats: {
         hp: baseHp,
         maxHp: baseHp,
-        ink: preset.ink,
-        maxInk: preset.ink + 4,
-        prowess: preset.prowess,
-        wit: preset.wit,
-        tension: 10,
+        ink: baseInk,
+        maxInk: baseInk + 4,
+        prowess: preset.prowess + (actNum - 1),
+        wit: preset.wit + (actNum - 1),
+        tension: actNum === 1 ? 10 : actNum === 2 ? 32 : 54,
       },
-      paragraphs: [
-        {
-          chapterNo: 0,
-          stageLabel: "서문",
-          text: ns.ProseStitcher.applyTokens(genre.openingPrologue, cleanHero),
-          badge: null,
-          isPayoff: false,
-        },
-      ],
-      tensionHistory: [10],
-      foreshadowsPlanted: [], // {id, label, chapterNo}
-      foreshadowsPaidOff: [], // {id, label, chapterNo}
-      relics: [], // relic id list
+      corruption: 0,
+      corruptionActiveThisChapter: false,
+      dimensionShifts: 0,
+      companionName: companionInfo ? companionInfo.name : null,
+      paragraphs: paragraphs,
+      tensionHistory: [actNum === 1 ? 10 : actNum === 2 ? 32 : 54],
+      foreshadowsPlanted: planted,
+      foreshadowsPaidOff: [],
+      relics: [],
       rewritesUsed: 0,
       modeHistory: [],
       tacticalStats: { attempts: 0, wins: 0, greats: 0 },
@@ -5196,8 +5510,34 @@ window.Inkbound = window.Inkbound || {};
         activeTwist: null,
         usedFollowups: [],
         usedBattleLines: [],
+        recentGames: [],
       },
     };
+  }
+
+  function switchStorylineGenre(state, targetGenre) {
+    if (!state || !targetGenre || state.genreId === targetGenre.id) return false;
+    const prevTitle = state.genreTitle;
+    state.genreId = targetGenre.id;
+    state.genreTitle = targetGenre.title;
+    state.themePalette = targetGenre.themePalette;
+    state.dimensionShifts = (state.dimensionShifts || 0) + 1;
+
+    if (state.companionName && ns.Meta) {
+      state.companionName = ns.Meta.getCompanion(targetGenre.id).name;
+    }
+
+    state.paragraphs.push({
+      chapterNo: state.chapterIndex + 1,
+      stageLabel: "차원 전이 · 평행세계의 책갈피",
+      text: ns.ProseStitcher.applyTokens(
+        `원고의 페이지가 거세게 떨리더니 『${prevTitle}』의 배경이 잉크 안개처럼 흩어지고, 그 자리에 『${targetGenre.title}』의 차원이 겹쳐서기 시작했다. {hero}은(는) 다른 세계에서 건져 올린 단서를 손에 꼭 쥔 채 새로운 법칙의 땅을 밟았다.`,
+        state.heroName
+      ),
+      badge: `스토리라인 전환: ${targetGenre.title}`,
+      isPayoff: true,
+    });
+    return true;
   }
 
   function hasRelic(state, relicId) {
@@ -5232,17 +5572,35 @@ window.Inkbound = window.Inkbound || {};
   }
 
   function hasForeshadow(state, id) {
-    return Boolean(id) && state.foreshadowsPlanted.some((item) => item.id === id);
+    if (!id) return false;
+    if (state.foreshadowsPlanted.some((item) => item.id === id)) return true;
+    const canResonate = state.dimensionShifts > 0 || state.foreshadowsPlanted.some((item) => item.id === "legacy_echo");
+    if (canResonate) {
+      return state.foreshadowsPlanted.some(
+        (item) => !state.foreshadowsPaidOff.some((p) => p.id === item.id)
+      );
+    }
+    return false;
   }
 
   function payOffForeshadow(state, id, chapterNo) {
     if (!id) return null;
-    const found = state.foreshadowsPlanted.find((item) => item.id === id);
+    let found = state.foreshadowsPlanted.find((item) => item.id === id);
+    let resonant = false;
+    if (!found) {
+      const canResonate = state.dimensionShifts > 0 || state.foreshadowsPlanted.some((item) => item.id === "legacy_echo");
+      if (canResonate) {
+        found = state.foreshadowsPlanted.find(
+          (item) => !state.foreshadowsPaidOff.some((p) => p.id === item.id)
+        );
+        resonant = true;
+      }
+    }
     if (!found) return null;
-    if (!state.foreshadowsPaidOff.some((item) => item.id === id)) {
+    if (!state.foreshadowsPaidOff.some((item) => item.id === found.id)) {
       state.foreshadowsPaidOff.push({
         id: found.id,
-        label: found.label,
+        label: found.label + (resonant ? " (차원 공명)" : ""),
         chapterNo: chapterNo,
       });
     }
@@ -5263,13 +5621,14 @@ window.Inkbound = window.Inkbound || {};
 
   function saveAutoRun(state) {
     try {
-      if (!state || state.isDead || state.phase === "finished") return;
+      if (typeof localStorage === "undefined" || !state || state.isDead || state.phase === "finished") return;
       localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
     } catch (_) {}
   }
 
   function loadAutoRun() {
     try {
+      if (typeof localStorage === "undefined") return null;
       const raw = localStorage.getItem(AUTOSAVE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
@@ -5281,12 +5640,13 @@ window.Inkbound = window.Inkbound || {};
 
   function clearAutoRun() {
     try {
-      localStorage.removeItem(AUTOSAVE_KEY);
+      if (typeof localStorage !== "undefined") localStorage.removeItem(AUTOSAVE_KEY);
     } catch (_) {}
   }
 
   function loadLibrary() {
     try {
+      if (typeof localStorage === "undefined") return [];
       const raw = localStorage.getItem(LIBRARY_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed : [];
@@ -5300,9 +5660,13 @@ window.Inkbound = window.Inkbound || {};
     const filtered = list.filter((item) => item.id !== novelRecord.id);
     filtered.unshift(novelRecord);
     try {
-      localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 40)));
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 40)));
+      }
     } catch (_) {
-      localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 15)));
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(filtered.slice(0, 15)));
+      }
     }
     return filtered;
   }
@@ -5393,6 +5757,7 @@ window.Inkbound = window.Inkbound || {};
   ns.RELICS = RELICS;
   ns.State = {
     createRunState,
+    switchStorylineGenre,
     hasRelic,
     grantRelic,
     plantForeshadow,
@@ -5426,7 +5791,10 @@ window.Inkbound = window.Inkbound || {};
     const completedChapters = state.isDead
       ? state.chapterIndex
       : Math.min(totalChapters, state.chapterIndex);
-    const completedRatio = completedChapters / totalChapters;
+    const startOffset = state.startAct === 2 ? (state.lengthMode === "short" ? 2 : 4) : state.startAct === 3 ? (state.lengthMode === "short" ? 4 : 8) : 0;
+    const playedCount = Math.max(1, completedChapters - startOffset);
+    const neededCount = Math.max(1, totalChapters - startOffset);
+    const completedRatio = state.isDead ? completedChapters / totalChapters : Math.min(1, playedCount / neededCount);
 
     // 1. 기승전결 구조미 (25점)
     let structureScore = Math.round(completedRatio * 20);
@@ -5458,7 +5826,7 @@ window.Inkbound = window.Inkbound || {};
 
     // 4. 극적 긴장감 (15점)
     const tensionBonus = Math.round((state.stats.tension / 100) * 10);
-    const riskBonus = Math.min(5, state.highRiskCount * 1.5 + (state.stats.hp <= 6 ? 2 : 0));
+    const riskBonus = Math.min(5, state.highRiskCount * 1.5 + (state.stats.hp <= 6 ? 2 : 0) + ((state.corruption || 0) >= 60 ? 3 : 0));
     const tensionScore = clamp(tensionBonus + riskBonus, 4, 15);
 
     // 5. 주인공 활약도 (15점)
@@ -5478,9 +5846,13 @@ window.Inkbound = window.Inkbound || {};
     if (state.secretFragmentsFound > 0) {
       actionScore += Math.min(2, state.secretFragmentsFound);
     }
+    if (state.dimensionShifts > 0) {
+      actionScore += 1;
+    }
     actionScore = clamp(actionScore, 4, 15);
 
-    const totalScore = structureScore + foreshadowScore + plausibilityScore + tensionScore + actionScore;
+    const hiddenBonus = (!state.isDead && (state.corruption || 0) >= 60 ? 3 : 0) + (state.dimensionShifts > 0 ? 2 : 0);
+    const totalScore = Math.min(100, structureScore + foreshadowScore + plausibilityScore + tensionScore + actionScore + hiddenBonus);
 
     let grade = "C";
     let gradeTitle = "실험적 습작";
@@ -5526,7 +5898,17 @@ window.Inkbound = window.Inkbound || {};
     const hero = state.heroName;
     const critics = [];
 
-    if (state.isDead) {
+    if ((state.corruption || 0) >= 60 && !state.isDead) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `금기 잉크의 침식을 끝내 예술로 승화시킨 충격적인 히든 진엔딩입니다. 기존 세계의 법칙을 부수고 저자가 된 ${hero}의 서사는 압도적입니다.`,
+      });
+    } else if ((state.dimensionShifts || 0) > 0 && !state.isDead) {
+      critics.push({
+        name: "문예 비평가 한서연",
+        comment: `서로 다른 세계관(${state.dimensionShifts}회 차원 전환)의 복선을 한 줄기로 엮어 낸 대담한 크로스오버 서사입니다. 장르의 경계를 허문 수작이군요.`,
+      });
+    } else if (state.isDead) {
       critics.push({
         name: "문예 비평가 한서연",
         comment: `${hero}의 비극적인 퇴장으로 완결에는 이르지 못했으나, 꺾여 버린 여백 자체가 독자에게 짙은 잔상을 남기는 미완의 수작입니다.`,
@@ -5588,696 +5970,6 @@ window.Inkbound = window.Inkbound || {};
   ns.Evaluator = {
     evaluateRun,
   };
-})(window.Inkbound);
-
-
-// === src/modes/narrativeMode.js ===
-// 모드 3: 서사 · 복선 어드벤처 (장르별 비반복 후속 묘사 풀 & 수식어 연동)
-window.Inkbound = window.Inkbound || {};
-
-(function (ns) {
-  const FOLLOWUP_POOLS = {
-    gothic: [
-      { id: "g_f1", label: "낡은 가죽 수첩에 사건의 정황을 기록한다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "{hero}은(는) 젖은 가죽 수첩을 펼쳐 방금 목격한 단서와 저택의 기이한 연도를 잉크로 또렷이 눌러 적었다." },
-      { id: "g_f2", label: "은촛대의 불빛 아래서 거친 호흡을 고른다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "흔들리는 촛불 그림자 속에서 {hero}은(는) 차가운 빗물이 스민 외투를 여미며 묵직한 심장 박동을 가라앉혔다." },
-      { id: "g_f3", label: "벽면의 낡은 초상화 시선을 피해 그림자를 읽는다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "빛바랜 초상화의 눈동자가 등 뒤를 쫓는 듯한 착각 속에서, {hero}은(는) 벽 틈에 스민 푸른 곰팡이의 방향을 조용히 가늠했다." },
-      { id: "g_f4", label: "시계탑에서 내려오는 태엽의 진동에 귀를 기울인다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "저택의 돌바닥을 타고 미세하게 울려 퍼지는 톱니바퀴의 여진을 느끼며, {hero}은(는) 다음 갈림길의 구조를 머릿속에 그렸다." },
-      { id: "g_f5", label: "찢어진 양피지 조각으로 손의 핏기를 닦아 낸다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "{hero}은(는) 떨어져 있던 마른 천 조각으로 손등의 생채기를 감싸 매며 서늘한 밤공기를 깊게 들이마셨다." },
-      { id: "g_f6", label: "금서의 문체 속에 숨겨진 저주의 문법을 되짚는다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "기괴한 라틴어 문장의 어순을 속으로 되뇌던 {hero}은(는) 이 저택의 모든 비극이 누군가의 의도된 각본임을 직감했다." },
-      { id: "g_f7", label: "차가운 대리석 기둥에 기대어 시야를 확보한다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "안개가 잠시 걷히는 틈을 타 기둥 뒤에 몸을 숨긴 {hero}은(는) 삐걱거리던 관절과 지친 발걸음을 추슬렀다." },
-      { id: "g_f8", label: "회중시계 소리가 끊긴 적막의 무게를 곱씹는다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "시간마저 얼어붙은 듯한 대저택의 정적 속에서 {hero}은(는) 흔들리던 마음을 단단히 다잡고 다음 문턱을 바라보았다." },
-    ],
-    cyberpunk: [
-      { id: "c_f1", label: "안구 HUD에 방금 확보한 암호 로그를 백업한다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "{hero}는 시야 우측의 암호화 파티션에 방금 탈취한 패킷과 용의자의 생체 신호를 압축 저장했다." },
-      { id: "c_f2", label: "구형 티타늄 의체의 과열된 서보를 식힌다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "산성비에 김이 피어오르는 의체 관절을 꺾어 정렬한 {hero}는 임시 안정제를 들이켜며 통증을 가라앉혔다." },
-      { id: "c_f3", label: "네온 간판의 주파수 노이즈에서 드론 경로를 역산한다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "지직거리는 홀로그램 광고판의 전파 간섭을 훑어보던 {hero}는 기업 감시망의 사각지대가 어디인지 단번에 파악했다." },
-      { id: "c_f4", label: "뒷골목 빗물 웅덩이에 비친 추적자의 그림자를 살핀다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "기름띠가 뜬 빗물 웅덩이 너머를 주시하며 잠시 숨을 죽인 {hero}는 찢어진 방수 코트의 지퍼를 끝까지 끌어올렸다." },
-      { id: "c_f5", label: "기억 칩의 파손된 섹터를 수동으로 복구한다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "낡은 디코더 케이블을 손목 단자에 꽂은 {hero}는 끊겨 있던 기억의 타임라인을 하나씩 이어 맞추며 냉소를 지었다." },
-      { id: "c_f6", label: "비상용 나노 패치로 스친 상처를 지혈한다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "목덜미를 타고 흐르던 피를 나노 지혈 패치로 눌러 막은 {hero}는 무너진 호흡을 전술 리듬으로 되돌렸다." },
-      { id: "c_f7", label: "기업 타워의 전력 배분도를 머릿속에 재구성한다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "고압 송전선이 뻗어 나간 방향을 올려다본 {hero}는 상층부 보안 코어가 얼마나 많은 전력을 삼키고 있는지 계산해 냈다." },
-      { id: "c_f8", label: "인공 심박수를 안정 모드로 전환하고 전방을 주시한다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "과부하 경고가 깜빡이던 심박 모니터를 수동으로 낮춘 {hero}는 빗속 너머 다음 구역의 그림자를 응시했다." },
-    ],
-    murim: [
-      { id: "m_f1", label: "단전의 진기를 한 바퀴 돌려 내력을 정돈한다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "{hero}은(는) 발걸음을 늦추지 않은 채 천천히 호홉을 내리눌러 흩어졌던 단전의 진기를 고요히 수습했다." },
-      { id: "m_f2", label: "적의 초식과 음모의 맥락을 마음속에 새긴다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "방금 마주친 무공의 결을 손끝으로 허공에 짚어 본 {hero}은(는) 배후 세력의 진정한 목적을 한 꺼풀 더 꿰뚫어 보았다." },
-      { id: "m_f3", label: "부러진 검자루의 묵직한 감촉을 다시 쥐어 본다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "차갑게 식어 있던 칼자루를 고쳐 잡은 {hero}의 뇌리에 선대 사부님이 남기신 검결 한 구절이 섬광처럼 떠올랐다." },
-      { id: "m_f4", label: "금창약을 꺼내 스친 상처를 단단히 동여맨다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "품속 작은 옥병에서 금창약을 덜어 상처에 바른 {hero}은(는) 찢어진 소매를 찢어 지혈하며 날카로운 시선을 거두지 않았다." },
-      { id: "m_f5", label: "바람에 실려 오는 피비린내와 독향을 분별한다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "짙은 밤안개 사이로 희미하게 섞인 매화 독향의 출처를 짚어 낸 {hero}은(는) 다가올 매복의 방향을 미리 간파했다." },
-      { id: "m_f6", label: "문파의 청명 심법으로 흐트러진 심마를 잠재운다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "눈을 감고 청명 심법의 구결을 세 번 읊조리자, 핏빛 분노로 흔들리던 마음의 수면이 유리처럼 고요해졌다." },
-      { id: "m_f7", label: "강호 밀서의 행간에 숨겨진 암호를 되짚는다 (영감 +1)", inkDelta: 1, hpDelta: 0, line: "글자 사이사이에 찍힌 미세한 먹물 자국을 떠올린 {hero}은(는) 이 거대한 피바람의 진원지가 어디인지 확신했다." },
-      { id: "m_f8", label: "어깨의 긴장을 풀고 무영 보법의 태세를 갖춘다 (체력 +1)", inkDelta: 0, hpDelta: 1, line: "어깨에 들어갔던 힘을 빼고 발끝에 가벼운 신법을 실은 {hero}은(는) 다음 관문을 향해 구름처럼 발을 떼었다." },
-    ],
-  };
-
-  function pickFollowups(state) {
-    const gid = state.genreId || "gothic";
-    const pool = FOLLOWUP_POOLS[gid] || FOLLOWUP_POOLS.gothic;
-    const mem = state.storyMemory || (state.storyMemory = { usedFollowups: [], usedBattleLines: [] });
-    const used = mem.usedFollowups || [];
-
-    let unused = pool.filter((item) => !used.includes(item.id));
-    if (unused.length < 2) {
-      mem.usedFollowups = [];
-      unused = pool.slice();
-    }
-
-    const inkChoice = unused.find((x) => x.inkDelta > 0) || unused[0];
-    const hpChoice = unused.find((x) => x.id !== inkChoice.id && x.hpDelta > 0) || unused.find((x) => x.id !== inkChoice.id) || unused[1];
-    return [inkChoice, hpChoice].filter(Boolean);
-  }
-
-  function render(container, state, card, onComplete) {
-    const cfg = card.narrativeConfig || { prompt: "", choices: [] };
-    const chNo = state.currentChapterNo || state.chapterIndex + 1;
-    const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
-
-    let stageStep = 1;
-    let pendingResult = null;
-
-    function drawStep1() {
-      container.innerHTML = "";
-
-      const heading = document.createElement("h3");
-      heading.className = "stage-heading";
-      heading.textContent = `서사 분기 · ${card.title}`;
-      container.appendChild(heading);
-
-      if (activeTwist) {
-        const twBanner = document.createElement("div");
-        twBanner.style.cssText = "font-size:0.82rem;color:#FBE4AD;background:rgba(198,156,71,0.14);border:1px solid var(--gold-nib);padding:7px 10px;border-radius:6px;margin-bottom:10px;";
-        twBanner.textContent = `조립 문장 효과 활성: ${activeTwist.name} (${activeTwist.effectDesc})`;
-        container.appendChild(twBanner);
-      }
-
-      const promptEl = document.createElement("p");
-      promptEl.className = "stage-sub";
-      promptEl.textContent = ns.ProseStitcher.applyTokens(cfg.prompt, state.heroName);
-      container.appendChild(promptEl);
-
-      const list = document.createElement("div");
-      list.className = "choice-list";
-
-      (cfg.choices || []).forEach((choice) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-
-        const reqId = choice.requireForeshadowId;
-        const hasReq = !reqId || ns.State.hasForeshadow(state, reqId);
-        if (reqId && hasReq) {
-          btn.classList.add("payoff-choice");
-        }
-        if (!hasReq) {
-          btn.disabled = true;
-        }
-
-        const titleSpan = document.createElement("strong");
-        titleSpan.textContent = ns.ProseStitcher.applyTokens(choice.label, state.heroName);
-        btn.appendChild(titleSpan);
-
-        const metaParts = [];
-        if (reqId) {
-          if (hasReq) {
-            metaParts.push("★ 보유한 복선 회수 가능 (보너스 점수 및 영감 +1)");
-          } else {
-            metaParts.push("🔒 잠김: 이전 장에서 관련 복선을 심지 않았습니다");
-          }
-        }
-        if (choice.giveForeshadow && choice.giveForeshadow.label) {
-          metaParts.push(`복선 획득: ${choice.giveForeshadow.label}`);
-        }
-        if (choice.statCheck === "prowess") {
-          metaParts.push(`기백(${state.stats.prowess}) 참고`);
-        } else if (choice.statCheck === "wit") {
-          metaParts.push(`지략(${state.stats.wit}) 참고`);
-        }
-        if (choice.hpDelta) {
-          const effHp = activeTwist && activeTwist.id === "mist_veil" && choice.hpDelta < 0 ? 0 : choice.hpDelta;
-          metaParts.push(`체력 ${effHp > 0 ? "+" + effHp : effHp}${effHp !== choice.hpDelta ? " (은신 방어!)" : ""}`);
-        }
-        if (choice.inkDelta) {
-          metaParts.push(`영감 ${choice.inkDelta > 0 ? "+" + choice.inkDelta : choice.inkDelta}`);
-        }
-
-        if (metaParts.length > 0) {
-          const metaSpan = document.createElement("span");
-          metaSpan.className = "choice-meta";
-          metaSpan.textContent = metaParts.join(" · ");
-          btn.appendChild(metaSpan);
-        }
-
-        btn.addEventListener("click", () => {
-          let hpDelta = Number(choice.hpDelta || 0);
-          let inkDelta = Number(choice.inkDelta || 0);
-          let badge = null;
-          let isPayoff = false;
-          let twistNote = "";
-
-          if (activeTwist && activeTwist.id === "mist_veil" && hpDelta < 0) {
-            hpDelta = 0;
-            twistNote += " 은신 장막에 몸을 숨긴 덕분에 위험한 반격을 고스란히 흘려보냈다.";
-          }
-          if (activeTwist && activeTwist.id === "trap_blast" && choice.statCheck === "prowess") {
-            inkDelta += 1;
-            twistNote += " 미리 심어 둔 기폭 장치가 절묘하게 터지며 완벽한 우위를 점했다.";
-          }
-          if (activeTwist && activeTwist.id === "calm_breath" && choice.statCheck === "wit") {
-            inkDelta += 1;
-            twistNote += " 차분한 호흡으로 가다듬은 통찰이 단서의 핵심을 정확히 짚어 냈다.";
-          }
-
-          if (reqId && hasReq) {
-            const paid = ns.State.payOffForeshadow(state, reqId, chNo);
-            inkDelta += 1;
-            if (ns.State.hasRelic(state, "case_notebook")) {
-              hpDelta += 2;
-              inkDelta += 1;
-            }
-            isPayoff = true;
-            badge = paid ? `복선 회수: ${paid.label}` : "복선 회수";
-          } else if (choice.giveForeshadow && choice.giveForeshadow.id) {
-            const planted = ns.State.plantForeshadow(state, choice.giveForeshadow, chNo);
-            if (planted) {
-              badge = `복선 심기: ${choice.giveForeshadow.label}`;
-            }
-          }
-
-          let extraNote = "";
-          if (choice.statCheck === "prowess" || choice.statCheck === "wit") {
-            const statVal = state.stats[choice.statCheck] || 0;
-            if (statVal >= 3) {
-              if (hpDelta < 0) hpDelta += 1;
-              else inkDelta += 1;
-              extraNote = ` 특출난 ${choice.statCheck === "prowess" ? "기백" : "지략"} 덕분에 한결 유리하게 국면을 넘겼다.`;
-            }
-          }
-
-          ns.State.applyStatDelta(state, hpDelta, inkDelta);
-          pendingResult = {
-            prose: (choice.outcomeProse || "") + twistNote + extraNote,
-            badge,
-            isPayoff,
-            tone: isPayoff ? "payoff" : (hpDelta < 0 ? "wound" : "triumph"),
-          };
-
-          if (state.isDead) {
-            onComplete(pendingResult);
-            return;
-          }
-
-          stageStep = 2;
-          drawStep2();
-        });
-
-        list.appendChild(btn);
-      });
-
-      container.appendChild(list);
-    }
-
-    function drawStep2() {
-      container.innerHTML = "";
-
-      const heading = document.createElement("h3");
-      heading.className = "stage-heading";
-      heading.textContent = `장면 갈무리 · ${card.title}`;
-      container.appendChild(heading);
-
-      const preview = document.createElement("div");
-      preview.className = "tactical-box";
-      preview.style.marginBottom = "14px";
-      preview.innerHTML = `
-        <div style="font-size:0.8rem;color:var(--gold-nib);margin-bottom:6px;">방금 확정된 전개</div>
-        <div style="font-size:0.93rem;line-height:1.7;color:var(--paper-sheet);">${ns.ProseStitcher.applyTokens(pendingResult.prose, state.heroName)}</div>
-      `;
-      container.appendChild(preview);
-
-      const sub = document.createElement("p");
-      sub.className = "stage-sub";
-      sub.textContent = "다음 장소로 이동하기 전, 장면의 끝을 어떻게 갈무리할지 고르세요.";
-      container.appendChild(sub);
-
-      const followups = pickFollowups(state);
-      const list = document.createElement("div");
-      list.className = "choice-list";
-
-      followups.forEach((ref) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.innerHTML = `<strong>${ref.label}</strong><span class="choice-meta">${ns.ProseStitcher.applyTokens(ref.line, state.heroName)}</span>`;
-        btn.addEventListener("click", () => {
-          const mem = state.storyMemory || (state.storyMemory = { usedFollowups: [], usedBattleLines: [] });
-          mem.usedFollowups = mem.usedFollowups || [];
-          mem.usedFollowups.push(ref.id);
-
-          ns.State.applyStatDelta(state, ref.hpDelta, ref.inkDelta);
-          onComplete({
-            prose: pendingResult.prose + " " + ref.line,
-            badge: pendingResult.badge,
-            isPayoff: pendingResult.isPayoff,
-            tone: pendingResult.tone,
-          });
-        });
-        list.appendChild(btn);
-      });
-
-      container.appendChild(list);
-    }
-
-    if (stageStep === 1) drawStep1();
-    else drawStep2();
-  }
-
-  ns.NarrativeMode = { render };
-})(window.Inkbound);
-
-
-// === src/modes/tacticalMode.js ===
-// 모드 1: 다합 전술 공방전 (적 예고 행동 + 장르별 비반복 전투 묘사 + 문장 수식어 기믹)
-window.Inkbound = window.Inkbound || {};
-
-(function (ns) {
-  function roll2d6() {
-    return [Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 1];
-  }
-
-  const BATTLE_LINES = {
-    gothic: {
-      crit: [
-        "{hero}의 날 선 판단이 적의 약점을 정확히 파고들자, 그림자의 핵이 크게 갈라지며 굉음을 냈다.",
-        "은촛대의 그림자를 비껴간 {hero}의 일격이 적의 빈틈을 꿰뚫어 전세를 단숨에 뒤흔들었다.",
-        "차가운 살기가 교차하는 찰나, {hero}은(는) 반 박자 빠른 역습으로 적의 기세를 거칠게 꺾어 놓았다.",
-      ],
-      hit: [
-        "축축한 석조 바닥을 박찬 {hero}은(는) 적의 공세를 흘려보내며 묵직한 유효타를 안겼다.",
-        "촛불이 일렁이는 어둠 속에서 {hero}의 단검이 적의 측면을 예리하게 스치고 지나갔다.",
-        "끈질기게 파고드는 압박을 버텨 낸 {hero}은(는) 침착한 반격으로 균형을 되찾았다.",
-      ],
-      hurt: [
-        "저주받은 냉기가 실린 역습이 {hero}의 외투를 찢고 파고들며 붉은 상흔을 남겼다.",
-        "어둠 속에서 뻗어 나온 일격에 어깨가 저릿했으나, {hero}은(는) 끝내 무릎을 꿇지 않았다.",
-      ],
-    },
-    cyberpunk: {
-      crit: [
-        "{hero}의 신경 가속이 한계치에 달하며 적의 장갑 이음새를 정확히 가격해 전류를 폭주시켰다.",
-        "산성비 사이로 번쩍인 {hero}의 치명적 카운터가 적의 센서 모듈을 단번에 박살 냈다.",
-        "적의 기동 궤적을 미리 읽어 낸 {hero}가 빈틈을 꿰뚫자 붉은 스파크가 사방으로 튀었다.",
-      ],
-      hit: [
-        "의체 관절이 굉음을 내는 접전 끝에 {hero}가 유효한 타격을 꽂아 넣어 적을 밀어냈다.",
-        "네온 불빛이 흔들리는 빗속에서 {hero}의 정확한 파고듦이 적의 방어 태세를 무너뜨렸다.",
-        "교란 신호를 섞어 파고든 {hero}가 적의 동력선을 스치며 확실한 우위를 잡았다.",
-      ],
-      hurt: [
-        "고출력 충격파가 {hero}의 외피를 강타하며 경고음이 시야를 붉게 물들였다.",
-        "거친 반격에 의체 팔이 삐걱거리며 피가 튀었으나, {hero}는 즉각 자세를 고쳐 잡았다.",
-      ],
-    },
-    murim: {
-      crit: [
-        "{hero}의 검끝에서 터져 나온 매서운 검기가 적의 초식을 정면으로 꺾고 호신강기를 찢어발겼다.",
-        "달빛을 가르는 듯한 절묘한 신법으로 사각에 파고든 {hero}의 일검이 적의 맥을 정확히 찔렀다.",
-        "천둥 같은 기합과 함께 몰아친 {hero}의 연격에 적의 보법이 완전히 무너져 내렸다.",
-      ],
-      hit: [
-        "검풍이 부딪치는 치열한 공방 속에서 {hero}은(는) 빈틈없는 초식으로 적의 기세를 한 꺼풀 꺾었다.",
-        "물 흐르듯 흘려낸 막기 끝에 {hero}의 날카로운 찌르기가 적의 소매를 깊게 갈랐다.",
-        "내공을 실은 묵직한 반격이 적의 수비를 밀어붙이며 주도권을 되찾아 왔다.",
-      ],
-      hurt: [
-        "사나운 마기가 실린 역습이 {hero}의 어깨를 스치며 옷자락을 붉게 적셨다.",
-        "강력한 경력에 밀려 한 걸음 물러섰으나, {hero}의 시선은 더욱 서늘하게 빛났다.",
-      ],
-    },
-  };
-
-  function pickBattleLine(state, kind) {
-    const gid = state.genreId || "gothic";
-    const pool = (BATTLE_LINES[gid] && BATTLE_LINES[gid][kind]) || BATTLE_LINES.gothic[kind];
-    const mem = state.storyMemory || (state.storyMemory = { usedFollowups: [], usedBattleLines: [] });
-    mem.usedBattleLines = mem.usedBattleLines || [];
-    let avail = pool.filter((_, idx) => !mem.usedBattleLines.includes(`${gid}_${kind}_${idx}`));
-    if (avail.length === 0) {
-      avail = pool;
-    }
-    const chosen = avail[Math.floor(Math.random() * avail.length)];
-    const chosenIdx = pool.indexOf(chosen);
-    mem.usedBattleLines.push(`${gid}_${kind}_${chosenIdx}`);
-    return chosen;
-  }
-
-  const INTENTS = [
-    {
-      id: "fierce",
-      label: "🔥 맹공 예고",
-      desc: "적이 거칠게 돌진합니다. 실패 시 피해 +1, 대신 공세적 돌파 성공 시 적 기세 -2!",
-      targetDelta: 0,
-      failDmgDelta: 1,
-    },
-    {
-      id: "guard",
-      label: "🛡️ 철벽 수비",
-      desc: "적이 방어 자세를 굳힙니다. 정면 목표치 +1, 대신 '지략(wit)'으로 우회 간파 가능!",
-      targetDelta: 1,
-      failDmgDelta: 0,
-    },
-    {
-      id: "exposed",
-      label: "⚡ 빈틈 노출",
-      desc: "적의 호흡이 흐트러졌습니다. 목표치 -1 완화 (절호의 공격 기회!)",
-      targetDelta: -1,
-      failDmgDelta: 0,
-    },
-  ];
-
-  function render(container, state, card, onComplete) {
-    const cfg = card.tacticalConfig || {};
-    const chNo = state.currentChapterNo || state.chapterIndex + 1;
-    const isBoss = [4, 8, 11, 12].includes(chNo);
-    const maxPoise = isBoss ? 3 : 2;
-    let enemyPoise = maxPoise;
-
-    const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
-    const twistId = activeTwist ? activeTwist.id : "";
-
-    const defaultStatKey = cfg.statUsed === "wit" ? "wit" : "prowess";
-    const relicBonus = ns.State.hasRelic(state, "gold_nib") ? 1 : 0;
-
-    let selectedStance = "standard";
-    let roundNo = 1;
-    let awaitingFailResolution = false;
-    let lastRoll = null;
-    let foreshadowStrikeUsed = false;
-    let battleRewriteUsed = false;
-    let tookDamageInBattle = false;
-    let greatHits = 0;
-    const roundLogs = [];
-    const proseFragments = [];
-
-    // 문장 조립 수식어: trap_blast 선제 기폭!
-    if (twistId === "trap_blast") {
-      enemyPoise = Math.max(1, enemyPoise - 1);
-      roundLogs.push(`💥 [${activeTwist.name}] 선제 기폭 적중! 전투 시작과 동시에 적 기세 -1!`);
-      proseFragments.push(`교전이 열리자마자 미리 준비해 둔 기폭 장치가 터져 나오며 적의 기세를 시작부터 크게 꺾어 놓았다.`);
-    }
-
-    function getCurrentIntent() {
-      const idx = (roundNo + chNo) % INTENTS.length;
-      return INTENTS[idx];
-    }
-
-    function getStanceMod() {
-      if (selectedStance === "aggressive") return 1;
-      if (selectedStance === "cautious") return -1;
-      return 0;
-    }
-
-    function getEffectiveStat(intent) {
-      if (intent.id === "guard" && selectedStance === "cautious") {
-        // 철벽 수비 + 신중한 우회는 지략 판정으로 간파 가능
-        return { key: "wit", label: "지략(간파)", val: (state.stats.wit || 2) + 1 };
-      }
-      const val = state.stats[defaultStatKey] || 2;
-      return {
-        key: defaultStatKey,
-        label: defaultStatKey === "wit" ? "지략" : "기백",
-        val: val,
-      };
-    }
-
-    function getEffectiveTarget(intent) {
-      let t = Number(cfg.targetScore || 9) + intent.targetDelta;
-      if (twistId === "clue_echo" && state.foreshadowsPlanted.length === 0) t -= 1;
-      if (twistId === "dire_ambush") t += 1;
-      return Math.max(6, t);
-    }
-
-    function getTwistRollBonus(statKey) {
-      let b = 0;
-      if (twistId === "blood_focus") b += 2;
-      if (twistId === "calm_breath" && statKey === "wit") b += 1;
-      return b;
-    }
-
-    function computeDamage(intent) {
-      let baseDmg = Number(cfg.damageOnFail || 3) + (intent ? intent.failDmgDelta : 0);
-      if (selectedStance === "aggressive") baseDmg += 2;
-      if (selectedStance === "cautious") baseDmg = Math.max(1, Math.ceil(baseDmg / 2));
-      if (twistId === "mist_veil") baseDmg = Math.max(1, baseDmg - 2);
-      return baseDmg;
-    }
-
-    function finishCombat(outcomeType) {
-      if (outcomeType === "great") {
-        state.tacticalStats.wins += 1;
-        state.tacticalStats.greats += 1;
-        ns.State.applyStatDelta(state, 0, 1);
-      } else if (outcomeType === "win" || outcomeType === "rewrite") {
-        state.tacticalStats.wins += 1;
-      }
-
-      let endingProse = cfg.successProse || "";
-      let badge = isBoss ? "강적 제압" : "전술 돌파";
-      let tone = "triumph";
-
-      if (outcomeType === "great") {
-        endingProse = cfg.greatProse || cfg.successProse;
-        badge = "완벽한 제압 (영감 +1)";
-      } else if (outcomeType === "rewrite") {
-        endingProse = cfg.rewriteProse || cfg.successProse;
-        badge = "잉크 개입 · 전세 역전";
-        tone = "rewrite";
-      } else if (outcomeType === "dead") {
-        endingProse = cfg.failProse || "";
-        badge = "치명상";
-        tone = "wound";
-      } else if (tookDamageInBattle) {
-        tone = "wound";
-      }
-
-      const combined = proseFragments.length > 0
-        ? proseFragments.join(" ") + " " + endingProse
-        : endingProse;
-
-      onComplete({
-        prose: combined,
-        badge,
-        isPayoff: false,
-        tone,
-      });
-    }
-
-    function draw() {
-      container.innerHTML = "";
-      const intent = getCurrentIntent();
-      const effStat = getEffectiveStat(intent);
-      const targetScore = getEffectiveTarget(intent);
-      const twistRollBonus = getTwistRollBonus(effStat.key);
-
-      const heading = document.createElement("h3");
-      heading.className = "stage-heading";
-      heading.textContent = `${isBoss ? "결전 · " : "전술 공방 · "}${cfg.enemyName || card.title}`;
-      container.appendChild(heading);
-
-      const desc = document.createElement("p");
-      desc.className = "stage-sub";
-      desc.textContent = ns.ProseStitcher.applyTokens(cfg.threatDesc || "", state.heroName);
-      container.appendChild(desc);
-
-      const box = document.createElement("div");
-      box.className = "tactical-box";
-
-      // 적 예고 행동 배너
-      const intentBar = document.createElement("div");
-      intentBar.style.cssText = "background:rgba(166,58,58,0.18);border:1px solid #A63A3A;padding:8px 12px;border-radius:6px;margin-bottom:12px;font-size:0.85rem;";
-      intentBar.innerHTML = `<strong>${intent.label}</strong> — ${intent.desc}`;
-      box.appendChild(intentBar);
-
-      const poiseDots = Array.from({ length: maxPoise }, (_, i) =>
-        i < enemyPoise ? "◆" : "◇"
-      ).join(" ");
-      const headerRow = document.createElement("div");
-      headerRow.style.cssText = "display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:0.9rem;";
-      headerRow.innerHTML = `
-        <span>적 기세: <strong style="color:#F28B82;letter-spacing:3px;">${poiseDots}</strong> (${enemyPoise}/${maxPoise})</span>
-        <span>${roundNo}합 · <strong>${effStat.label} (+${effStat.val})</strong>${relicBonus + twistRollBonus ? ` · 추가 +${relicBonus + twistRollBonus}` : ""} · 목표 <strong>${targetScore}</strong></span>
-      `;
-      box.appendChild(headerRow);
-
-      const stanceGrid = document.createElement("div");
-      stanceGrid.className = "stance-grid";
-      const stances = [
-        { id: "aggressive", title: "공세적 돌파", sub: intent.id === "fierce" ? "판정 +1 · 성공 시 기세 -2!" : "판정 +1 · 실패 시 피해 +2" },
-        { id: "standard", title: "정석 대응", sub: "판정 +0 · 기본 피해" },
-        { id: "cautious", title: "신중한 우회", sub: intent.id === "guard" ? "지략(+1) 우회! · 피해 절반" : "판정 -1 · 실패 시 피해 절반" },
-      ];
-      stances.forEach((st) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "preset-btn" + (selectedStance === st.id ? " selected" : "");
-        b.disabled = awaitingFailResolution;
-        b.innerHTML = `<div class="preset-name">${st.title}</div><div class="preset-desc">${st.sub}</div>`;
-        b.addEventListener("click", () => {
-          selectedStance = st.id;
-          draw();
-        });
-        stanceGrid.appendChild(b);
-      });
-      box.appendChild(stanceGrid);
-
-      const diceStage = document.createElement("div");
-      diceStage.className = "dice-stage";
-
-      if (!awaitingFailResolution) {
-        const msg = roundLogs.length > 0
-          ? roundLogs[roundLogs.length - 1]
-          : "적의 예고를 보고 태세를 골라 다음 합을 겨루세요.";
-        diceStage.innerHTML = `<div class="dice-readout" style="font-size:0.96rem;">${msg}</div>`;
-
-        const btns = document.createElement("div");
-        btns.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
-
-        const rollBtn = document.createElement("button");
-        rollBtn.type = "button";
-        rollBtn.className = "btn btn-primary";
-        rollBtn.textContent = `${roundNo}합 주사위 굴리기 (2d6)`;
-        rollBtn.addEventListener("click", () => {
-          state.tacticalStats.attempts += 1;
-          if (selectedStance === "aggressive") state.highRiskCount += 1;
-          const [d1, d2] = roll2d6();
-          const mod = getStanceMod();
-          const total = d1 + d2 + effStat.val + mod + relicBonus + twistRollBonus;
-          lastRoll = { d1, d2, mod, total, statLabel: effStat.label, statVal: effStat.val, extra: relicBonus + twistRollBonus, target: targetScore };
-
-          const isCrit = total >= targetScore + 3 || (intent.id === "fierce" && selectedStance === "aggressive" && total >= targetScore);
-          if (isCrit) {
-            greatHits += 1;
-            enemyPoise = Math.max(0, enemyPoise - 2);
-            roundLogs.push(`[${d1}+${d2}+보정=${total}] 결정타! 적 기세 -2`);
-            proseFragments.push(pickBattleLine(state, "crit"));
-            if (enemyPoise <= 0) {
-              finishCombat(battleRewriteUsed ? "rewrite" : "great");
-              return;
-            }
-            roundNo += 1;
-            draw();
-          } else if (total >= targetScore) {
-            enemyPoise = Math.max(0, enemyPoise - 1);
-            roundLogs.push(`[${d1}+${d2}+보정=${total}] 유효타! 적 기세 -1`);
-            proseFragments.push(pickBattleLine(state, "hit"));
-            if (enemyPoise <= 0) {
-              finishCombat(battleRewriteUsed ? "rewrite" : (greatHits > 0 ? "great" : "win"));
-              return;
-            }
-            roundNo += 1;
-            draw();
-          } else {
-            awaitingFailResolution = true;
-            draw();
-          }
-        });
-        btns.appendChild(rollBtn);
-
-        if (!foreshadowStrikeUsed && state.foreshadowsPlanted.length > 0) {
-          const fp = state.foreshadowsPlanted[state.foreshadowsPlanted.length - 1];
-          const fpBtn = document.createElement("button");
-          fpBtn.type = "button";
-          fpBtn.className = "btn btn-sm";
-          fpBtn.style.borderColor = "#459D8F";
-          fpBtn.textContent = `★ 복선 인용 일격 (${fp.label})`;
-          fpBtn.addEventListener("click", () => {
-            foreshadowStrikeUsed = true;
-            enemyPoise = Math.max(0, enemyPoise - 1);
-            roundLogs.push(`★ '${fp.label}'의 통찰로 적 기세 -1!`);
-            proseFragments.push(`결정적인 순간 {hero}의 뇌리를 스친 '${fp.label}'의 단서가 적의 허점을 폭로했고, 날 선 일격이 정확히 꽂혔다.`);
-            if (enemyPoise <= 0) {
-              finishCombat(battleRewriteUsed ? "rewrite" : "win");
-              return;
-            }
-            roundNo += 1;
-            draw();
-          });
-          btns.appendChild(fpBtn);
-        }
-
-        diceStage.appendChild(btns);
-      } else {
-        const dmg = computeDamage(intent);
-        const modText = lastRoll.mod === 0 ? "" : (lastRoll.mod > 0 ? `+${lastRoll.mod}` : `${lastRoll.mod}`);
-        const extraText = lastRoll.extra ? `+추가${lastRoll.extra}` : "";
-        const readout = document.createElement("div");
-        readout.innerHTML = `
-          <div class="dice-readout">[${lastRoll.d1}] + [${lastRoll.d2}] + ${lastRoll.statLabel} ${lastRoll.statVal}${modText}${extraText} = <strong>${lastRoll.total}</strong> (목표 ${lastRoll.target})</div>
-          <div style="font-size:0.86rem;color:#F9C6C6;margin-top:4px;">위기! 그대로 맞으면 체력 -${dmg} 피해를 입습니다.</div>
-        `;
-        diceStage.appendChild(readout);
-
-        const actions = document.createElement("div");
-        actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
-
-        if (state.stats.ink > 0) {
-          const rewriteBtn = document.createElement("button");
-          rewriteBtn.type = "button";
-          rewriteBtn.className = "btn btn-primary";
-          rewriteBtn.textContent = "✒ 잉크로 문장 고쳐쓰기 (영감 -1 · 피해 무효 & 반격)";
-          rewriteBtn.addEventListener("click", () => {
-            state.rewritesUsed += 1;
-            battleRewriteUsed = true;
-            ns.State.applyStatDelta(state, 0, -1);
-            enemyPoise = Math.max(0, enemyPoise - 1);
-            awaitingFailResolution = false;
-            roundLogs.push("✒ 문장을 고쳐 써 위기를 무효화하고 역습! 적 기세 -1");
-            proseFragments.push(`위기의 찰나 만년필이 허공에 덧그린 문장이 현실의 궤적을 비틀어 {hero}에게 반격의 기회를 열어 주었다.`);
-            if (enemyPoise <= 0) {
-              finishCombat("rewrite");
-              return;
-            }
-            roundNo += 1;
-            draw();
-          });
-          actions.appendChild(rewriteBtn);
-        }
-
-        const acceptBtn = document.createElement("button");
-        acceptBtn.type = "button";
-        acceptBtn.className = "btn btn-danger";
-        acceptBtn.textContent = `상처를 감수하고 버틴다 (체력 -${dmg})`;
-        acceptBtn.addEventListener("click", () => {
-          tookDamageInBattle = true;
-          ns.State.applyStatDelta(state, -dmg, 0);
-          awaitingFailResolution = false;
-          roundLogs.push(`체력 -${dmg} 피격! 고통을 삼키며 다시 자세를 잡았다.`);
-          proseFragments.push(pickBattleLine(state, "hurt"));
-          if (state.isDead) {
-            finishCombat("dead");
-            return;
-          }
-          roundNo += 1;
-          draw();
-        });
-        actions.appendChild(acceptBtn);
-
-        diceStage.appendChild(actions);
-      }
-
-      box.appendChild(diceStage);
-
-      if (roundLogs.length > 0) {
-        const logDiv = document.createElement("div");
-        logDiv.style.cssText = "font-size:0.82rem;color:#9FB0C4;border-top:1px solid #2F4057;padding-top:10px;";
-        logDiv.innerHTML = roundLogs.map((l, idx) => `<div>${idx + 1}. ${l}</div>`).join("");
-        box.appendChild(logDiv);
-      }
-
-      container.appendChild(box);
-    }
-
-    draw();
-  }
-
-  ns.TacticalMode = { render };
 })(window.Inkbound);
 
 
@@ -7026,6 +6718,1856 @@ window.Inkbound = window.Inkbound || {};
 })(window.Inkbound);
 
 
+// === src/modes/minigameSuite.js ===
+// 7종 실전 미니게임 스위트 (미로찾기, 선로퍼즐, 기억짝맞추기, 운명뽑기, 일섬타이밍, 탄막회피, 삼중자물쇠)
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function hasPerk(id) {
+    return Boolean(ns.Meta && ns.Meta.hasPerk(id));
+  }
+
+  // 실패 시 '잉크로 문장 고쳐쓰기' / '동료 원호' 공통 처리
+  function presentOutcome(container, state, result, onDone) {
+    // 1) 동행 페르소나 원호 (장당 1회 실패 방어)
+    if (result.tier === "fail" && state.companionName && !state._companionRescuedThisChapter) {
+      state._companionRescuedThisChapter = true;
+      const comp = ns.Meta ? ns.Meta.getCompanion(state.genreId) : { name: state.companionName, rescueNote: "동료가 위기를 막아냈다." };
+      result.tier = "clear";
+      result.rescuedByCompanion = true;
+      result.note = (result.note ? result.note + " " : "") + comp.rescueNote;
+    }
+
+    if (result.tier !== "fail" || state.stats.ink <= 0) {
+      onDone(result);
+      return;
+    }
+
+    // 실패했지만 잉크(영감)가 남아 있을 때 문장 고쳐쓰기 제안
+    container.innerHTML = `
+      <div class="tactical-box" style="text-align:center;padding:24px;">
+        <div style="font-size:1.15rem;font-weight:700;color:#F28B82;margin-bottom:8px;">위기! 도전에 실패했습니다</div>
+        <p class="stage-sub" style="margin-bottom:16px;">${result.summary || "적의 함정과 압박에 밀려 상처를 입을 위기입니다."}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+          <button type="button" class="btn btn-primary" id="mg-rewrite-btn">✒ 잉크로 문장 고쳐쓰기 (영감 -1 · 성공으로 역전!)</button>
+          <button type="button" class="btn btn-danger" id="mg-accept-fail-btn">상처를 감수하고 계속 진행 (체력 -2)</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("mg-rewrite-btn").addEventListener("click", () => {
+      state.rewritesUsed = (state.rewritesUsed || 0) + 1;
+      ns.State.applyStatDelta(state, 0, -1);
+      result.tier = "rewrite";
+      onDone(result);
+    });
+    document.getElementById("mg-accept-fail-btn").addEventListener("click", () => {
+      onDone(result);
+    });
+  }
+
+  // 1. 미로찾기 (maze_escape) — 11x9 DFS 랜덤 미로 + 안개 시야 + 열쇠 + 순찰 파수꾼
+  function generateDfsMaze(cols, rows) {
+    const grid = Array.from({ length: rows }, () => Array(cols).fill(1));
+    function carve(r, c) {
+      grid[r][c] = 0;
+      const dirs = [[0, 2], [0, -2], [2, 0], [-2, 0]];
+      for (let i = dirs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = dirs[i]; dirs[i] = dirs[j]; dirs[j] = t;
+      }
+      for (let i = 0; i < dirs.length; i++) {
+        const nr = r + dirs[i][0];
+        const nc = c + dirs[i][1];
+        if (nr > 0 && nr < rows - 1 && nc > 0 && nc < cols - 1 && grid[nr][nc] === 1) {
+          grid[r + dirs[i][0] / 2][c + dirs[i][1] / 2] = 0;
+          carve(nr, nc);
+        }
+      }
+    }
+    carve(1, 1);
+    // 약간의 우회 통로 2곳 열어 답답함 완화
+    for (let k = 0; k < 2; k++) {
+      const rr = 2 + Math.floor(Math.random() * (rows - 4));
+      const cc = 2 + Math.floor(Math.random() * (cols - 4));
+      if ((rr + cc) % 2 === 1) grid[rr][cc] = 0;
+    }
+    grid[rows - 2][cols - 2] = 0;
+    return grid;
+  }
+
+  function runMazeEscape(container, state, ctx, onDone) {
+    const COLS = 11, ROWS = 9, TILE = 38;
+    const grid = generateDfsMaze(COLS, ROWS);
+    const openCells = [];
+    for (let r = 1; r < ROWS - 1; r++) {
+      for (let c = 1; c < COLS - 1; c++) {
+        if (grid[r][c] === 0 && !(r === 1 && c === 1) && !(r === ROWS - 2 && c === COLS - 2)) {
+          openCells.push([r, c]);
+        }
+      }
+    }
+    openCells.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+    const keyCell = openCells[Math.floor(openCells.length * 0.45)] || [3, 5];
+    const guardCell = openCells[Math.floor(openCells.length * 0.25)] || [5, 7];
+
+    const hasCompass = hasPerk("perk_compass");
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    const twistId = state.storyMemory && state.storyMemory.activeTwist ? state.storyMemory.activeTwist.id : "";
+    const visionRadius = 2.7 + (hasCompass ? 1.5 : 0) + (isCorrupt ? 1.2 : 0) + (twistId === "mist_veil" ? 1.0 : 0);
+
+    let timeLeft = 32 + (isCorrupt ? 6 : 0);
+    let player = { r: 1, c: 1 };
+    let hasKey = false;
+    let guard = { r: guardCell[0], c: guardCell[1] };
+    let visited = new Set(["1,1"]);
+    let hits = 0;
+    let ended = false;
+
+    container.innerHTML = `
+      <h3 class="stage-heading">🌀 어둠의 미로 탈출</h3>
+      <p class="stage-sub">열쇠(🗝️)를 먼저 찾은 뒤 우측 하단 출구로 탈출하세요! ${hasCompass ? "[나침반 특전: 시야 확장 & 방향 힌트]" : ""}</p>
+      <div class="arena-wrap">
+        <div class="arena-hud" id="maze-hud"></div>
+        <canvas id="maze-canvas" width="${COLS * TILE}" height="${ROWS * TILE}" style="display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border:1px solid #2F4057;border-radius:6px;touch-action:none;"></canvas>
+        <div class="touch-controls" style="justify-content:center;margin-top:10px;">
+          <div class="dpad">
+            <button type="button" class="btn btn-sm up" data-m="up">▲</button>
+            <button type="button" class="btn btn-sm left" data-m="left">◀</button>
+            <button type="button" class="btn btn-sm down" data-m="down">▼</button>
+            <button type="button" class="btn btn-sm right" data-m="right">▶</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const canvas = container.querySelector("#maze-canvas");
+    const ctx2 = canvas.getContext("2d");
+    const hud = container.querySelector("#maze-hud");
+    const palette = state.themePalette || { bg: "#151924", wall: "#313A4F", accent: "#C69C47", enemy: "#A63A3A" };
+
+    function movePlayer(dr, dc) {
+      if (ended) return;
+      const nr = player.r + dr;
+      const nc = player.c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] === 0) {
+        player.r = nr;
+        player.c = nc;
+        visited.add(`${nr},${nc}`);
+        if (!hasKey && nr === keyCell[0] && nc === keyCell[1]) {
+          hasKey = true;
+        }
+        if (hasKey && nr === ROWS - 2 && nc === COLS - 2) {
+          finishMaze(true);
+        }
+        drawMaze();
+      }
+    }
+
+    function stepGuard() {
+      if (ended) return;
+      const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(([dr, dc]) => {
+        const nr = guard.r + dr, nc = guard.c + dc;
+        return nr > 0 && nr < ROWS - 1 && nc > 0 && nc < COLS - 1 && grid[nr][nc] === 0;
+      });
+      if (dirs.length > 0) {
+        const pick = dirs[Math.floor(Math.random() * dirs.length)];
+        guard.r += pick[0];
+        guard.c += pick[1];
+      }
+      if (guard.r === player.r && guard.c === player.c) {
+        hits += 1;
+        player = { r: 1, c: 1 };
+      }
+    }
+
+    function drawMaze() {
+      ctx2.fillStyle = "#0B1018";
+      ctx2.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const dist = Math.hypot(r - player.r, c - player.c);
+          const inSight = dist <= visionRadius;
+          const seen = visited.has(`${r},${c}`);
+          if (!inSight && !seen) continue;
+          ctx2.globalAlpha = inSight ? 1 : 0.35;
+          ctx2.fillStyle = grid[r][c] === 1 ? palette.wall : "#1D2838";
+          ctx2.fillRect(c * TILE, r * TILE, TILE - 1, TILE - 1);
+          ctx2.globalAlpha = 1;
+        }
+      }
+
+      // 열쇠
+      if (!hasKey && (Math.hypot(keyCell[0] - player.r, keyCell[1] - player.c) <= visionRadius || hasCompass)) {
+        ctx2.font = "20px sans-serif";
+        ctx2.textAlign = "center";
+        ctx2.fillText("🗝️", keyCell[1] * TILE + TILE / 2, keyCell[0] * TILE + TILE / 2 + 7);
+      }
+
+      // 출구
+      const exR = ROWS - 2, exC = COLS - 2;
+      ctx2.fillStyle = hasKey ? "rgba(198,156,71,0.55)" : "rgba(100,116,139,0.35)";
+      ctx2.fillRect(exC * TILE + 2, exR * TILE + 2, TILE - 5, TILE - 5);
+      ctx2.fillStyle = "#FBF9F3";
+      ctx2.font = "bold 11px sans-serif";
+      ctx2.textAlign = "center";
+      ctx2.fillText(hasKey ? "탈출" : "잠김", exC * TILE + TILE / 2, exR * TILE + TILE / 2 + 4);
+
+      // 파수꾼
+      if (Math.hypot(guard.r - player.r, guard.c - player.c) <= visionRadius) {
+        ctx2.beginPath();
+        ctx2.arc(guard.c * TILE + TILE / 2, guard.r * TILE + TILE / 2, 11, 0, Math.PI * 2);
+        ctx2.fillStyle = palette.enemy;
+        ctx2.fill();
+      }
+
+      // 주인공
+      ctx2.beginPath();
+      ctx2.arc(player.c * TILE + TILE / 2, player.r * TILE + TILE / 2, 11, 0, Math.PI * 2);
+      ctx2.fillStyle = "#FBF9F3";
+      ctx2.fill();
+      ctx2.strokeStyle = palette.accent;
+      ctx2.lineWidth = 3;
+      ctx2.stroke();
+
+      // 나침반 특전 힌트 화살표
+      if (hasCompass) {
+        const target = hasKey ? [exR, exC] : keyCell;
+        const ang = Math.atan2(target[0] - player.r, target[1] - player.c);
+        const px = player.c * TILE + TILE / 2 + Math.cos(ang) * 19;
+        const py = player.r * TILE + TILE / 2 + Math.sin(ang) * 19;
+        ctx2.beginPath();
+        ctx2.arc(px, py, 4, 0, Math.PI * 2);
+        ctx2.fillStyle = "#FACC15";
+        ctx2.fill();
+      }
+
+      hud.innerHTML = `<span>열쇠: <strong>${hasKey ? "획득!" : "미획득"}</strong></span><span>피격: <strong>${hits}회</strong></span><span>남은 시간: <strong>${Math.ceil(timeLeft)}초</strong></span>`;
+    }
+
+    function onKey(e) {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+      if (e.code === "ArrowUp" || e.code === "KeyW") movePlayer(-1, 0);
+      if (e.code === "ArrowDown" || e.code === "KeyS") movePlayer(1, 0);
+      if (e.code === "ArrowLeft" || e.code === "KeyA") movePlayer(0, -1);
+      if (e.code === "ArrowRight" || e.code === "KeyD") movePlayer(0, 1);
+    }
+    window.addEventListener("keydown", onKey);
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const tx = ((e.clientX - rect.left) / rect.width) * COLS;
+      const ty = ((e.clientY - rect.top) / rect.height) * ROWS;
+      const dx = tx - (player.c + 0.5);
+      const dy = ty - (player.r + 0.5);
+      if (Math.abs(dx) > Math.abs(dy)) movePlayer(0, dx > 0 ? 1 : -1);
+      else movePlayer(dy > 0 ? 1 : -1, 0);
+    });
+
+    container.querySelectorAll("[data-m]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.getAttribute("data-m");
+        if (d === "up") movePlayer(-1, 0);
+        if (d === "down") movePlayer(1, 0);
+        if (d === "left") movePlayer(0, -1);
+        if (d === "right") movePlayer(0, 1);
+      });
+    });
+
+    let tickCount = 0;
+    const timer = setInterval(() => {
+      if (ended) return;
+      timeLeft -= 0.5;
+      tickCount += 1;
+      if (tickCount % 2 === 0) stepGuard();
+      if (timeLeft <= 0) {
+        finishMaze(false);
+        return;
+      }
+      drawMaze();
+    }, 500);
+
+    function cleanup() {
+      clearInterval(timer);
+      window.removeEventListener("keydown", onKey);
+    }
+
+    function finishMaze(cleared) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const tier = !cleared ? "fail" : (hits === 0 && timeLeft >= 10 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "maze_escape",
+        gameName: "어둠의 미로 탈출",
+        tier,
+        summary: cleared ? "복잡한 어둠의 미로에서 열쇠를 찾아 무사히 빠져나왔습니다." : "어둠의 미로에 갇혀 출구를 찾지 못했습니다.",
+      }, onDone);
+    }
+
+    drawMaze();
+    return cleanup;
+  }
+
+  // 2. 봉인 선로 회전 퍼즐 (pipe_puzzle) — 4x4 보장된 해답 경로
+  // N=1, E=2, S=4, W=8
+  function rotateMask(m) {
+    return ((m & 1) << 1) | ((m & 2) << 1) | ((m & 4) << 1) | ((m & 8) >> 3);
+  }
+
+  function buildSolvablePipes() {
+    const N = 4;
+    const path = [[0, 0]];
+    const visited = new Set(["0,0"]);
+    function dfs(r, c) {
+      if (r === N - 1 && c === N - 1) return true;
+      const dirs = [[0, 1], [1, 0], [-1, 0], [0, -1]];
+      for (let i = dirs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = dirs[i]; dirs[i] = dirs[j]; dirs[j] = t;
+      }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N && !visited.has(`${nr},${nc}`)) {
+          visited.add(`${nr},${nc}`);
+          path.push([nr, nc]);
+          if (dfs(nr, nc)) return true;
+          path.pop();
+        }
+      }
+      return false;
+    }
+    dfs(0, 0);
+
+    const grid = Array.from({ length: N }, () => Array(N).fill(0));
+    function dirBit(r1, c1, r2, c2) {
+      if (r2 === r1 - 1) return 1;
+      if (c2 === c1 + 1) return 2;
+      if (r2 === r1 + 1) return 4;
+      return 8;
+    }
+    grid[0][0] |= 8; // 좌측 입력 포트
+    grid[N - 1][N - 1] |= 2; // 우측 출력 포트
+    for (let i = 0; i < path.length - 1; i++) {
+      const [r1, c1] = path[i];
+      const [r2, c2] = path[i + 1];
+      grid[r1][c1] |= dirBit(r1, c1, r2, c2);
+      grid[r2][c2] |= dirBit(r2, c2, r1, c1);
+    }
+    const fillers = [5, 10, 3, 6, 12, 9];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (grid[r][c] === 0) {
+          grid[r][c] = fillers[Math.floor(Math.random() * fillers.length)];
+        } else {
+          // 최소 1~3회 회전시켜 섞기
+          const rot = 1 + Math.floor(Math.random() * 3);
+          for (let k = 0; k < rot; k++) grid[r][c] = rotateMask(grid[r][c]);
+        }
+      }
+    }
+    return grid;
+  }
+
+  function runPipePuzzle(container, state, ctx, onDone) {
+    const N = 4;
+    const grid = buildSolvablePipes();
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    let timeLeft = 28 + (hasPerk("perk_chronos") ? 8 : 0) + (isCorrupt ? 6 : 0);
+    let moves = 0;
+    let ended = false;
+
+    container.innerHTML = `
+      <h3 class="stage-heading">🧩 봉인 선로 연결 퍼즐</h3>
+      <p class="stage-sub">타일을 터치해 90°씩 돌려 좌상단(▶)에서 우하단(◈)까지 금빛 선로를 연결하세요!</p>
+      <div class="arena-wrap">
+        <div class="arena-hud" id="pipe-hud"></div>
+        <div id="pipe-grid" style="display:grid;grid-template-columns:repeat(4,68px);gap:6px;justify-content:center;margin:10px auto;"></div>
+      </div>
+    `;
+
+    const gridEl = container.querySelector("#pipe-grid");
+    const hud = container.querySelector("#pipe-hud");
+
+    function computePowered() {
+      const powered = new Set();
+      if ((grid[0][0] & 8) === 0) return powered;
+      const q = [[0, 0]];
+      powered.add("0,0");
+      while (q.length > 0) {
+        const [r, c] = q.shift();
+        const m = grid[r][c];
+        const checks = [
+          [1, -1, 0, 4],
+          [2, 0, 1, 8],
+          [4, 1, 0, 1],
+          [8, 0, -1, 2],
+        ];
+        for (const [bit, dr, dc, opp] of checks) {
+          const nr = r + dr, nc = c + dc;
+          if ((m & bit) && nr >= 0 && nr < N && nc >= 0 && nc < N && (grid[nr][nc] & opp) && !powered.has(`${nr},${nc}`)) {
+            powered.add(`${nr},${nc}`);
+            q.push([nr, nc]);
+          }
+        }
+      }
+      return powered;
+    }
+
+    function renderPipeSvg(mask, isLit, isStart, isEnd) {
+      const color = isLit ? "#F5D076" : "#64748B";
+      const lines = [];
+      if (mask & 1) lines.push(`<line x1="34" y1="34" x2="34" y2="0" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`);
+      if (mask & 2) lines.push(`<line x1="34" y1="34" x2="68" y2="34" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`);
+      if (mask & 4) lines.push(`<line x1="34" y1="34" x2="34" y2="68" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`);
+      if (mask & 8) lines.push(`<line x1="34" y1="34" x2="0" y2="34" stroke="${color}" stroke-width="10" stroke-linecap="round"/>`);
+      return `<svg width="68" height="68" viewBox="0 0 68 68">${lines.join("")}<circle cx="34" cy="34" r="6" fill="${color}"/>${isStart ? '<text x="6" y="16" fill="#5EEAD4" font-size="11" font-weight="bold">▶</text>' : ""}${isEnd ? '<text x="50" y="60" fill="#FDE047" font-size="12" font-weight="bold">◈</text>' : ""}</svg>`;
+    }
+
+    function draw() {
+      const powered = computePowered();
+      const solved = powered.has(`${N - 1},${N - 1}`) && (grid[N - 1][N - 1] & 2);
+      hud.innerHTML = `<span>회전 횟수: <strong>${moves}회</strong></span><span>남은 시간: <strong>${Math.ceil(timeLeft)}초</strong></span>`;
+
+      gridEl.innerHTML = "";
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.style.cssText = "width:68px;height:68px;padding:0;border-radius:8px;border:1px solid #334155;background:#162030;cursor:pointer;touch-action:manipulation;";
+          if (powered.has(`${r},${c}`)) btn.style.borderColor = "#C69C47";
+          btn.innerHTML = renderPipeSvg(grid[r][c], powered.has(`${r},${c}`), r === 0 && c === 0, r === N - 1 && c === N - 1);
+          btn.addEventListener("click", () => {
+            if (ended) return;
+            grid[r][c] = rotateMask(grid[r][c]);
+            moves += 1;
+            draw();
+          });
+          gridEl.appendChild(btn);
+        }
+      }
+
+      if (solved && !ended) {
+        finish(true);
+      }
+    }
+
+    const timer = setInterval(() => {
+      if (ended) return;
+      timeLeft -= 0.5;
+      if (timeLeft <= 0) {
+        finish(false);
+        return;
+      }
+      hud.innerHTML = `<span>회전 횟수: <strong>${moves}회</strong></span><span>남은 시간: <strong>${Math.ceil(timeLeft)}초</strong></span>`;
+    }, 500);
+
+    function cleanup() {
+      clearInterval(timer);
+    }
+
+    function finish(cleared) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const tier = !cleared ? "fail" : (moves <= 15 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "pipe_puzzle",
+        gameName: "봉인 선로 연결 퍼즐",
+        tier,
+        summary: cleared ? `${moves}번의 조작 만에 고대 선로를 완벽하게 이어 봉인을 풀었습니다.` : "제한 시간 안에 봉인 회로를 잇지 못했습니다.",
+      }, onDone);
+    }
+
+    draw();
+    return cleanup;
+  }
+
+  // 3. 단서 기억 짝맞추기 (memory_match)
+  function runMemoryMatch(container, state, ctx, onDone) {
+    const symbols = ["⌚", "📖", "🕯️", "🗝️", "💮", "✒️"];
+    const deck = symbols.concat(symbols).map((sym, i) => ({ id: i, sym, matched: false }));
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+    }
+
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    const maxMistakes = 5 + (hasPerk("perk_chronos") ? 2 : 0) + (isCorrupt ? 2 : 0);
+    let mistakes = 0;
+    let previewing = true;
+    let openIndices = [];
+    let lockInput = false;
+    let ended = false;
+
+    // 보유 복선 있으면 1쌍 미리 오픈
+    if (state.foreshadowsPlanted && state.foreshadowsPlanted.length > 0) {
+      const firstSym = symbols[0];
+      deck.forEach((c) => { if (c.sym === firstSym) c.matched = true; });
+    }
+
+    container.innerHTML = `
+      <h3 class="stage-heading">🃏 단서 기억 짝맞추기</h3>
+      <p class="stage-sub">잠시 뒤 카드가 뒤집힙니다. 허용 실수(${maxMistakes}회) 안에 모든 짝을 찾으세요!</p>
+      <div class="arena-wrap">
+        <div class="arena-hud" id="mem-hud"></div>
+        <div id="mem-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:10px auto;"></div>
+      </div>
+    `;
+
+    const gridEl = container.querySelector("#mem-grid");
+    const hud = container.querySelector("#mem-hud");
+
+    function draw() {
+      const matchedPairs = deck.filter((c) => c.matched).length / 2;
+      hud.innerHTML = `<span>짝 완성: <strong>${matchedPairs}/6</strong></span><span>남은 실수 여유: <strong>${Math.max(0, maxMistakes - mistakes)}회</strong></span>`;
+      gridEl.innerHTML = "";
+      deck.forEach((card, idx) => {
+        const revealed = previewing || card.matched || openIndices.includes(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "height:66px;border-radius:8px;font-size:1.55rem;cursor:pointer;border:1px solid #334155;touch-action:manipulation;";
+        btn.style.background = card.matched ? "rgba(43,110,99,0.38)" : (revealed ? "#FBF9F3" : "#1D2838");
+        btn.style.color = revealed ? "#182232" : "#C69C47";
+        btn.textContent = revealed ? card.sym : "?";
+        btn.addEventListener("click", () => {
+          if (ended || previewing || lockInput || card.matched || openIndices.includes(idx)) return;
+          openIndices.push(idx);
+          draw();
+          if (openIndices.length === 2) {
+            const [i1, i2] = openIndices;
+            if (deck[i1].sym === deck[i2].sym) {
+              deck[i1].matched = true;
+              deck[i2].matched = true;
+              openIndices = [];
+              draw();
+              if (deck.every((c) => c.matched)) finish(true);
+            } else {
+              lockInput = true;
+              mistakes += 1;
+              setTimeout(() => {
+                if (ended) return;
+                openIndices = [];
+                lockInput = false;
+                if (mistakes > maxMistakes) {
+                  finish(false);
+                } else {
+                  draw();
+                }
+              }, 550);
+            }
+          }
+        });
+        gridEl.appendChild(btn);
+      });
+    }
+
+    const previewTimer = setTimeout(() => {
+      if (ended) return;
+      previewing = false;
+      draw();
+    }, isCorrupt ? 2300 : 1700);
+
+    function cleanup() {
+      clearTimeout(previewTimer);
+    }
+
+    function finish(cleared) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const tier = !cleared ? "fail" : (mistakes <= 2 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "memory_match",
+        gameName: "단서 기억 짝맞추기",
+        tier,
+        summary: cleared ? "흩어진 기억과 단서들의 짝을 모두 맞추어 진실을 복원했습니다." : "기억의 미궁 속에서 단서가 뒤섞여 혼란에 빠졌습니다.",
+      }, onDone);
+    }
+
+    draw();
+    return cleanup;
+  }
+
+  // 4. 운명의 랜덤 뽑기 · 야바위 타로 (fate_draw)
+  function runFateDraw(container, state, ctx, onDone) {
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    const hasTarot = hasPerk("perk_tarot");
+    const twistId = state.storyMemory && state.storyMemory.activeTwist ? state.storyMemory.activeTwist.id : "";
+    const trapPurified = isCorrupt || twistId === "clue_echo";
+
+    const cards = [
+      { id: "gold", label: "황금 만년필", pts: 4, icon: "✒️", trap: false },
+      { id: "key", label: "진실의 열쇠", pts: 3, icon: "🗝️", trap: false },
+      { id: "ink", label: "맑은 잉크", pts: 2, icon: "💧", trap: false },
+      { id: "lamp", label: "등불", pts: 1, icon: "🕯️", trap: false },
+      trapPurified
+        ? { id: "purified", label: "정화된 행운", pts: 2, icon: "✨", trap: false }
+        : { id: "trap", label: "저주의 함정", pts: -99, icon: "💀", trap: true },
+    ];
+
+    let phase = "preview"; // preview | shuffle | pick | decide
+    let score = hasTarot ? 1 : 0;
+    let pickedIndices = [];
+    let ended = false;
+    let statusMsg = "패의 위치를 기억하세요! 곧 좌우로 섞입니다.";
+
+    container.innerHTML = `
+      <h3 class="stage-heading">🎰 운명의 랜덤 뽑기</h3>
+      <p class="stage-sub" id="fate-sub">${statusMsg}</p>
+      <div class="arena-wrap">
+        <div class="arena-hud" id="fate-hud"></div>
+        <div id="fate-row" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0;"></div>
+        <div id="fate-actions" style="display:flex;justify-content:center;gap:10px;min-height:38px;"></div>
+      </div>
+    `;
+
+    const rowEl = container.querySelector("#fate-row");
+    const hud = container.querySelector("#fate-hud");
+    const subEl = container.querySelector("#fate-sub");
+    const actEl = container.querySelector("#fate-actions");
+
+    function draw() {
+      subEl.textContent = statusMsg;
+      hud.innerHTML = `<span>현재 점수: <strong>${score}점</strong> (2점↑ 성공 · 5점↑ 대성공)</span><span>${hasTarot ? "예언자 타로 (+1점 시작 & 함정 힌트)" : ""}</span>`;
+      rowEl.innerHTML = "";
+      cards.forEach((c, idx) => {
+        const isOpened = phase === "preview" || pickedIndices.includes(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.style.cssText = "height:92px;border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border:2px solid #334155;transition:transform 0.18s ease;";
+        btn.style.background = isOpened ? (c.trap ? "rgba(166,58,58,0.4)" : "#FBF9F3") : "#1B2638";
+        btn.style.color = isOpened ? (c.trap ? "#FCA5A5" : "#182232") : "#C69C47";
+        if (!isOpened && hasTarot && c.trap) {
+          btn.style.borderColor = "rgba(224,108,117,0.55)";
+        }
+        if (isOpened) {
+          btn.innerHTML = `<span style="font-size:1.5rem;">${c.icon}</span><span style="font-size:0.72rem;font-weight:700;">${c.trap ? "함정!" : "+" + c.pts + "점"}</span>`;
+        } else {
+          btn.innerHTML = `<span style="font-size:1.3rem;">🎴</span><span style="font-size:0.72rem;">선택</span>`;
+        }
+        btn.addEventListener("click", () => {
+          if (ended || (phase !== "pick" && phase !== "decide") || pickedIndices.includes(idx)) return;
+          pickedIndices.push(idx);
+          if (c.trap) {
+            score = 0;
+            phase = "done";
+            draw();
+            setTimeout(() => finish(false), 550);
+            return;
+          }
+          score += c.pts;
+          if (score >= 5 || pickedIndices.length >= 2) {
+            phase = "done";
+            draw();
+            setTimeout(() => finish(true), 450);
+          } else {
+            phase = "decide";
+            statusMsg = `'${c.label}'(+${c.pts}점)을 뽑았습니다! 여기서 확정하거나 한 장 더 뽑아 대성공(5점↑)을 노리세요.`;
+            draw();
+          }
+        });
+        rowEl.appendChild(btn);
+      });
+
+      actEl.innerHTML = "";
+      if (phase === "decide") {
+        const stopBtn = document.createElement("button");
+        stopBtn.type = "button";
+        stopBtn.className = "btn btn-primary";
+        stopBtn.textContent = `여기서 결과 확정 (${score}점)`;
+        stopBtn.addEventListener("click", () => finish(score >= 2));
+        actEl.appendChild(stopBtn);
+      }
+    }
+
+    let shuffleCount = 0;
+    let shuffleInterval = null;
+    const t1 = setTimeout(() => {
+      if (ended) return;
+      phase = "shuffle";
+      statusMsg = "운명의 패가 섞이고 있습니다...";
+      draw();
+      shuffleInterval = setInterval(() => {
+        if (ended) return;
+        const a = Math.floor(Math.random() * cards.length);
+        const b = Math.floor(Math.random() * cards.length);
+        const tmp = cards[a]; cards[a] = cards[b]; cards[b] = tmp;
+        shuffleCount += 1;
+        draw();
+        if (shuffleCount >= 6) {
+          clearInterval(shuffleInterval);
+          phase = "pick";
+          statusMsg = "원하는 카드 한 장을 직접 터치해 뽑으세요!";
+          draw();
+        }
+      }, 180);
+    }, 1500);
+
+    function cleanup() {
+      clearTimeout(t1);
+      if (shuffleInterval) clearInterval(shuffleInterval);
+    }
+
+    function finish(cleared) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const tier = !cleared ? "fail" : (score >= 5 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "fate_draw",
+        gameName: "운명의 랜덤 뽑기",
+        tier,
+        summary: cleared ? `운명의 카드에서 ${score}점을 끌어내며 유리한 국면을 잡았습니다.` : "저주의 함정 패를 뽑아 위기에 몰렸습니다.",
+      }, onDone);
+    }
+
+    draw();
+    return cleanup;
+  }
+
+  // 5. 일섬 타이밍 결투 (clash_timing)
+  function runClashTiming(container, state, ctx, onDone) {
+    const hasBlade = hasPerk("perk_blade");
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    const twistId = state.storyMemory && state.storyMemory.activeTwist ? state.storyMemory.activeTwist.id : "";
+    const zoneScale = (hasBlade ? 1.35 : 1) * (twistId === "blood_focus" ? 1.2 : 1) * (isCorrupt ? 1.2 : 1);
+
+    const guardW = Math.min(0.44, 0.28 * zoneScale);
+    const critW = Math.min(0.18, 0.09 * zoneScale);
+    const speeds = [1.15, 1.5, 1.85];
+
+    let round = 0;
+    let totalPts = 0;
+    let pos = 0.1;
+    let dir = 1;
+    let ended = false;
+    let rafId = null;
+    let lastTs = performance.now();
+    let msg = "커서가 중앙 황금 구간에 닿는 순간 베기 버튼을 누르세요!";
+
+    container.innerHTML = `
+      <h3 class="stage-heading">⚔️ 일섬 타이밍 결투 (3합 승부)</h3>
+      <p class="stage-sub" id="clash-sub">${msg}</p>
+      <div class="arena-wrap" style="text-align:center;">
+        <div class="arena-hud" id="clash-hud"></div>
+        <canvas id="clash-canvas" width="440" height="84" style="display:block;width:100%;max-width:440px;height:auto;margin:12px auto;border:1px solid #2F4057;border-radius:8px;background:#0F1722;"></canvas>
+        <button type="button" class="btn btn-primary" id="clash-hit-btn" style="width:100%;max-width:300px;padding:13px;font-size:1rem;">⚔️ 지금 베기! (터치 / Space)</button>
+      </div>
+    `;
+
+    const canvas = container.querySelector("#clash-canvas");
+    const ctx2 = canvas.getContext("2d");
+    const hud = container.querySelector("#clash-hud");
+    const subEl = container.querySelector("#clash-sub");
+
+    function strike() {
+      if (ended) return;
+      const dist = Math.abs(pos - 0.5);
+      if (dist <= critW / 2) {
+        totalPts += 2;
+        msg = `⚡ ${round + 1}합 일섬 대성공! (+2점)`;
+      } else if (dist <= guardW / 2) {
+        totalPts += 1;
+        msg = `⚔️ ${round + 1}합 유효타! (+1점)`;
+      } else {
+        ns.State.applyStatDelta(state, -1, 0);
+        msg = `💥 ${round + 1}합 빗나감! 적의 반격 (체력 -1)`;
+      }
+      round += 1;
+      if (round >= 3 || state.isDead) {
+        finish();
+      } else {
+        subEl.textContent = msg;
+      }
+    }
+
+    function onKey(e) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        strike();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    container.querySelector("#clash-hit-btn").addEventListener("click", strike);
+
+    function loop(now) {
+      if (ended) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      const spd = speeds[Math.min(2, round)];
+      pos += dir * spd * dt;
+      if (pos >= 0.96) { pos = 0.96; dir = -1; }
+      if (pos <= 0.04) { pos = 0.04; dir = 1; }
+
+      ctx2.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width, h = canvas.height;
+      ctx2.fillStyle = "#1E293B";
+      ctx2.fillRect(16, 26, w - 32, 32);
+
+      // 방어 구간 (파랑)
+      const gw = guardW * (w - 32);
+      ctx2.fillStyle = "rgba(56, 189, 248, 0.35)";
+      ctx2.fillRect(w / 2 - gw / 2, 26, gw, 32);
+
+      // 급소 구간 (금색)
+      const cw = critW * (w - 32);
+      ctx2.fillStyle = "#C69C47";
+      ctx2.fillRect(w / 2 - cw / 2, 22, cw, 40);
+
+      // 커서
+      const cx = 16 + pos * (w - 32);
+      ctx2.fillStyle = "#FBF9F3";
+      ctx2.fillRect(cx - 4, 14, 8, 56);
+
+      hud.innerHTML = `<span>진행: <strong>${Math.min(3, round + 1)}/3합</strong></span><span>누적 점수: <strong>${totalPts}점</strong> (2점↑ 성공 · 4점↑ 대성공)</span>`;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function cleanup() {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", onKey);
+    }
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const tier = (state.isDead || totalPts < 2) ? "fail" : (totalPts >= 4 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "clash_timing",
+        gameName: "일섬 타이밍 결투",
+        tier,
+        summary: tier !== "fail" ? `3합의 타이밍 승부에서 ${totalPts}점을 거두며 적을 제압했습니다.` : "검기 타이밍이 어긋나 적의 반격에 밀렸습니다.",
+      }, onDone);
+    }
+
+    rafId = requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // 6. 탄막 · 함정 회피 서바이벌 (bullet_dodge)
+  function runBulletDodge(container, state, ctx, onDone) {
+    const W = 480, H = 300;
+    const hasBlade = hasPerk("perk_blade");
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    let timeLeft = isCorrupt ? 10 : 13;
+    let shield = hasBlade ? 1 : 0;
+    let hits = 0;
+    let invulnMs = 0;
+    let collectedDrops = 0;
+    let ended = false;
+
+    const player = { x: W / 2, y: H / 2, r: 11, targetX: null, targetY: null };
+    const keys = { up: false, down: false, left: false, right: false };
+    const bullets = [];
+    const drops = [
+      { x: 90, y: 70, got: false },
+      { x: 390, y: 80, got: false },
+      { x: 240, y: 240, got: false },
+    ];
+
+    container.innerHTML = `
+      <h3 class="stage-heading">🔥 탄막 · 함정 회피 서바이벌</h3>
+      <p class="stage-sub">캔버스 위를 손가락/마우스로 끌거나 방향키로 이동해 ${Math.ceil(timeLeft)}초간 버티며 황금 방울을 모으세요!</p>
+      <div class="arena-wrap">
+        <div class="arena-hud" id="dodge-hud"></div>
+        <canvas id="dodge-canvas" width="${W}" height="${H}" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;border:1px solid #2F4057;border-radius:8px;background:#0D131D;touch-action:none;"></canvas>
+      </div>
+    `;
+
+    const canvas = container.querySelector("#dodge-canvas");
+    const ctx2 = canvas.getContext("2d");
+    const hud = container.querySelector("#dodge-hud");
+
+    function setPointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      player.targetX = ((e.clientX - rect.left) / rect.width) * W;
+      player.targetY = ((e.clientY - rect.top) / rect.height) * H;
+    }
+    let dragging = false;
+    canvas.addEventListener("pointerdown", (e) => { dragging = true; setPointer(e); });
+    canvas.addEventListener("pointermove", (e) => { if (dragging) setPointer(e); });
+    window.addEventListener("pointerup", () => { dragging = false; player.targetX = null; player.targetY = null; });
+
+    function onKeyDown(e) {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+      if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = true;
+      if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = true;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+    }
+    function onKeyUp(e) {
+      if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = false;
+      if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = false;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+    }
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+
+    function spawnBullet() {
+      const side = Math.floor(Math.random() * 4);
+      let x, y;
+      if (side === 0) { x = Math.random() * W; y = -10; }
+      else if (side === 1) { x = W + 10; y = Math.random() * H; }
+      else if (side === 2) { x = Math.random() * W; y = H + 10; }
+      else { x = -10; y = Math.random() * H; }
+      const ang = Math.atan2(player.y - y, player.x - x) + (Math.random() - 0.5) * 0.45;
+      const spd = 2.1 + Math.random() * 1.1;
+      bullets.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 6 });
+    }
+
+    let spawnAcc = 0;
+    let lastTs = performance.now();
+    let rafId = null;
+
+    function loop(now) {
+      if (ended) return;
+      const dtMs = now - lastTs;
+      lastTs = now;
+      const scale = Math.min(2.2, dtMs / 16.67);
+
+      timeLeft -= dtMs / 1000;
+      if (invulnMs > 0) invulnMs -= dtMs;
+      spawnAcc += dtMs;
+      if (spawnAcc >= 440) {
+        spawnAcc = 0;
+        spawnBullet();
+      }
+
+      if (player.targetX !== null) {
+        const dx = player.targetX - player.x;
+        const dy = player.targetY - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 3) {
+          const step = Math.min(dist, 4.2 * scale);
+          player.x += (dx / dist) * step;
+          player.y += (dy / dist) * step;
+        }
+      } else {
+        let kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        let ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+        if (kx && ky) { kx *= 0.707; ky *= 0.707; }
+        player.x += kx * 3.6 * scale;
+        player.y += ky * 3.6 * scale;
+      }
+      player.x = Math.max(14, Math.min(W - 14, player.x));
+      player.y = Math.max(14, Math.min(H - 14, player.y));
+
+      drops.forEach((d) => {
+        if (!d.got && Math.hypot(player.x - d.x, player.y - d.y) < player.r + 12) {
+          d.got = true;
+          collectedDrops += 1;
+        }
+      });
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx * scale;
+        b.y += b.vy * scale;
+        if (b.x < -30 || b.x > W + 30 || b.y < -30 || b.y > H + 30) {
+          bullets.splice(i, 1);
+          continue;
+        }
+        if (invulnMs <= 0 && Math.hypot(player.x - b.x, player.y - b.y) < player.r + b.r - 1) {
+          bullets.splice(i, 1);
+          invulnMs = 950;
+          if (shield > 0) {
+            shield -= 1;
+          } else {
+            hits += 1;
+          }
+        }
+      }
+
+      if (hits >= 3) { finish(false); return; }
+      if (timeLeft <= 0) { finish(true); return; }
+
+      ctx2.clearRect(0, 0, W, H);
+      drops.forEach((d) => {
+        if (d.got) return;
+        ctx2.beginPath();
+        ctx2.arc(d.x, d.y, 9, 0, Math.PI * 2);
+        ctx2.fillStyle = "#FACC15";
+        ctx2.fill();
+      });
+      bullets.forEach((b) => {
+        ctx2.beginPath();
+        ctx2.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx2.fillStyle = "#E14D5C";
+        ctx2.fill();
+      });
+      ctx2.beginPath();
+      ctx2.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx2.fillStyle = invulnMs > 0 ? "#F28B82" : "#FBF9F3";
+      ctx2.fill();
+      ctx2.strokeStyle = shield > 0 ? "#38BDF8" : "#C69C47";
+      ctx2.lineWidth = 3;
+      ctx2.stroke();
+
+      hud.innerHTML = `<span>남은 시간: <strong>${Math.ceil(timeLeft)}초</strong></span><span>잉크 방울: <strong>${collectedDrops}/3</strong></span><span>피격: <strong>${hits}/3</strong>${shield ? " (보호막 1)" : ""}</span>`;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function cleanup() {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    }
+
+    function finish(survived) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      if (collectedDrops >= 2) ns.State.applyStatDelta(state, 0, 1);
+      const tier = !survived ? "fail" : (hits === 0 && collectedDrops >= 2 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "bullet_dodge",
+        gameName: "탄막 · 함정 회피",
+        tier,
+        summary: survived ? `빗발치는 공격을 끝까지 피해 내며 잉크 방울 ${collectedDrops}개를 거두었습니다.` : "쏟아지는 탄막에 휩쓸려 큰 충격을 입었습니다.",
+      }, onDone);
+    }
+
+    rafId = requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  // 7. 삼중 자물쇠 핀 맞추기 (lockpick_dial)
+  function runLockpickDial(container, state, ctx, onDone) {
+    const isCorrupt = Boolean(state.corruptionActiveThisChapter);
+    const hasChronos = hasPerk("perk_chronos");
+    const tol = 0.34 + (hasChronos ? 0.08 : 0) + (isCorrupt ? 0.08 : 0);
+    let timeLeft = 24 + (hasChronos ? 8 : 0) + (isCorrupt ? 6 : 0);
+    let misses = 0;
+    const maxMisses = 3;
+    let activeRing = 0;
+    const rings = [
+      { r: 96, angle: 0.9, speed: 1.9, locked: false },
+      { r: 68, angle: 2.8, speed: -2.4, locked: false },
+      { r: 40, angle: 4.5, speed: 3.0, locked: false },
+    ];
+    let ended = false;
+    let rafId = null;
+    let lastTs = performance.now();
+
+    container.innerHTML = `
+      <h3 class="stage-heading">🔐 삼중 자물쇠 핀 맞추기</h3>
+      <p class="stage-sub">빛나는 금빛 핀이 12시 방향(▲) 홈과 겹치는 순간 버튼을 눌러 3개 링을 모두 잠금 해제하세요!</p>
+      <div class="arena-wrap" style="text-align:center;">
+        <div class="arena-hud" id="lock-hud"></div>
+        <canvas id="lock-canvas" width="320" height="250" style="display:block;width:100%;max-width:320px;height:auto;margin:8px auto;border:1px solid #2F4057;border-radius:8px;background:#0F1722;"></canvas>
+        <button type="button" class="btn btn-primary" id="lock-pin-btn" style="width:100%;max-width:280px;padding:12px;">🔓 핀 고정! (터치 / Space)</button>
+      </div>
+    `;
+
+    const canvas = container.querySelector("#lock-canvas");
+    const ctx2 = canvas.getContext("2d");
+    const hud = container.querySelector("#lock-hud");
+
+    function tryLock() {
+      if (ended || activeRing >= 3) return;
+      const ring = rings[activeRing];
+      const target = -Math.PI / 2;
+      let diff = Math.atan2(Math.sin(ring.angle - target), Math.cos(ring.angle - target));
+      if (Math.abs(diff) <= tol) {
+        ring.locked = true;
+        ring.angle = target;
+        activeRing += 1;
+        if (activeRing >= 3) finish(true);
+      } else {
+        misses += 1;
+        if (misses > maxMisses) finish(false);
+      }
+    }
+
+    function onKey(e) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        tryLock();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    container.querySelector("#lock-pin-btn").addEventListener("click", tryLock);
+
+    function loop(now) {
+      if (ended) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      timeLeft -= dt;
+      if (timeLeft <= 0) { finish(false); return; }
+
+      const cx = 160, cy = 128;
+      ctx2.clearRect(0, 0, 320, 250);
+
+      // 12시 타겟 홈
+      ctx2.fillStyle = "#FACC15";
+      ctx2.fillRect(cx - 5, 14, 10, 18);
+
+      rings.forEach((rg, idx) => {
+        if (!rg.locked) rg.angle += rg.speed * dt;
+        ctx2.beginPath();
+        ctx2.arc(cx, cy, rg.r, 0, Math.PI * 2);
+        ctx2.strokeStyle = rg.locked ? "#2DD4BF" : (idx === activeRing ? "#C69C47" : "#334155");
+        ctx2.lineWidth = idx === activeRing ? 6 : 4;
+        ctx2.stroke();
+
+        const px = cx + Math.cos(rg.angle) * rg.r;
+        const py = cy + Math.sin(rg.angle) * rg.r;
+        ctx2.beginPath();
+        ctx2.arc(px, py, 8, 0, Math.PI * 2);
+        ctx2.fillStyle = rg.locked ? "#5EEAD4" : "#FDE047";
+        ctx2.fill();
+      });
+
+      hud.innerHTML = `<span>해제 단계: <strong>${activeRing}/3</strong></span><span>실수: <strong>${misses}/${maxMisses}</strong></span><span>남은 시간: <strong>${Math.ceil(timeLeft)}초</strong></span>`;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function cleanup() {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", onKey);
+    }
+
+    function finish(cleared) {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const tier = !cleared ? "fail" : (misses === 0 ? "great" : "clear");
+      presentOutcome(container, state, {
+        gameId: "lockpick_dial",
+        gameName: "삼중 자물쇠 따기",
+        tier,
+        summary: cleared ? "정교한 손놀림으로 삼중 봉인 핀을 모두 고정해 빗장을 열었습니다." : "자물쇠 핀이 부러지며 요란한 경보가 울리고 말았습니다.",
+      }, onDone);
+    }
+
+    rafId = requestAnimationFrame(loop);
+    return cleanup;
+  }
+
+  ns.MinigameSuite = {
+    runMazeEscape,
+    runPipePuzzle,
+    runMemoryMatch,
+    runFateDraw,
+    runClashTiming,
+    runBulletDodge,
+    runLockpickDial,
+    generateDfsMaze,
+    buildSolvablePipes,
+  };
+})(window.Inkbound);
+
+
+// === src/modes/minigameRouter.js ===
+// 선택지/사건 문장 내용에 따라 8종 실전 미니게임 중 1종을 랜덤 추첨 및 실행하는 라우터
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const GAME_META = {
+    maze_escape: { id: "maze_escape", name: "어둠의 미로 탈출", icon: "🌀" },
+    pipe_puzzle: { id: "pipe_puzzle", name: "봉인 선로 연결 퍼즐", icon: "🧩" },
+    memory_match: { id: "memory_match", name: "단서 기억 짝맞추기", icon: "🃏" },
+    fate_draw: { id: "fate_draw", name: "운명의 랜덤 뽑기", icon: "🎰" },
+    clash_timing: { id: "clash_timing", name: "일섬 타이밍 결투", icon: "⚔️" },
+    bullet_dodge: { id: "bullet_dodge", name: "탄막 · 함정 회피", icon: "🔥" },
+    lockpick_dial: { id: "lockpick_dial", name: "삼중 자물쇠 따기", icon: "🔐" },
+    arena2d: { id: "arena2d", name: "2D 현실 강림 돌파", icon: "🏃" },
+  };
+
+  function getCandidateGames(text, cardMode) {
+    const t = String(text || "");
+
+    if (cardMode === "arena2d" || /붕괴|질주|현수교|부교|고가도로|탈출|혈탑|첨탑|추격/.test(t)) {
+      return ["arena2d", "maze_escape", "bullet_dodge", "pipe_puzzle"];
+    }
+    if (/사냥개|백작|수호자|파수꾼|집행관|발렌타인|거신|군주|드론|카일|아폴론|세라핌|노아|레오나르드|아르카디아|척후|강귀|사수|진무|마장|호법|신장|흑살마군|무영천존|격돌|결전|습격|단검|노궁|검법|부수/.test(t)) {
+      return ["clash_timing", "bullet_dodge", "fate_draw", "arena2d"];
+    }
+    if (/암호|해독|금서|장부|문양|비석|기억|서버|방화벽|동기화|진법|계약|거울|출납부|밀서|단말기|대조/.test(t)) {
+      return ["pipe_puzzle", "memory_match", "lockpick_dial", "fate_draw"];
+    }
+    if (/자물쇠|금고|문턱|석문|게이트|보석함|거래|암시장|유품|석관|회중시계|백옥|앰플|밀랍/.test(t)) {
+      return ["lockpick_dial", "fate_draw", "pipe_puzzle", "memory_match"];
+    }
+    if (/안개|회랑|수로|죽림|뒷골목|환기구|계단|사당|객잔|은신|수색|정찰|나루터|복도/.test(t)) {
+      return ["maze_escape", "memory_match", "fate_draw", "lockpick_dial"];
+    }
+
+    return ["maze_escape", "pipe_puzzle", "memory_match", "fate_draw", "clash_timing", "lockpick_dial"];
+  }
+
+  function formatCandidateHint(text, cardMode) {
+    const cands = getCandidateGames(text, cardMode).slice(0, 3);
+    return cands.map((id) => `${GAME_META[id].icon} ${GAME_META[id].name.split(" ")[0]}`).join(" / ");
+  }
+
+  function rollGameForChoice(state, text, cardMode) {
+    const cands = getCandidateGames(text, cardMode);
+    const mem = state.storyMemory || (state.storyMemory = { recentGames: [] });
+    const recent = mem.recentGames || [];
+
+    let pool = cands.filter((id) => !recent.slice(-2).includes(id));
+    if (pool.length === 0) pool = cands;
+
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    mem.recentGames = recent.concat([chosen]).slice(-5);
+    return chosen;
+  }
+
+  function launchGameById(gameId, container, state, card, onFinish) {
+    if (gameId === "arena2d") {
+      return ns.Arena2dMode.render(container, state, card, (arenaRes) => {
+        const tier = arenaRes.tone === "wound" ? "fail" : (arenaRes.badge && arenaRes.badge.includes("무피격") ? "great" : "clear");
+        onFinish({
+          gameId: "arena2d",
+          gameName: "2D 현실 강림 돌파",
+          tier,
+          arenaResult: arenaRes,
+        });
+      });
+    }
+    const suite = ns.MinigameSuite;
+    if (gameId === "maze_escape") return suite.runMazeEscape(container, state, card, onFinish);
+    if (gameId === "pipe_puzzle") return suite.runPipePuzzle(container, state, card, onFinish);
+    if (gameId === "memory_match") return suite.runMemoryMatch(container, state, card, onFinish);
+    if (gameId === "fate_draw") return suite.runFateDraw(container, state, card, onFinish);
+    if (gameId === "clash_timing") return suite.runClashTiming(container, state, card, onFinish);
+    if (gameId === "bullet_dodge") return suite.runBulletDodge(container, state, card, onFinish);
+    return suite.runLockpickDial(container, state, card, onFinish);
+  }
+
+  // 룰렛 추첨 연출 후 미니게임 실행
+  function launchWithRoulette(container, state, text, card, onComplete) {
+    const cands = getCandidateGames(text, card.mode);
+    const chosenId = rollGameForChoice(state, text, card.mode);
+    const chosenMeta = GAME_META[chosenId];
+
+    let cancelled = false;
+    let activeCleanup = null;
+
+    container.innerHTML = `
+      <div class="tactical-box" style="text-align:center;padding:28px 18px;">
+        <div style="font-size:0.86rem;color:var(--gold-nib);margin-bottom:8px;">선택지 문장을 현실 게임으로 변환 중...</div>
+        <div id="roulette-slot" style="font-family:var(--font-serif);font-size:1.55rem;color:var(--paper-sheet);margin:10px 0;">🎲 추첨 중</div>
+        <div style="font-size:0.82rem;color:#9FB0C4;">후보: ${cands.map((id) => GAME_META[id].icon + " " + GAME_META[id].name).join(" · ")}</div>
+      </div>
+    `;
+
+    const slotEl = container.querySelector("#roulette-slot");
+    let step = 0;
+    const spinTimer = setInterval(() => {
+      if (cancelled) return;
+      const g = GAME_META[cands[step % cands.length]];
+      slotEl.textContent = `${g.icon} ${g.name}`;
+      step += 1;
+    }, 95);
+
+    const launchTimer = setTimeout(() => {
+      if (cancelled) return;
+      clearInterval(spinTimer);
+      slotEl.innerHTML = `<span style="color:var(--gold-nib);">${chosenMeta.icon} ${chosenMeta.name} 발동!</span>`;
+      setTimeout(() => {
+        if (cancelled) return;
+        activeCleanup = launchGameById(chosenId, container, state, card, (res) => {
+          // 명성 적립
+          if (ns.Meta) {
+            ns.Meta.addXp(res.tier === "great" ? 15 : 10);
+          }
+          onComplete(res);
+        });
+      }, 240);
+    }, 580);
+
+    return function cleanupRoulette() {
+      cancelled = true;
+      clearInterval(spinTimer);
+      clearTimeout(launchTimer);
+      if (typeof activeCleanup === "function") {
+        try { activeCleanup(); } catch (_) {}
+      }
+    };
+  }
+
+  ns.MinigameRouter = {
+    GAME_META,
+    getCandidateGames,
+    formatCandidateHint,
+    rollGameForChoice,
+    launchWithRoulette,
+  };
+})(window.Inkbound);
+
+
+// === src/modes/narrativeMode.js ===
+// 모드 3: 서사 · 복선 분기 → 선택지 내용에 따른 랜덤 실전 미니게임 실행
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function render(container, state, card, onComplete) {
+    const cfg = card.narrativeConfig || { prompt: "", choices: [] };
+    const chNo = state.currentChapterNo || state.chapterIndex + 1;
+    const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
+    let activeCleanup = null;
+
+    function drawChoices() {
+      container.innerHTML = "";
+
+      const heading = document.createElement("h3");
+      heading.className = "stage-heading";
+      heading.textContent = `서사 분기 · ${card.title}`;
+      container.appendChild(heading);
+
+      if (activeTwist) {
+        const twBanner = document.createElement("div");
+        twBanner.style.cssText = "font-size:0.82rem;color:#FBE4AD;background:rgba(198,156,71,0.14);border:1px solid var(--gold-nib);padding:7px 10px;border-radius:6px;margin-bottom:10px;";
+        twBanner.textContent = `조립 문장 효과 활성: ${activeTwist.name} (${activeTwist.effectDesc})`;
+        container.appendChild(twBanner);
+      }
+
+      const promptEl = document.createElement("p");
+      promptEl.className = "stage-sub";
+      promptEl.textContent = ns.ProseStitcher.applyTokens(cfg.prompt, state.heroName);
+      container.appendChild(promptEl);
+
+      const list = document.createElement("div");
+      list.className = "choice-list";
+
+      (cfg.choices || []).forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+
+        const reqId = choice.requireForeshadowId;
+        const hasReq = !reqId || ns.State.hasForeshadow(state, reqId);
+        if (reqId && hasReq) btn.classList.add("payoff-choice");
+        if (!hasReq) btn.disabled = true;
+
+        const titleSpan = document.createElement("strong");
+        titleSpan.textContent = ns.ProseStitcher.applyTokens(choice.label, state.heroName);
+        btn.appendChild(titleSpan);
+
+        const metaParts = [];
+        if (reqId) {
+          metaParts.push(hasReq ? "★ 보유한 복선 회수 가능 (보너스 & 영감 +1)" : "🔒 잠김: 선행 복선 미보유");
+        }
+        if (choice.giveForeshadow && choice.giveForeshadow.label) {
+          metaParts.push(`복선 획득: ${choice.giveForeshadow.label}`);
+        }
+        if (ns.MinigameRouter) {
+          const hint = ns.MinigameRouter.formatCandidateHint(choice.label + " " + card.title, "narrative");
+          metaParts.push(`🎲 예상 게임: ${hint}`);
+        }
+
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "choice-meta";
+        metaSpan.textContent = metaParts.join(" · ");
+        btn.appendChild(metaSpan);
+
+        btn.addEventListener("click", () => {
+          const contextText = choice.label + " " + card.title;
+          activeCleanup = ns.MinigameRouter.launchWithRoulette(container, state, contextText, card, (mgRes) => {
+            let hpDelta = Number(choice.hpDelta || 0);
+            let inkDelta = Number(choice.inkDelta || 0);
+            let badge = null;
+            let isPayoff = false;
+            let extraNote = "";
+
+            if (activeTwist && activeTwist.id === "mist_veil" && hpDelta < 0) {
+              hpDelta = 0;
+              extraNote += " 은신 장막 덕분에 위험한 반격을 흘려보냈다.";
+            }
+
+            state.tacticalStats.attempts += 1;
+            if (mgRes.tier === "great") {
+              state.tacticalStats.wins += 1;
+              state.tacticalStats.greats += 1;
+              hpDelta = Math.max(0, hpDelta);
+              inkDelta += 1;
+              extraNote += ` [${mgRes.gameName} 대성공] 완벽한 실력으로 한 치의 빈틈도 없이 국면을 장악했다.`;
+            } else if (mgRes.tier === "clear" || mgRes.tier === "rewrite") {
+              state.tacticalStats.wins += 1;
+              extraNote += ` [${mgRes.gameName} ${mgRes.tier === "rewrite" ? "잉크 역전" : "돌파"}]` + (mgRes.note ? " " + mgRes.note : "");
+            } else {
+              hpDelta -= 2;
+              extraNote += ` [${mgRes.gameName} 위기] 적의 압박에 상처를 입었으나 끝내 단서를 손에서 놓지 않았다.`;
+            }
+
+            if (reqId && hasReq) {
+              const paid = ns.State.payOffForeshadow(state, reqId, chNo);
+              inkDelta += 1;
+              if (ns.State.hasRelic(state, "case_notebook")) {
+                hpDelta += 2;
+                inkDelta += 1;
+              }
+              isPayoff = true;
+              badge = paid ? `복선 회수: ${paid.label}` : "복선 회수";
+            } else if (choice.giveForeshadow && choice.giveForeshadow.id) {
+              const planted = ns.State.plantForeshadow(state, choice.giveForeshadow, chNo);
+              if (planted) badge = `복선 심기: ${choice.giveForeshadow.label}`;
+            }
+
+            badge = (badge ? badge + " · " : "") + `${mgRes.gameName}`;
+            ns.State.applyStatDelta(state, hpDelta, inkDelta);
+
+            const baseProse = mgRes.arenaResult ? mgRes.arenaResult.prose : (choice.outcomeProse || "");
+            onComplete({
+              prose: baseProse + extraNote,
+              badge,
+              isPayoff,
+              tone: isPayoff ? "payoff" : (mgRes.tier === "fail" ? "wound" : (mgRes.tier === "rewrite" ? "rewrite" : "triumph")),
+            });
+          });
+        });
+
+        list.appendChild(btn);
+      });
+
+      container.appendChild(list);
+    }
+
+    drawChoices();
+    return function cleanup() {
+      if (typeof activeCleanup === "function") {
+        try { activeCleanup(); } catch (_) {}
+      }
+    };
+  }
+
+  ns.NarrativeMode = { render };
+})(window.Inkbound);
+
+
+// === src/modes/tacticalMode.js ===
+// 모드 1: 다합 전술 공방전 (적 예고 행동 + 장르별 비반복 전투 묘사 + 문장 수식어 기믹)
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  function roll2d6() {
+    return [Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 1];
+  }
+
+  const BATTLE_LINES = {
+    gothic: {
+      crit: [
+        "{hero}의 날 선 판단이 적의 약점을 정확히 파고들자, 그림자의 핵이 크게 갈라지며 굉음을 냈다.",
+        "은촛대의 그림자를 비껴간 {hero}의 일격이 적의 빈틈을 꿰뚫어 전세를 단숨에 뒤흔들었다.",
+        "차가운 살기가 교차하는 찰나, {hero}은(는) 반 박자 빠른 역습으로 적의 기세를 거칠게 꺾어 놓았다.",
+      ],
+      hit: [
+        "축축한 석조 바닥을 박찬 {hero}은(는) 적의 공세를 흘려보내며 묵직한 유효타를 안겼다.",
+        "촛불이 일렁이는 어둠 속에서 {hero}의 단검이 적의 측면을 예리하게 스치고 지나갔다.",
+        "끈질기게 파고드는 압박을 버텨 낸 {hero}은(는) 침착한 반격으로 균형을 되찾았다.",
+      ],
+      hurt: [
+        "저주받은 냉기가 실린 역습이 {hero}의 외투를 찢고 파고들며 붉은 상흔을 남겼다.",
+        "어둠 속에서 뻗어 나온 일격에 어깨가 저릿했으나, {hero}은(는) 끝내 무릎을 꿇지 않았다.",
+      ],
+    },
+    cyberpunk: {
+      crit: [
+        "{hero}의 신경 가속이 한계치에 달하며 적의 장갑 이음새를 정확히 가격해 전류를 폭주시켰다.",
+        "산성비 사이로 번쩍인 {hero}의 치명적 카운터가 적의 센서 모듈을 단번에 박살 냈다.",
+        "적의 기동 궤적을 미리 읽어 낸 {hero}가 빈틈을 꿰뚫자 붉은 스파크가 사방으로 튀었다.",
+      ],
+      hit: [
+        "의체 관절이 굉음을 내는 접전 끝에 {hero}가 유효한 타격을 꽂아 넣어 적을 밀어냈다.",
+        "네온 불빛이 흔들리는 빗속에서 {hero}의 정확한 파고듦이 적의 방어 태세를 무너뜨렸다.",
+        "교란 신호를 섞어 파고든 {hero}가 적의 동력선을 스치며 확실한 우위를 잡았다.",
+      ],
+      hurt: [
+        "고출력 충격파가 {hero}의 외피를 강타하며 경고음이 시야를 붉게 물들였다.",
+        "거친 반격에 의체 팔이 삐걱거리며 피가 튀었으나, {hero}는 즉각 자세를 고쳐 잡았다.",
+      ],
+    },
+    murim: {
+      crit: [
+        "{hero}의 검끝에서 터져 나온 매서운 검기가 적의 초식을 정면으로 꺾고 호신강기를 찢어발겼다.",
+        "달빛을 가르는 듯한 절묘한 신법으로 사각에 파고든 {hero}의 일검이 적의 맥을 정확히 찔렀다.",
+        "천둥 같은 기합과 함께 몰아친 {hero}의 연격에 적의 보법이 완전히 무너져 내렸다.",
+      ],
+      hit: [
+        "검풍이 부딪치는 치열한 공방 속에서 {hero}은(는) 빈틈없는 초식으로 적의 기세를 한 꺼풀 꺾었다.",
+        "물 흐르듯 흘려낸 막기 끝에 {hero}의 날카로운 찌르기가 적의 소매를 깊게 갈랐다.",
+        "내공을 실은 묵직한 반격이 적의 수비를 밀어붙이며 주도권을 되찾아 왔다.",
+      ],
+      hurt: [
+        "사나운 마기가 실린 역습이 {hero}의 어깨를 스치며 옷자락을 붉게 적셨다.",
+        "강력한 경력에 밀려 한 걸음 물러섰으나, {hero}의 시선은 더욱 서늘하게 빛났다.",
+      ],
+    },
+  };
+
+  function pickBattleLine(state, kind) {
+    const gid = state.genreId || "gothic";
+    const pool = (BATTLE_LINES[gid] && BATTLE_LINES[gid][kind]) || BATTLE_LINES.gothic[kind];
+    const mem = state.storyMemory || (state.storyMemory = { usedFollowups: [], usedBattleLines: [] });
+    mem.usedBattleLines = mem.usedBattleLines || [];
+    let avail = pool.filter((_, idx) => !mem.usedBattleLines.includes(`${gid}_${kind}_${idx}`));
+    if (avail.length === 0) {
+      avail = pool;
+    }
+    const chosen = avail[Math.floor(Math.random() * avail.length)];
+    const chosenIdx = pool.indexOf(chosen);
+    mem.usedBattleLines.push(`${gid}_${kind}_${chosenIdx}`);
+    return chosen;
+  }
+
+  const INTENTS = [
+    {
+      id: "fierce",
+      label: "🔥 맹공 예고",
+      desc: "적이 거칠게 돌진합니다. 실패 시 피해 +1, 대신 공세적 돌파 성공 시 적 기세 -2!",
+      targetDelta: 0,
+      failDmgDelta: 1,
+    },
+    {
+      id: "guard",
+      label: "🛡️ 철벽 수비",
+      desc: "적이 방어 자세를 굳힙니다. 정면 목표치 +1, 대신 '지략(wit)'으로 우회 간파 가능!",
+      targetDelta: 1,
+      failDmgDelta: 0,
+    },
+    {
+      id: "exposed",
+      label: "⚡ 빈틈 노출",
+      desc: "적의 호흡이 흐트러졌습니다. 목표치 -1 완화 (절호의 공격 기회!)",
+      targetDelta: -1,
+      failDmgDelta: 0,
+    },
+  ];
+
+  function render(container, state, card, onComplete) {
+    const cfg = card.tacticalConfig || {};
+    const chNo = state.currentChapterNo || state.chapterIndex + 1;
+    const isBoss = [4, 8, 11, 12].includes(chNo);
+    const maxPoise = isBoss ? 3 : 2;
+    let enemyPoise = maxPoise;
+
+    const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
+    const twistId = activeTwist ? activeTwist.id : "";
+
+    const defaultStatKey = cfg.statUsed === "wit" ? "wit" : "prowess";
+    const relicBonus = ns.State.hasRelic(state, "gold_nib") ? 1 : 0;
+
+    let selectedStance = "standard";
+    let roundNo = 1;
+    let awaitingFailResolution = false;
+    let lastRoll = null;
+    let foreshadowStrikeUsed = false;
+    let battleRewriteUsed = false;
+    let tookDamageInBattle = false;
+    let greatHits = 0;
+    const roundLogs = [];
+    const proseFragments = [];
+
+    // 문장 조립 수식어: trap_blast 선제 기폭!
+    if (twistId === "trap_blast") {
+      enemyPoise = Math.max(1, enemyPoise - 1);
+      roundLogs.push(`💥 [${activeTwist.name}] 선제 기폭 적중! 전투 시작과 동시에 적 기세 -1!`);
+      proseFragments.push(`교전이 열리자마자 미리 준비해 둔 기폭 장치가 터져 나오며 적의 기세를 시작부터 크게 꺾어 놓았다.`);
+    }
+
+    function getCurrentIntent() {
+      const idx = (roundNo + chNo) % INTENTS.length;
+      return INTENTS[idx];
+    }
+
+    function getStanceMod() {
+      if (selectedStance === "aggressive") return 1;
+      if (selectedStance === "cautious") return -1;
+      return 0;
+    }
+
+    function getEffectiveStat(intent) {
+      if (intent.id === "guard" && selectedStance === "cautious") {
+        // 철벽 수비 + 신중한 우회는 지략 판정으로 간파 가능
+        return { key: "wit", label: "지략(간파)", val: (state.stats.wit || 2) + 1 };
+      }
+      const val = state.stats[defaultStatKey] || 2;
+      return {
+        key: defaultStatKey,
+        label: defaultStatKey === "wit" ? "지략" : "기백",
+        val: val,
+      };
+    }
+
+    function getEffectiveTarget(intent) {
+      let t = Number(cfg.targetScore || 9) + intent.targetDelta;
+      if (twistId === "clue_echo" && state.foreshadowsPlanted.length === 0) t -= 1;
+      if (twistId === "dire_ambush") t += 1;
+      return Math.max(6, t);
+    }
+
+    function getTwistRollBonus(statKey) {
+      let b = 0;
+      if (twistId === "blood_focus") b += 2;
+      if (twistId === "calm_breath" && statKey === "wit") b += 1;
+      return b;
+    }
+
+    function computeDamage(intent) {
+      let baseDmg = Number(cfg.damageOnFail || 3) + (intent ? intent.failDmgDelta : 0);
+      if (selectedStance === "aggressive") baseDmg += 2;
+      if (selectedStance === "cautious") baseDmg = Math.max(1, Math.ceil(baseDmg / 2));
+      if (twistId === "mist_veil") baseDmg = Math.max(1, baseDmg - 2);
+      return baseDmg;
+    }
+
+    function finishCombat(outcomeType) {
+      if (outcomeType === "great") {
+        state.tacticalStats.wins += 1;
+        state.tacticalStats.greats += 1;
+        ns.State.applyStatDelta(state, 0, 1);
+      } else if (outcomeType === "win" || outcomeType === "rewrite") {
+        state.tacticalStats.wins += 1;
+      }
+
+      let endingProse = cfg.successProse || "";
+      let badge = isBoss ? "강적 제압" : "전술 돌파";
+      let tone = "triumph";
+
+      if (outcomeType === "great") {
+        endingProse = cfg.greatProse || cfg.successProse;
+        badge = "완벽한 제압 (영감 +1)";
+      } else if (outcomeType === "rewrite") {
+        endingProse = cfg.rewriteProse || cfg.successProse;
+        badge = "잉크 개입 · 전세 역전";
+        tone = "rewrite";
+      } else if (outcomeType === "dead") {
+        endingProse = cfg.failProse || "";
+        badge = "치명상";
+        tone = "wound";
+      } else if (tookDamageInBattle) {
+        tone = "wound";
+      }
+
+      const combined = proseFragments.length > 0
+        ? proseFragments.join(" ") + " " + endingProse
+        : endingProse;
+
+      onComplete({
+        prose: combined,
+        badge,
+        isPayoff: false,
+        tone,
+      });
+    }
+
+    function draw() {
+      container.innerHTML = "";
+      const intent = getCurrentIntent();
+      const effStat = getEffectiveStat(intent);
+      const targetScore = getEffectiveTarget(intent);
+      const twistRollBonus = getTwistRollBonus(effStat.key);
+
+      const heading = document.createElement("h3");
+      heading.className = "stage-heading";
+      heading.textContent = `${isBoss ? "결전 · " : "전술 공방 · "}${cfg.enemyName || card.title}`;
+      container.appendChild(heading);
+
+      const desc = document.createElement("p");
+      desc.className = "stage-sub";
+      desc.textContent = ns.ProseStitcher.applyTokens(cfg.threatDesc || "", state.heroName);
+      container.appendChild(desc);
+
+      const box = document.createElement("div");
+      box.className = "tactical-box";
+
+      // 적 예고 행동 배너
+      const intentBar = document.createElement("div");
+      intentBar.style.cssText = "background:rgba(166,58,58,0.18);border:1px solid #A63A3A;padding:8px 12px;border-radius:6px;margin-bottom:12px;font-size:0.85rem;";
+      intentBar.innerHTML = `<strong>${intent.label}</strong> — ${intent.desc}`;
+      box.appendChild(intentBar);
+
+      const poiseDots = Array.from({ length: maxPoise }, (_, i) =>
+        i < enemyPoise ? "◆" : "◇"
+      ).join(" ");
+      const headerRow = document.createElement("div");
+      headerRow.style.cssText = "display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:0.9rem;";
+      headerRow.innerHTML = `
+        <span>적 기세: <strong style="color:#F28B82;letter-spacing:3px;">${poiseDots}</strong> (${enemyPoise}/${maxPoise})</span>
+        <span>${roundNo}합 · <strong>${effStat.label} (+${effStat.val})</strong>${relicBonus + twistRollBonus ? ` · 추가 +${relicBonus + twistRollBonus}` : ""} · 목표 <strong>${targetScore}</strong></span>
+      `;
+      box.appendChild(headerRow);
+
+      const stanceGrid = document.createElement("div");
+      stanceGrid.className = "stance-grid";
+      const stances = [
+        { id: "aggressive", title: "공세적 돌파", sub: intent.id === "fierce" ? "판정 +1 · 성공 시 기세 -2!" : "판정 +1 · 실패 시 피해 +2" },
+        { id: "standard", title: "정석 대응", sub: "판정 +0 · 기본 피해" },
+        { id: "cautious", title: "신중한 우회", sub: intent.id === "guard" ? "지략(+1) 우회! · 피해 절반" : "판정 -1 · 실패 시 피해 절반" },
+      ];
+      stances.forEach((st) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "preset-btn" + (selectedStance === st.id ? " selected" : "");
+        b.disabled = awaitingFailResolution;
+        b.innerHTML = `<div class="preset-name">${st.title}</div><div class="preset-desc">${st.sub}</div>`;
+        b.addEventListener("click", () => {
+          selectedStance = st.id;
+          draw();
+        });
+        stanceGrid.appendChild(b);
+      });
+      box.appendChild(stanceGrid);
+
+      const diceStage = document.createElement("div");
+      diceStage.className = "dice-stage";
+
+      if (!awaitingFailResolution) {
+        const msg = roundLogs.length > 0
+          ? roundLogs[roundLogs.length - 1]
+          : "적의 예고를 보고 태세를 골라 다음 합을 겨루세요.";
+        diceStage.innerHTML = `<div class="dice-readout" style="font-size:0.96rem;">${msg}</div>`;
+
+        const btns = document.createElement("div");
+        btns.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
+
+        const rollBtn = document.createElement("button");
+        rollBtn.type = "button";
+        rollBtn.className = "btn btn-primary";
+        rollBtn.textContent = `${roundNo}합 주사위 굴리기 (2d6)`;
+        rollBtn.addEventListener("click", () => {
+          state.tacticalStats.attempts += 1;
+          if (selectedStance === "aggressive") state.highRiskCount += 1;
+          const [d1, d2] = roll2d6();
+          const mod = getStanceMod();
+          const total = d1 + d2 + effStat.val + mod + relicBonus + twistRollBonus;
+          lastRoll = { d1, d2, mod, total, statLabel: effStat.label, statVal: effStat.val, extra: relicBonus + twistRollBonus, target: targetScore };
+
+          const isCrit = total >= targetScore + 3 || (intent.id === "fierce" && selectedStance === "aggressive" && total >= targetScore);
+          if (isCrit) {
+            greatHits += 1;
+            enemyPoise = Math.max(0, enemyPoise - 2);
+            roundLogs.push(`[${d1}+${d2}+보정=${total}] 결정타! 적 기세 -2`);
+            proseFragments.push(pickBattleLine(state, "crit"));
+            if (enemyPoise <= 0) {
+              finishCombat(battleRewriteUsed ? "rewrite" : "great");
+              return;
+            }
+            roundNo += 1;
+            draw();
+          } else if (total >= targetScore) {
+            enemyPoise = Math.max(0, enemyPoise - 1);
+            roundLogs.push(`[${d1}+${d2}+보정=${total}] 유효타! 적 기세 -1`);
+            proseFragments.push(pickBattleLine(state, "hit"));
+            if (enemyPoise <= 0) {
+              finishCombat(battleRewriteUsed ? "rewrite" : (greatHits > 0 ? "great" : "win"));
+              return;
+            }
+            roundNo += 1;
+            draw();
+          } else {
+            awaitingFailResolution = true;
+            draw();
+          }
+        });
+        btns.appendChild(rollBtn);
+
+        if (!foreshadowStrikeUsed && state.foreshadowsPlanted.length > 0) {
+          const fp = state.foreshadowsPlanted[state.foreshadowsPlanted.length - 1];
+          const fpBtn = document.createElement("button");
+          fpBtn.type = "button";
+          fpBtn.className = "btn btn-sm";
+          fpBtn.style.borderColor = "#459D8F";
+          fpBtn.textContent = `★ 복선 인용 일격 (${fp.label})`;
+          fpBtn.addEventListener("click", () => {
+            foreshadowStrikeUsed = true;
+            enemyPoise = Math.max(0, enemyPoise - 1);
+            roundLogs.push(`★ '${fp.label}'의 통찰로 적 기세 -1!`);
+            proseFragments.push(`결정적인 순간 {hero}의 뇌리를 스친 '${fp.label}'의 단서가 적의 허점을 폭로했고, 날 선 일격이 정확히 꽂혔다.`);
+            if (enemyPoise <= 0) {
+              finishCombat(battleRewriteUsed ? "rewrite" : "win");
+              return;
+            }
+            roundNo += 1;
+            draw();
+          });
+          btns.appendChild(fpBtn);
+        }
+
+        diceStage.appendChild(btns);
+      } else {
+        const dmg = computeDamage(intent);
+        const modText = lastRoll.mod === 0 ? "" : (lastRoll.mod > 0 ? `+${lastRoll.mod}` : `${lastRoll.mod}`);
+        const extraText = lastRoll.extra ? `+추가${lastRoll.extra}` : "";
+        const readout = document.createElement("div");
+        readout.innerHTML = `
+          <div class="dice-readout">[${lastRoll.d1}] + [${lastRoll.d2}] + ${lastRoll.statLabel} ${lastRoll.statVal}${modText}${extraText} = <strong>${lastRoll.total}</strong> (목표 ${lastRoll.target})</div>
+          <div style="font-size:0.86rem;color:#F9C6C6;margin-top:4px;">위기! 그대로 맞으면 체력 -${dmg} 피해를 입습니다.</div>
+        `;
+        diceStage.appendChild(readout);
+
+        const actions = document.createElement("div");
+        actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
+
+        if (state.stats.ink > 0) {
+          const rewriteBtn = document.createElement("button");
+          rewriteBtn.type = "button";
+          rewriteBtn.className = "btn btn-primary";
+          rewriteBtn.textContent = "✒ 잉크로 문장 고쳐쓰기 (영감 -1 · 피해 무효 & 반격)";
+          rewriteBtn.addEventListener("click", () => {
+            state.rewritesUsed += 1;
+            battleRewriteUsed = true;
+            ns.State.applyStatDelta(state, 0, -1);
+            enemyPoise = Math.max(0, enemyPoise - 1);
+            awaitingFailResolution = false;
+            roundLogs.push("✒ 문장을 고쳐 써 위기를 무효화하고 역습! 적 기세 -1");
+            proseFragments.push(`위기의 찰나 만년필이 허공에 덧그린 문장이 현실의 궤적을 비틀어 {hero}에게 반격의 기회를 열어 주었다.`);
+            if (enemyPoise <= 0) {
+              finishCombat("rewrite");
+              return;
+            }
+            roundNo += 1;
+            draw();
+          });
+          actions.appendChild(rewriteBtn);
+        }
+
+        const acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.className = "btn btn-danger";
+        acceptBtn.textContent = `상처를 감수하고 버틴다 (체력 -${dmg})`;
+        acceptBtn.addEventListener("click", () => {
+          tookDamageInBattle = true;
+          ns.State.applyStatDelta(state, -dmg, 0);
+          awaitingFailResolution = false;
+          roundLogs.push(`체력 -${dmg} 피격! 고통을 삼키며 다시 자세를 잡았다.`);
+          proseFragments.push(pickBattleLine(state, "hurt"));
+          if (state.isDead) {
+            finishCombat("dead");
+            return;
+          }
+          roundNo += 1;
+          draw();
+        });
+        actions.appendChild(acceptBtn);
+
+        diceStage.appendChild(actions);
+      }
+
+      box.appendChild(diceStage);
+
+      if (roundLogs.length > 0) {
+        const logDiv = document.createElement("div");
+        logDiv.style.cssText = "font-size:0.82rem;color:#9FB0C4;border-top:1px solid #2F4057;padding-top:10px;";
+        logDiv.innerHTML = roundLogs.map((l, idx) => `<div>${idx + 1}. ${l}</div>`).join("");
+        box.appendChild(logDiv);
+      }
+
+      container.appendChild(box);
+    }
+
+    draw();
+  }
+
+  ns.TacticalMode = { render };
+})(window.Inkbound);
+
+
 // === src/platform/shareAndDrive.js ===
 // 다운로드(.txt/.md/.html/PDF) + URL 공유 + Google Apps Script 온라인 도서관/드라이브 연동
 window.Inkbound = window.Inkbound || {};
@@ -7212,6 +8754,8 @@ window.Inkbound = window.Inkbound || {};
   let selectedGenreId = "";
   let selectedPresetIdx = 0;
   let selectedLengthMode = "full";
+  let selectedStartAct = 1;
+  let metaModalTab = "perks";
   let runState = null;
   let currentNovel = null;
   let libraryTab = "local"; // local | online
@@ -7294,6 +8838,17 @@ window.Inkbound = window.Inkbound || {};
 
     $("btn-len-full").classList.toggle("selected", selectedLengthMode === "full");
     $("btn-len-short").classList.toggle("selected", selectedLengthMode === "short");
+
+    refreshMetaBadge();
+    const actBox = $("start-act-box");
+    if (actBox) {
+      const canJump = Boolean(ns.Meta && ns.Meta.hasPerk("perk_atlas"));
+      actBox.classList.toggle("hidden", !canJump);
+      if (!canJump) selectedStartAct = 1;
+      actBox.querySelectorAll("[data-act]").forEach((b) => {
+        b.classList.toggle("selected", Number(b.getAttribute("data-act")) === selectedStartAct);
+      });
+    }
 
     const genreList = $("genre-list");
     genreList.innerHTML = "";
@@ -7393,7 +8948,7 @@ window.Inkbound = window.Inkbound || {};
     };
     const heroName = $("input-hero-name").value;
     const penName = $("input-pen-name").value;
-    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode);
+    runState = ns.State.createRunState(genre, preset, heroName, penName, selectedLengthMode, selectedStartAct);
     intermissionState = null;
     composerState = null;
     currentNovel = null;
@@ -7443,12 +8998,14 @@ window.Inkbound = window.Inkbound || {};
     renderManuscriptInto($("play-manuscript"), runState, true);
 
     const s = runState.stats;
+    const hasCorruption = Boolean(ns.Meta && ns.Meta.hasPerk("concept_corruption"));
     $("play-status-strip").innerHTML = `
       <div class="stat-pill"><span class="stat-label">체력</span><span class="stat-value hp">${s.hp}/${s.maxHp}</span></div>
       <div class="stat-pill"><span class="stat-label">영감</span><span class="stat-value ink">${s.ink}/${s.maxInk}</span></div>
       <div class="stat-pill"><span class="stat-label">기백</span><span class="stat-value">${s.prowess}</span></div>
       <div class="stat-pill"><span class="stat-label">지략</span><span class="stat-value">${s.wit}</span></div>
       <div class="stat-pill"><span class="stat-label">긴장도</span><span class="stat-value tension">${s.tension}%</span></div>
+      ${hasCorruption ? `<div class="stat-pill"><span class="stat-label">침식</span><span class="stat-value" style="color:#C084FC;">${runState.corruption || 0}%</span></div>` : ""}
     `;
 
     const tray = $("foreshadow-tray");
@@ -7469,12 +9026,41 @@ window.Inkbound = window.Inkbound || {};
       const owned = (runState.relics || [])
         .map((rid) => (ns.RELICS || []).find((r) => r.id === rid))
         .filter(Boolean);
-      if (owned.length === 0) {
+      const hasAny = owned.length > 0 || Boolean(runState.companionName);
+      if (!hasAny) {
         relicTray.classList.add("hidden");
       } else {
         relicTray.classList.remove("hidden");
-        relicTray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">집필 유물:</span>` +
+        const compChip = runState.companionName
+          ? `<span class="fp-chip" style="border-color:#A78BFA;color:#EDE9FE;">★ 동행: ${escapeHtml(runState.companionName)}</span>`
+          : "";
+        relicTray.innerHTML = `<span style="color:#9FB0C4;margin-right:4px;">특수 자산:</span>${compChip}` +
           owned.map((r) => `<span class="relic-chip" title="${escapeHtml(r.desc)}">✦ ${escapeHtml(r.name)}</span>`).join("");
+      }
+    }
+
+    const dimBar = $("dimension-bar");
+    if (dimBar) {
+      const canShift = Boolean(ns.Meta && ns.Meta.hasPerk("perk_dimension")) && (runState.phase === "choose_card" || runState.phase === "intermission") && !composerState;
+      if (!canShift) {
+        dimBar.classList.add("hidden");
+        dimBar.innerHTML = "";
+      } else {
+        dimBar.classList.remove("hidden");
+        const others = genres.filter((g) => g.id !== runState.genreId);
+        dimBar.innerHTML = `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:6px;background:rgba(167,139,250,0.12);border:1px solid #8B5CF6;font-size:0.82rem;">
+          <span style="color:#DDD6FE;">🌀 평행세계의 책갈피(스토리라인 전환):</span>
+          ${others.map((og) => `<button type="button" class="btn btn-sm" data-shift-genre="${escapeHtml(og.id)}">${escapeHtml(og.title)}로 전환</button>`).join("")}
+        </div>`;
+        dimBar.querySelectorAll("[data-shift-genre]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const target = genres.find((g) => g.id === b.getAttribute("data-shift-genre"));
+            if (target && ns.State.switchStorylineGenre(runState, target)) {
+              showToast(`스토리라인을 『${target.title}』 차원으로 전환했습니다!`);
+              renderPlayView();
+            }
+          });
+        });
       }
     }
 
@@ -7684,6 +9270,19 @@ window.Inkbound = window.Inkbound || {};
       });
       stage.appendChild(twistList);
 
+      if (ns.Meta && ns.Meta.hasPerk("concept_corruption")) {
+        const corruptBtn = document.createElement("button");
+        corruptBtn.type = "button";
+        corruptBtn.className = "choice-btn" + (composerState.injectCorruption ? " payoff-choice" : "");
+        corruptBtn.style.marginBottom = "12px";
+        corruptBtn.innerHTML = `<strong>${composerState.injectCorruption ? "☑" : "☐"} 🩸 금기 잉크 주입 (침식 +25% · 미니게임 강력 버프)</strong><span class="choice-meta">미로 시야/퍼즐·자물쇠 시간/급소 구간 대폭 강화 · 침식 60%↑ 완주 시 히든 진엔딩</span>`;
+        corruptBtn.addEventListener("click", () => {
+          composerState.injectCorruption = !composerState.injectCorruption;
+          renderCardSelection(stage, chapter);
+        });
+        stage.appendChild(corruptBtn);
+      }
+
       const commitBtn = document.createElement("button");
       commitBtn.type = "button";
       commitBtn.className = "btn btn-primary";
@@ -7698,10 +9297,14 @@ window.Inkbound = window.Inkbound || {};
         runState.tensionHistory.push(runState.stats.tension);
         if (card.tensionDelta >= 12) runState.highRiskCount += 1;
 
-        runState.storyMemory = runState.storyMemory || { usedFollowups: [], usedBattleLines: [] };
+        runState.storyMemory = runState.storyMemory || { usedFollowups: [], usedBattleLines: [], recentGames: [] };
         runState.storyMemory.lastCardTitle = card.title;
         runState.storyMemory.lastMode = card.mode;
         runState.storyMemory.activeTwist = chosenTwist;
+        runState.corruptionActiveThisChapter = Boolean(composerState.injectCorruption);
+        if (runState.corruptionActiveThisChapter) {
+          runState.corruption = Math.min(100, (runState.corruption || 0) + 25);
+        }
 
         if (chosenTwist) {
           let tHp = Number(chosenTwist.hpDelta || 0);
@@ -7728,7 +9331,8 @@ window.Inkbound = window.Inkbound || {};
           }
         }
 
-        const fullProse = chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse;
+        const fullProse = (chosenTwist ? `${card.draftProse} ${chosenTwist.clauseText}` : card.draftProse) +
+          (runState.corruptionActiveThisChapter ? " 붉고 검은 금기 잉크가 펜촉에서 뿜어져 나오며 세계의 법칙마저 비틀어 놓기 시작했다." : "");
         ns.ProseStitcher.appendParagraph(
           runState,
           chapter.chapterNo,
@@ -7774,14 +9378,10 @@ window.Inkbound = window.Inkbound || {};
         );
         if (payoffReady) tags.push("★ 복선 회수 분기 포함");
       }
-      if (card.mode === "arena2d" && card.arenaConfig && card.arenaConfig.arenaType) {
-        const atLabel = card.arenaConfig.arenaType === "bridge_rush"
-          ? "화염 추격 질주"
-          : card.arenaConfig.arenaType === "seal_purge"
-          ? "결계 석판 정화"
-          : "은신 파편 회수";
-        tags.push(`2D: ${atLabel}`);
-      }
+      const gameHint = ns.MinigameRouter
+        ? ns.MinigameRouter.formatCandidateHint(card.title + " " + card.summary, card.mode)
+        : (MODE_LABEL[card.mode] || card.mode);
+      tags.push(`🎲 예상 게임: ${gameHint}`);
 
       btn.innerHTML = `
         <div class="card-top-row">
@@ -7836,12 +9436,23 @@ window.Inkbound = window.Inkbound || {};
 
       mem.lastOutcomeTone = result.tone || (result.isPayoff ? "payoff" : "normal");
       mem.activeTwist = null;
+      runState._companionRescuedThisChapter = false;
+      runState.corruptionActiveThisChapter = false;
+      if (ns.Meta) ns.Meta.markChapterVisited(runState.genreId, chapter.chapterNo);
+
+      let companionLine = "";
+      if (runState.companionName && ns.Meta && !runState.isDead) {
+        const comp = ns.Meta.getCompanion(runState.genreId);
+        if (comp && comp.lines && comp.lines.length > 0) {
+          companionLine = " " + comp.lines[runState.chapterIndex % comp.lines.length];
+        }
+      }
 
       ns.ProseStitcher.appendParagraph(
         runState,
         chapter.chapterNo,
         "",
-        (result.prose || "") + extraGrowth,
+        (result.prose || "") + extraGrowth + companionLine,
         result.badge,
         result.isPayoff
       );
@@ -7870,11 +9481,50 @@ window.Inkbound = window.Inkbound || {};
     }
 
     if (card.mode === "narrative") {
-      ns.NarrativeMode.render(stage, runState, card, handleModeComplete);
-    } else if (card.mode === "tactical") {
-      ns.TacticalMode.render(stage, runState, card, handleModeComplete);
+      activeCleanup = ns.NarrativeMode.render(stage, runState, card, handleModeComplete);
     } else {
-      activeCleanup = ns.Arena2dMode.render(stage, runState, card, handleModeComplete);
+      activeCleanup = ns.MinigameRouter.launchWithRoulette(
+        stage,
+        runState,
+        card.title + " " + card.summary,
+        card,
+        (mgRes) => {
+          if (mgRes.arenaResult) {
+            handleModeComplete(mgRes.arenaResult);
+            return;
+          }
+          const tc = card.tacticalConfig || {};
+          const ac = card.arenaConfig || {};
+          let prose = "";
+          let badge = mgRes.gameName;
+          let tone = "triumph";
+
+          runState.tacticalStats.attempts += 1;
+          if (mgRes.tier === "great") {
+            runState.tacticalStats.wins += 1;
+            runState.tacticalStats.greats += 1;
+            ns.State.applyStatDelta(runState, 0, 1);
+            prose = tc.greatProse || ac.flawlessProse || "{hero}은(는) 눈부신 실력으로 위기를 단숨에 제압했다.";
+            badge += " · 대성공 (영감 +1)";
+          } else if (mgRes.tier === "rewrite") {
+            runState.tacticalStats.wins += 1;
+            prose = tc.rewriteProse || ac.clearProse || "잉크로 현실을 고쳐 쓰며 위기를 역전시켰다.";
+            badge += " · 잉크 역전";
+            tone = "rewrite";
+          } else if (mgRes.tier === "clear") {
+            runState.tacticalStats.wins += 1;
+            prose = (tc.successProse || ac.clearProse || "{hero}은(는) 치열한 승부 끝에 활로를 열어젖혔다.") + (mgRes.note ? " " + mgRes.note : "");
+            badge += " · 돌파";
+          } else {
+            ns.State.applyStatDelta(runState, -2, 0);
+            prose = tc.failProse || ac.hurtProse || "{hero}은(는) 상처를 안은 채 가까스로 다음 장으로 몸을 던졌다.";
+            badge += " · 위기 돌파 (체력 -2)";
+            tone = "wound";
+          }
+
+          handleModeComplete({ prose, badge, isPayoff: false, tone });
+        }
+      );
     }
   }
 
@@ -7897,7 +9547,87 @@ window.Inkbound = window.Inkbound || {};
     };
 
     ns.State.saveToLibrary(currentNovel);
+    if (ns.Meta) {
+      const res = ns.Meta.recordRunComplete(evaluation.totalScore);
+      refreshMetaBadge();
+      showToast(`탈고 완료! 작가 명성 +${res.reward} P를 획득했습니다.`);
+    }
     openNovelReport(currentNovel, false);
+  }
+
+  function refreshMetaBadge() {
+    if (!ns.Meta) return;
+    const meta = ns.Meta.loadMeta();
+    const btn = $("btn-open-meta-modal");
+    if (btn) btn.textContent = `✦ 특전 · 도감 (${meta.xp} P)`;
+    const badge = $("meta-xp-badge");
+    if (badge) badge.textContent = `보유 명성: ${meta.xp} P`;
+  }
+
+  function renderMetaModal() {
+    if (!ns.Meta) return;
+    const meta = ns.Meta.loadMeta();
+    refreshMetaBadge();
+
+    $("meta-tab-perks").classList.toggle("btn-primary", metaModalTab === "perks");
+    $("meta-tab-atlas").classList.toggle("btn-primary", metaModalTab === "atlas");
+
+    const body = $("meta-modal-body");
+    if (metaModalTab === "perks") {
+      body.innerHTML = `<div class="cards-stack">${ns.Meta.PERKS.map((p) => {
+        const owned = meta.unlockedPerks.includes(p.id);
+        return `
+          <div class="shelf-item" style="align-items:flex-start;">
+            <div class="shelf-meta">
+              <h4><span class="mode-badge mode-narrative" style="margin-right:6px;">${escapeHtml(p.category)}</span>${escapeHtml(p.name)}</h4>
+              <p>${escapeHtml(p.desc)}</p>
+            </div>
+            <button type="button" class="btn btn-sm ${owned ? "" : "btn-primary"}" ${owned ? "disabled" : `data-unlock-perk="${escapeHtml(p.id)}"`}>
+              ${owned ? "해금 완료" : `${p.cost} P 해금`}
+            </button>
+          </div>
+        `;
+      }).join("")}</div>`;
+
+      body.querySelectorAll("[data-unlock-perk]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const res = ns.Meta.unlockPerk(b.getAttribute("data-unlock-perk"));
+          if (res.ok) {
+            showToast(`특전 '${res.perk.name}'을(를) 해금했습니다!`);
+            renderMetaModal();
+            if (!$("view-intro").classList.contains("hidden")) renderIntro();
+          } else {
+            showToast(res.reason || "명성이 부족합니다.");
+          }
+        });
+      });
+    } else {
+      const allOpen = ns.Meta.hasPerk("perk_atlas");
+      body.innerHTML = `
+        <p class="stage-sub" style="margin-bottom:10px;">
+          ${allOpen ? "★ 전지적 작가 도감 활성화: 3대 장르 36개 챕터 전체 내용이 전면 공개되었습니다." : "방문한 장만 표시됩니다. '전지적 작가 도감' 특전을 해금하면 36개 전체 스토리라인이 즉시 공개됩니다."}
+        </p>
+        ${genres.map((g) => `
+          <div style="margin-bottom:16px;">
+            <h4 style="font-family:var(--font-serif);margin:0 0 8px;color:var(--gold-nib);">${escapeHtml(g.title)}</h4>
+            <div style="display:grid;gap:6px;">
+              ${g.chapters.map((ch) => {
+                const seen = allOpen || ns.Meta.isChapterVisited(g.id, ch.chapterNo);
+                return `
+                  <div style="padding:8px 10px;border-radius:6px;background:var(--desk-night);border:1px solid var(--desk-border);font-size:0.82rem;">
+                    <strong>${escapeHtml(ch.stageLabel)}</strong>
+                    ${seen
+                      ? `<div style="color:#CBD5E1;margin-top:2px;">사건: ${ch.cards.map((c) => escapeHtml(c.title)).join(" / ")}</div>`
+                      : `<div style="color:#64748B;margin-top:2px;">🔒 미탐험 장 (플레이하거나 도감 특전 해금 시 공개)</div>`
+                    }
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
   }
 
   function openNovelReport(novel, isReadOnly) {
@@ -8045,6 +9775,32 @@ window.Inkbound = window.Inkbound || {};
     });
 
     $("btn-new-from-eval").addEventListener("click", renderIntro);
+
+    document.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStartAct = Number(btn.getAttribute("data-act") || 1);
+        renderIntro();
+      });
+    });
+
+    const openMetaBtn = $("btn-open-meta-modal");
+    if (openMetaBtn) {
+      openMetaBtn.addEventListener("click", () => {
+        renderMetaModal();
+        $("meta-modal").classList.remove("hidden");
+      });
+    }
+    $("btn-close-meta-modal").addEventListener("click", () => {
+      $("meta-modal").classList.add("hidden");
+    });
+    $("meta-tab-perks").addEventListener("click", () => {
+      metaModalTab = "perks";
+      renderMetaModal();
+    });
+    $("meta-tab-atlas").addEventListener("click", () => {
+      metaModalTab = "atlas";
+      renderMetaModal();
+    });
 
     const installBtn = $("btn-install-pwa");
     if (installBtn) {
