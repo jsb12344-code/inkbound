@@ -89,7 +89,7 @@ window.Inkbound = window.Inkbound || {};
         stageLabel: "",
         text: ns.ProseStitcher.applyTokens(
           takeBait
-            ? `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 전생의 문장이 남긴 예언 떡밥을 품은 채 발을 떼었다.`
+            ? `원고의 첫 장 여백에는 과거에 쓰였던 전설 ${prevTitle}의 희미한 잉크 자국이 배어 있었다. {hero}은(는) 그 오래된 문장이 남긴 예언의 구절을 가슴에 품은 채 발을 떼었다.`
             : `과거의 기록 ${prevTitle}에서 얻은 맑은 영감이 {hero}의 붓끝에 조용히 스며들었다.`,
           cleanHero
         ),
@@ -114,7 +114,7 @@ window.Inkbound = window.Inkbound || {};
         chapterNo: startIndex,
         stageLabel: "",
         text: ns.ProseStitcher.applyTokens(
-          `{hero}은(는) 이미 수많은 관문을 돌파한 상태로 제${actNum}막의 분기점에서 직접 펜을 들었다. 앞선 여정의 단서와 성장이 몸에 배어 있었다.`,
+          `이미 앞선 관문을 숱하게 돌파한 {hero}은(는) 거센 풍파가 몰아치는 여정의 한복판으로 거침없이 발을 들였다. 지나온 길목에서 얻은 단서와 단련된 감각이 온몸에 배어 있었다.`,
           cleanHero
         ),
         badge: `전지적 도약 · 제${actNum}막부터 시작`,

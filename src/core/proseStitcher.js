@@ -29,7 +29,7 @@ window.Inkbound = window.Inkbound || {};
 
     let opener = `'${title}'의 여파를 뒤로하고 숨을 고른 뒤, `;
     if (tone === "payoff") {
-      opener = `'${title}'에서 오래된 떡밥의 실마리를 풀어낸 전율이 채 가시기도 전에, `;
+      opener = `'${title}'에서 오래도록 품어 온 비밀의 매듭을 풀어낸 여운이 채 가시기도 전에, `;
     } else if (tone === "triumph") {
       opener = `'${title}'의 난관을 흐트러짐 없이 돌파해 낸 기세를 몰아, `;
     } else if (tone === "rewrite") {
@@ -66,9 +66,9 @@ window.Inkbound = window.Inkbound || {};
     const unpaidCnt = Math.max(0, plantedCnt - paidCnt);
     const looseNote =
       unpaidCnt >= 2
-        ? ` 다만 끝내 풀리지 않은 채 여백 속에 남겨진 ${unpaidCnt}개의 떡밥이 독자들에게 찜찜하고 아쉬운 의문을 남겼다.`
+        ? ` 다만 여정의 길목에서 마주쳤던 ${unpaidCnt}가지 비밀은 끝내 베일을 벗지 못한 채 어둠 너머의 수수께끼로 남았다.`
         : unpaidCnt === 1
-        ? " 다만 한 가지 회수되지 못한 떡밥이 작은 맥거핀처럼 여운 뒤에 남았다."
+        ? " 다만 길목에서 스쳐 지나간 한 가지 비밀만큼은 끝내 풀리지 않은 수수께끼로 여운 뒤에 남았다."
         : "";
 
     if (state.isDead) {
@@ -94,7 +94,7 @@ window.Inkbound = window.Inkbound || {};
         state,
         state.maxChapters + 1,
         "완결 · 100% 떡밥회수 에필로그",
-        `여정의 초입부터 엄선해 심어 두었던 모든 떡밥들이 마침내 단 하나의 낭비도 없이 완벽하게 맞물려 회수되었다. {hero}은(는) 치열했던 사투와 고뇌의 끝에서 비로소 모든 진실의 매듭을 지으며, 스스로의 손으로 찬란한 마침표를 찍었다. 원고지의 마지막 줄은 황금빛 잉크로 굳어 한 편의 걸작으로 영원히 남았다.`,
+        `여정의 초입부터 흩어져 있던 단서와 비밀의 조각들이 마침내 하나의 선으로 이어지며 빈틈없이 제자리를 찾았다. {hero}은(는) 치열했던 사투와 고뇌의 끝에서 비로소 모든 진실의 매듭을 지으며, 스스로의 손으로 찬란한 마침표를 찍었다. 원고지의 마지막 줄은 황금빛 잉크로 굳어 영원히 남았다.`,
         `완전 떡밥회수 100% (${paidCnt}/${plantedCnt}건)`,
         true
       );

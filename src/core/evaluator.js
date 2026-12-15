@@ -195,7 +195,7 @@ window.Inkbound = window.Inkbound || {};
     } else if (state.secretFragmentsFound > 0) {
       critics.push({
         name: "독자 '만년필중독자'",
-        comment: `${hero}이(가) 2D 무대에서 숨겨진 비밀 파편까지 찾아내며 뒷이야기를 파헤칠 때 전율이 돋았습니다! 숨은 디테일 찾기가 최고네요.`,
+        comment: `${hero}이(가) 현장 한복판에서 숨겨진 비밀 파편까지 찾아내며 뒷이야기를 파헤칠 때 전율이 돋았습니다! 숨은 디테일 찾기가 최고네요.`,
       });
     } else if (state.arenaStats.flawless > 0) {
       critics.push({
@@ -214,6 +214,12 @@ window.Inkbound = window.Inkbound || {};
       });
     }
 
+    if (ns.Humanizer && typeof ns.Humanizer.resolveJosa === "function") {
+      return critics.map((c) => ({
+        name: c.name,
+        comment: ns.Humanizer.resolveJosa(c.comment),
+      }));
+    }
     return critics;
   }
 

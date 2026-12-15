@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v6: 휴머나이저·번역체 교정·돌발 변수 반영)
-const CACHE_NAME = "inkbound-pwa-v6";
+// 오프라인 캐시 서비스 워커 (v7: 조사 교정·제4의 벽 메타 용어 제거·문맥 이음 개선)
+const CACHE_NAME = "inkbound-pwa-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -810,10 +810,12 @@ window.Inkbound = window.Inkbound || {};
       if (activeTwist && activeTwist.id === "dire_ambush" && !runState.isDead && result.tone !== "wound") {
         if (card.mode === "narrative") {
           runState.stats.wit += 1;
-          extraGrowth = " 극한의 배수진 끝에 얻은 통찰이 지략(+1)을 한 단계 끌어올렸다.";
+          extraGrowth = " 극한의 배수진 끝에 얻은 날카로운 통찰이 시야를 한층 넓혀 주었다.";
+          result.badge = (result.badge ? result.badge + " · " : "") + "지략 +1";
         } else {
           runState.stats.prowess += 1;
-          extraGrowth = " 극한의 사투를 버텨 낸 경험이 기백(+1)을 한 단계 끌어올렸다.";
+          extraGrowth = " 극한의 사투를 버텨 낸 감각이 손끝의 기세를 한층 더 단단하게 벼려 주었다.";
+          result.badge = (result.badge ? result.badge + " · " : "") + "기백 +1";
         }
       }
 
@@ -825,13 +827,19 @@ window.Inkbound = window.Inkbound || {};
           const paid = ns.State.payOffForeshadow(runState, targetId, chapter.chapterNo);
           if (paid) {
             ns.State.applyStatDelta(runState, ns.State.hasRelic(runState, "case_notebook") ? 2 : 0, ns.State.hasRelic(runState, "case_notebook") ? 2 : 1);
-            result.prose = (result.prose || "") + ` 결정적인 순간, 앞서 던져 두었던 '${paid.label}' 떡밥이 마침내 완벽한 해답으로 회수되며 극적인 전율을 선사했다.`;
+            let payoffProse = ` 바로 그 찰나, {hero}은(는) 품속 깊이 간직해 두었던 '${paid.label}'을(를) 마침내 꺼내 들었다. 오래전부터 이어져 온 비밀의 조각이 비로소 제자리를 찾으며 운명의 흐름을 단번에 뒤바꾸어 놓았다.`;
+            if (runState.genreId === "murim") {
+              payoffProse = ` 바로 그 찰나, {hero}은(는) 오래전부터 품속 깊이 간직해 온 '${paid.label}'을(를) 마침내 꺼내 들었다. 숨겨 두었던 비장의 한 수가 결정적인 허점을 파고들며 승부의 추를 단번에 기울였다.`;
+            } else if (runState.genreId === "cyberpunk") {
+              payoffProse = ` 바로 그 찰나, {hero}은(는) 아껴 두었던 '${paid.label}'을(를) 마침내 가동했다. 오래전 확보해 둔 결정적 열쇠가 적의 방어망을 정면으로 꿰뚫으며 판세를 단숨에 뒤집었다.`;
+            }
+            result.prose = (result.prose || "") + payoffProse;
             result.badge = (result.badge ? result.badge + " · " : "") + `★ 떡밥회수: ${paid.label}`;
             result.isPayoff = true;
             result.tone = "payoff";
           }
         } else {
-          result.prose = (result.prose || "") + " 떡밥을 회수해 매듭지으려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
+          result.prose = (result.prose || "") + " 간직해 온 비장의 단서로 국면을 뒤집으려 했으나, 거센 압박에 밀려 끝내 틈을 만들지 못했다.";
           result.badge = (result.badge ? result.badge + " · " : "") + "떡밥회수 실패";
         }
       }

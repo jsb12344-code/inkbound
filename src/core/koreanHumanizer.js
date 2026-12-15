@@ -15,6 +15,24 @@ window.Inkbound = window.Inkbound || {};
     return { isHangul: false, hasBatchim: false, isRieul: false };
   }
 
+  // {hero} 토큰과 직결 조사(은/는, 이/가, 을/를, 과/와, (으)로, 이었/였, 아/야)를 치환 전에 먼저 받침 판별
+  function replaceHeroTokens(text, heroName) {
+    let out = String(text || "");
+    if (!heroName) return out;
+    const clean = String(heroName).trim() || "주인공";
+    const j = getJongInfo(clean[clean.length - 1]);
+    out = out
+      .replace(/\{hero\}(?:은\(는\)|은|는)(?![가-힣])/g, clean + (j.hasBatchim ? "은" : "는"))
+      .replace(/\{hero\}(?:이\(가\)|이|가)(?![가-힣])/g, clean + (j.hasBatchim ? "이" : "가"))
+      .replace(/\{hero\}(?:을\(를\)|을|를)(?![가-힣])/g, clean + (j.hasBatchim ? "을" : "를"))
+      .replace(/\{hero\}(?:과\(와\)|과|와)(?![가-힣])/g, clean + (j.hasBatchim ? "과" : "와"))
+      .replace(/\{hero\}(?:\(으\)로|으로\(로\)|으로|로)(?![가-힣])/g, clean + (!j.hasBatchim || j.isRieul ? "로" : "으로"))
+      .replace(/\{hero\}(?:이었\(였\)|이었|였)(?=다|고|으나|지만|으며|던)/g, clean + (j.hasBatchim ? "이었" : "였"))
+      .replace(/\{hero\}(?:아\(야\)|아|야)(?![가-힣])/g, clean + (j.hasBatchim ? "아" : "야"))
+      .replace(/\{hero\}/g, clean);
+    return out;
+  }
+
   // 한글 유니코드 종성(받침) 판별 조사 결합 (따옴표/괄호 뒤 조사도 정확히 판별)
   function resolveJosa(text) {
     let out = String(text || "");
@@ -64,8 +82,36 @@ window.Inkbound = window.Inkbound || {};
     ["문구들", "문구"],
     ["시선들", "시선"],
     ["눈길들", "눈길"],
-    ["떡밥들", "떡밥"],
   ];
+
+  // 무생물 복수형 '-들' 제거 시 받침 유무에 맞게 뒤따르는 조사까지 보정
+  function stripInanimatePlurals(text) {
+    let out = String(text || "");
+    for (let i = 0; i < INANIMATE_PLURALS.length; i++) {
+      const plural = INANIMATE_PLURALS[i][0];
+      const singular = INANIMATE_PLURALS[i][1];
+      if (!out.includes(plural)) continue;
+      const j = getJongInfo(singular[singular.length - 1]);
+      if (!j.hasBatchim) {
+        out = out
+          .replace(new RegExp(plural + "이(?![가-힣])", "g"), singular + "가")
+          .replace(new RegExp(plural + "은(?![가-힣])", "g"), singular + "는")
+          .replace(new RegExp(plural + "을(?![가-힣])", "g"), singular + "를")
+          .replace(new RegExp(plural + "과(?![가-힣])", "g"), singular + "와")
+          .replace(new RegExp(plural + "으로(?![가-힣])", "g"), singular + "로");
+      } else if (j.isRieul) {
+        out = out.replace(new RegExp(plural + "로(?![가-힣])", "g"), singular + "로");
+      }
+      out = out.split(plural).join(singular);
+    }
+    // 기존 원고에 남아 있을 수 있는 모음 체언 + 받침용 조사 오기 방어 보정
+    out = out
+      .replace(/그림자이(?![가-힣])/g, "그림자가")
+      .replace(/톱니바퀴이(?![가-힣])/g, "톱니바퀴가")
+      .replace(/그림자을(?![가-힣])/g, "그림자를")
+      .replace(/단서이(?![가-힣])/g, "단서가");
+    return out;
+  }
 
   const TRANSLATIONESE_RULES = [
     // 조사/피동 번역투
@@ -101,37 +147,40 @@ window.Inkbound = window.Inkbound || {};
   function humanizeParagraph(rawText, heroName) {
     let text = String(rawText || "");
     if (heroName) {
-      text = text.replace(/\{hero\}/g, heroName);
+      text = replaceHeroTokens(text, heroName);
     }
     text = resolveJosa(text);
 
     for (let i = 0; i < TRANSLATIONESE_RULES.length; i++) {
       text = text.replace(TRANSLATIONESE_RULES[i][0], TRANSLATIONESE_RULES[i][1]);
     }
-    for (let i = 0; i < INANIMATE_PLURALS.length; i++) {
-      text = text.split(INANIMATE_PLURALS[i][0]).join(INANIMATE_PLURALS[i][1]);
-    }
+    text = stripInanimatePlurals(text);
 
     // 연결어미 뒤 불필요한 영어식 쉼표 정리 (패턴 3)
     text = text.replace(/([가-힣]{1,6}(?:고|며|자|지만|으나|면서|아서|어서|는데)),\s+/g, "$1 ");
 
-    // 동일 주어 연속 반복 생략 (패턴 20: Pro-drop)
+    // 동일 주어 연속 반복 생략 (패턴 20: Pro-drop — 문두 및 관형절 뒤 반복 주어까지 자연스럽게 정리)
     if (heroName && heroName.length >= 1) {
-      const escaped = heroName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const subjRegex = new RegExp(`^${escaped}(은|는)\\s+`);
+      const clean = String(heroName).trim() || "주인공";
+      const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const anyHeroTopicRegex = new RegExp(`(?:^|\\s)${escaped}(?:은|는)(?![가-힣])`);
+      const leadSubjRegex = new RegExp(`^${escaped}(?:은|는)\\s+`);
+      const midSubjRegex = new RegExp(`([가-힣]{2,}한)\\s+${escaped}(?:은|는)\\s+`);
       const sentences = text.split(/(?<=[.!?])\s+/);
-      let prevHadHeroSubject = false;
+      let prevMentionedHeroTopic = false;
       for (let i = 0; i < sentences.length; i++) {
-        const s = sentences[i];
-        const m = s.match(subjRegex);
-        if (m) {
-          if (prevHadHeroSubject && s.length > heroName.length + 8) {
-            sentences[i] = s.slice(m[0].length);
+        let s = sentences[i];
+        const hasTopicHere = anyHeroTopicRegex.test(s);
+        if (prevMentionedHeroTopic && s.length > clean.length + 8) {
+          const leadM = s.match(leadSubjRegex);
+          if (leadM) {
+            s = s.slice(leadM[0].length);
+          } else if (midSubjRegex.test(s)) {
+            s = s.replace(midSubjRegex, "$1 뒤 ");
           }
-          prevHadHeroSubject = true;
-        } else {
-          prevHadHeroSubject = false;
+          sentences[i] = s;
         }
+        prevMentionedHeroTopic = hasTopicHere;
       }
       text = sentences.join(" ");
     }
@@ -139,7 +188,7 @@ window.Inkbound = window.Inkbound || {};
     return text.replace(/\s{2,}/g, " ").trim();
   }
 
-  function auditNovelNaturalness(paragraphs) {
+  function auditNovelNaturalness(paragraphs, heroName) {
     const fullText = (paragraphs || []).map((p) => p.text || "").join(" ");
     const sentences = fullText.split(/[.!?]+/).filter((s) => s.trim().length > 0);
     const sentenceCount = Math.max(1, sentences.length);
@@ -149,10 +198,22 @@ window.Inkbound = window.Inkbound || {};
     let s1Count = 0;
     let s2Count = 0;
 
-    // S1 검사: 미해결 조사 괄호, 격식/이중피동, 잉여동사, 시스템 로그 혼입
-    if (/은\(는\)|이\(가\)|을\(를\)/.test(fullText)) s1Count += 1;
+    // S1 검사: 미치환 토큰, 미해결 조사 괄호, 격식/이중피동, 시스템 로그 및 제4의 벽 메타 표현 혼입
+    if (/\{hero\}|은\(는\)|이\(가\)|을\(를\)|과\(와\)|\(으\)로/.test(fullText)) s1Count += 1;
     if (/에 있어서|되어지|가지고 있/.test(fullText)) s1Count += 1;
     if (/\[[^\]]+(?:대성공|돌파|실패|잉크 역전)\]/.test(fullText)) s1Count += 1;
+    if (/떡밥|맥거핀|제[123]막|최종 보스|\(\+[0-9]+\)/.test(fullText)) s1Count += 1;
+    if (heroName) {
+      const clean = String(heroName).trim();
+      if (clean) {
+        const j = getJongInfo(clean[clean.length - 1]);
+        const esc = clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const badRegex = j.hasBatchim
+          ? new RegExp(`${esc}(?:는|가|를|와)(?![가-힣])`)
+          : new RegExp(`${esc}(?:은|이|을|과)(?![가-힣])`);
+        if (badRegex.test(fullText)) s1Count += 1;
+      }
+    }
 
     // S2 검사: 과도한 쉼표 비율(> 0.45), 연결어미 뒤 쉼표 3회+, ~를 통해 3회+, 무생물 -들 3회+
     if (commaRate > 0.45) s2Count += 1;

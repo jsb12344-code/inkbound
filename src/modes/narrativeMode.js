@@ -102,13 +102,12 @@ window.Inkbound = window.Inkbound || {};
               state.tacticalStats.greats += 1;
               hpDelta = Math.max(0, hpDelta);
               inkDelta += 1;
-              extraNote += " 한 치의 빈틈도 없이 국면을 완벽하게 장악했다.";
             } else if (succeeded) {
               state.tacticalStats.wins += 1;
-              if (mgRes.note) extraNote += " " + mgRes.note;
+              if (mgRes.rescuedByCompanion && mgRes.note) extraNote += " " + mgRes.note;
             } else {
               hpDelta -= 2;
-              extraNote += " 거친 압박에 상처를 입으며 물러났다.";
+              extraNote += " 그러나 거센 저항과 압박에 밀려 끝내 상처를 입은 채 한 발 물러서야 했다.";
             }
 
             if (reqId && hasReq) {
@@ -122,7 +121,7 @@ window.Inkbound = window.Inkbound || {};
                 isPayoff = true;
                 badge = paid ? `떡밥회수: ${paid.label}` : "떡밥회수";
               } else {
-                extraNote += " 떡밥을 회수해 매듭지으려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
+                extraNote += " 품어 온 단서로 승부수를 띄우려 했으나 위기에 밀려 끝내 기회를 놓치고 말았다.";
                 badge = "떡밥회수 실패";
               }
             } else if (plantChoiceBait && choice.giveForeshadow && choice.giveForeshadow.id) {
