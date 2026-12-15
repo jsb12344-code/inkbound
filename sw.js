@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v8: 동적 선택지·기연 카드·전술 접근법·문장 리롤 대폭 확장)
-const CACHE_NAME = "inkbound-pwa-v8";
+// 오프라인 캐시 서비스 워커 (v9: 아케이드 9+1종 미니게임 전면 개편 + Web Audio 효과음/이펙트 엔진)
+const CACHE_NAME = "inkbound-pwa-v9";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./styles/main.css",
   "./src/data/genres.js",
   "./src/core/metaProgression.js",
+  "./src/core/gameJuice.js",
   "./src/core/koreanHumanizer.js",
   "./src/core/proseStitcher.js",
   "./src/core/state.js",

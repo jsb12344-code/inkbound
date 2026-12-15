@@ -338,7 +338,8 @@ window.Inkbound = window.Inkbound || {};
           gambitBtn.textContent = "⚡ 기습 타이밍 승부수 (적 기세 -2)";
           gambitBtn.addEventListener("click", () => {
             surpriseGambitUsed = true;
-            const gameFn = Math.random() < 0.5 ? ns.MinigameSuite.runClashTiming : ns.MinigameSuite.runLockpickDial;
+            const gambitPool = [ns.MinigameSuite.runClashTiming, ns.MinigameSuite.runWardShatter, ns.MinigameSuite.runLaneDefense].filter(Boolean);
+            const gameFn = gambitPool[Math.floor(Math.random() * gambitPool.length)] || ns.MinigameSuite.runLockpickDial;
             gameFn(container, state, card, (mgRes) => {
               if (mgRes.tier !== "fail") {
                 enemyPoise = Math.max(0, enemyPoise - 2);

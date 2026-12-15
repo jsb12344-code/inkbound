@@ -253,10 +253,11 @@ window.Inkbound = window.Inkbound || {};
     `;
     wrap.appendChild(touchRow);
     container.appendChild(wrap);
+    if (ns.Juice && typeof ns.Juice.bindMuteButton === "function") ns.Juice.bindMuteButton(container);
 
     const ctx = canvas.getContext("2d");
     const keys = { up: false, down: false, left: false, right: false };
-    let baseSpeed = hasLuminous ? 3.3 : 2.75;
+    let baseSpeed = hasLuminous ? 3.85 : 3.25;
     if (twistId === "blood_focus") baseSpeed *= 1.25;
 
     const player = {
@@ -312,6 +313,7 @@ window.Inkbound = window.Inkbound || {};
       if (ended || pulseCooldownMs > 0) return;
       pulseCooldownMs = pulseMaxCooldown;
       pulseVisualMs = 380;
+      if (ns.Juice) ns.Juice.sfx("boom");
       enemies.forEach((en) => {
         const dx = en.x - player.x;
         const dy = en.y - player.y;
@@ -466,12 +468,14 @@ window.Inkbound = window.Inkbound || {};
       mapData.fragments.forEach((f) => {
         if (!f.collected && Math.hypot(player.x - f.x, player.y - f.y) < player.radius + 13) {
           f.collected = true;
+          if (ns.Juice) ns.Juice.sfx("coin");
         }
       });
 
       if (mapData.secretFragment && !mapData.secretFragment.collected) {
         if (Math.hypot(player.x - mapData.secretFragment.x, player.y - mapData.secretFragment.y) < player.radius + 13) {
           mapData.secretFragment.collected = true;
+          if (ns.Juice) ns.Juice.sfx("lock");
         }
       }
 
@@ -534,6 +538,7 @@ window.Inkbound = window.Inkbound || {};
         if (player.invulnMs <= 0 && Math.hypot(player.x - en.x, player.y - en.y) < player.radius + en.radius - 2) {
           player.hitsTaken += 1;
           player.invulnMs = 1200;
+          if (ns.Juice) ns.Juice.sfx("hit");
           ns.State.applyStatDelta(state, -2, 0);
         }
       });
