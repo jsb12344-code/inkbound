@@ -182,8 +182,12 @@ window.Inkbound = window.Inkbound || {};
       enemy: "#A63A3A",
     };
 
+    const mod = state._arenaApproachMod || {};
+    const cfgAdjusted = Object.assign({}, cfg, {
+      fragmentCount: Math.max(1, Number(cfg.fragmentCount || 3) + Number(mod.fragmentDelta || 0)),
+    });
     const enemyTarget = Math.min(5, Number(cfg.enemyCount || 3) + (twistId === "dire_ambush" ? 1 : 0));
-    let timeLimit = Number(cfg.timeLimitSec || 42);
+    let timeLimit = Number(cfg.timeLimitSec || 42) + Number(mod.timeBonus || 0) + Number(state._chapterTimeBonusSec || 0);
     if (twistId === "dire_ambush") timeLimit = Math.max(25, timeLimit - 5);
     const enemySpeed = Number(cfg.enemySpeed || 1.5);
     const detectRadius = twistId === "mist_veil" ? 95 : 170;
@@ -191,7 +195,7 @@ window.Inkbound = window.Inkbound || {};
     const mapData = buildMissionMap(
       arenaType,
       Date.now() % 100000 + chNo * 97,
-      cfg,
+      cfgAdjusted,
       twistId === "trap_blast"
     );
 

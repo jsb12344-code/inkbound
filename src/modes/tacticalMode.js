@@ -114,6 +114,7 @@ window.Inkbound = window.Inkbound || {};
     let awaitingFailResolution = false;
     let lastRoll = null;
     let foreshadowStrikeUsed = false;
+    let surpriseGambitUsed = false;
     let battleRewriteUsed = false;
     let tookDamageInBattle = false;
     let greatHits = 0;
@@ -250,12 +251,17 @@ window.Inkbound = window.Inkbound || {};
       `;
       box.appendChild(headerRow);
 
+      const stanceTitles = state.genreId === "murim"
+        ? { agg: "파천맹공(破天猛攻)", std: "정중동 수세", cau: "허초 간파·우회" }
+        : state.genreId === "cyberpunk"
+        ? { agg: "오버클럭 강습", std: "방화벽 정석 대치", cau: "역해킹 우회" }
+        : { agg: "은장도 강습", std: "정석 결계 방어", cau: "사각 간파·우회" };
       const stanceGrid = document.createElement("div");
       stanceGrid.className = "stance-grid";
       const stances = [
-        { id: "aggressive", title: "공세적 돌파", sub: intent.id === "fierce" ? "판정 +1 · 성공 시 기세 -2!" : "판정 +1 · 실패 시 피해 +2" },
-        { id: "standard", title: "정석 대응", sub: "판정 +0 · 기본 피해" },
-        { id: "cautious", title: "신중한 우회", sub: intent.id === "guard" ? "지략(+1) 우회! · 피해 절반" : "판정 -1 · 실패 시 피해 절반" },
+        { id: "aggressive", title: stanceTitles.agg, sub: intent.id === "fierce" ? "판정 +1 · 성공 시 기세 -2!" : "판정 +1 · 실패 시 피해 +2" },
+        { id: "standard", title: stanceTitles.std, sub: "판정 +0 · 기본 피해" },
+        { id: "cautious", title: stanceTitles.cau, sub: intent.id === "guard" ? "지략(+1) 우회! · 피해 절반" : "판정 -1 · 실패 시 피해 절반" },
       ];
       stances.forEach((st) => {
         const b = document.createElement("button");
@@ -323,6 +329,41 @@ window.Inkbound = window.Inkbound || {};
           }
         });
         btns.appendChild(rollBtn);
+
+        if (!surpriseGambitUsed && ns.MinigameSuite) {
+          const gambitBtn = document.createElement("button");
+          gambitBtn.type = "button";
+          gambitBtn.className = "btn btn-sm";
+          gambitBtn.style.borderColor = "var(--gold-nib)";
+          gambitBtn.textContent = "⚡ 기습 타이밍 승부수 (적 기세 -2)";
+          gambitBtn.addEventListener("click", () => {
+            surpriseGambitUsed = true;
+            const gameFn = Math.random() < 0.5 ? ns.MinigameSuite.runClashTiming : ns.MinigameSuite.runLockpickDial;
+            gameFn(container, state, card, (mgRes) => {
+              if (mgRes.tier !== "fail") {
+                enemyPoise = Math.max(0, enemyPoise - 2);
+                roundLogs.push(`⚡ 기습 ${mgRes.gameName} 성공! 적 기세 -2`);
+                proseFragments.push(`찰나의 호흡을 비틀어 꽂아 넣은 기습 일격이 적의 자세를 순식간에 무너뜨렸다.`);
+                if (enemyPoise <= 0) {
+                  finishCombat(battleRewriteUsed || mgRes.tier === "rewrite" ? "rewrite" : "great");
+                  return;
+                }
+              } else {
+                tookDamageInBattle = true;
+                ns.State.applyStatDelta(state, -2, 0);
+                roundLogs.push(`⚡ 기습 승부수 실패! 체력 -2 피격`);
+                proseFragments.push(pickBattleLine(state, "hurt"));
+                if (state.isDead) {
+                  finishCombat("dead");
+                  return;
+                }
+              }
+              roundNo += 1;
+              draw();
+            });
+          });
+          btns.appendChild(gambitBtn);
+        }
 
         if (!foreshadowStrikeUsed && state.foreshadowsPlanted.length > 0) {
           const fp = state.foreshadowsPlanted[state.foreshadowsPlanted.length - 1];

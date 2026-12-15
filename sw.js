@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v7: 조사 교정·제4의 벽 메타 용어 제거·문맥 이음 개선)
-const CACHE_NAME = "inkbound-pwa-v7";
+// 오프라인 캐시 서비스 워커 (v8: 동적 선택지·기연 카드·전술 접근법·문장 리롤 대폭 확장)
+const CACHE_NAME = "inkbound-pwa-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   "./src/core/koreanHumanizer.js",
   "./src/core/proseStitcher.js",
   "./src/core/state.js",
+  "./src/core/choiceEngine.js",
   "./src/core/evaluator.js",
   "./src/modes/arena2dMode.js",
   "./src/modes/minigameSuite.js",

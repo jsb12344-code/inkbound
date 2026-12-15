@@ -431,41 +431,27 @@ window.Inkbound = window.Inkbound || {};
     sub.textContent = `2단계: '${intermissionState.pickedRelic.name}' 획득 완료! 이제 막간 정비를 고르세요.`;
     stage.appendChild(sub);
 
-    const actions = [
-      {
-        title: "뜨거운 차 한 잔과 휴식 (체력 +5 회복)",
-        meta: "지친 주인공의 상처를 추슬러 다음 막의 전투에 대비합니다.",
-        apply: () => {
-          ns.State.applyStatDelta(runState, 5, 0);
-          return "어둠이 잠시 물러난 막간의 틈에서 {hero}은(는) 낡은 외투를 여미고 거친 숨을 고르며 상처를 동여맸다.";
-        },
-      },
-      {
-        title: "떡밥과 플롯 재점검 (영감 +2 회복)",
-        meta: "원고 여백에 메모를 덧대어 위기 시 고쳐쓰기 자원을 보충합니다.",
-        apply: () => {
-          ns.State.applyStatDelta(runState, 0, 2);
-          return "만년필을 다시 고쳐 쥔 채 지난 장면을 되짚어 보자, 흩어져 있던 단서들이 머릿속에서 맑은 잉크처럼 고여 들었다.";
-        },
-      },
-      {
-        title: "주인공의 결의와 단련 (기백 +1 · 지략 +1)",
-        meta: "모든 주사위 판정의 기본 능력치를 영구히 끌어올립니다.",
-        apply: () => {
-          runState.stats.prowess += 1;
-          runState.stats.wit += 1;
-          return "잇따른 시련을 통과한 {hero}의 눈빛은 처음과 사뭇 달라져 있었다. 두려움 대신 날 선 직감과 단단한 기백이 전신에 깃들었다.";
-        },
-      },
-    ];
+    const genre = genres.find((g) => g.id === runState.genreId) || getSelectedGenre();
+    const actions = (ns.ChoiceEngine && typeof ns.ChoiceEngine.buildIntermissionActions === "function")
+      ? ns.ChoiceEngine.buildIntermissionActions(runState, genre)
+      : [
+          {
+            title: "뜨거운 차 한 잔과 휴식 (체력 +5 회복)",
+            meta: "지친 주인공의 상처를 추슬러 다음 막의 전투에 대비합니다.",
+            apply: () => {
+              ns.State.applyStatDelta(runState, 5, 0);
+              return "어둠이 잠시 물러난 막간의 틈에서 {hero}은(는) 낡은 외투를 여미고 거친 숨을 고르며 상처를 동여맸다.";
+            },
+          },
+        ];
 
     const list = document.createElement("div");
     list.className = "choice-list";
     actions.forEach((act) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "choice-btn";
-      btn.innerHTML = `<strong>${act.title}</strong><span class="choice-meta">${act.meta}</span>`;
+      btn.className = "choice-btn" + (act.highlight ? " payoff-choice" : "");
+      btn.innerHTML = `<strong>${escapeHtml(act.title)}</strong><span class="choice-meta">${escapeHtml(act.meta)}</span>`;
       btn.addEventListener("click", () => {
         const line = act.apply();
         ns.ProseStitcher.appendParagraph(runState, runState.chapterIndex, "막간 · 숨 고르기", line, intermissionState.pickedRelic.name, false);
@@ -486,6 +472,9 @@ window.Inkbound = window.Inkbound || {};
   }
 
   function pickRandomTwists(genre, count) {
+    if (runState && ns.ChoiceEngine && typeof ns.ChoiceEngine.pickFreshTwists === "function") {
+      return ns.ChoiceEngine.pickFreshTwists(runState, genre, count);
+    }
     const pool = ((genre && genre.twistClauses) || []).slice();
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -518,10 +507,32 @@ window.Inkbound = window.Inkbound || {};
       topRow.appendChild(backBtn);
       stage.appendChild(topRow);
 
+      const subRow = document.createElement("div");
+      subRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;";
       const sub = document.createElement("p");
       sub.className = "stage-sub";
+      sub.style.margin = "0";
       sub.textContent = "사건의 뒷부분에 이어 붙일 전개 문장을 고르세요. 고른 문장의 내용이 곧바로 현실 규칙에 반영됩니다.";
-      stage.appendChild(sub);
+      subRow.appendChild(sub);
+
+      if (typeof composerState.rerollsLeft !== "number") composerState.rerollsLeft = 2;
+      const rerollBtn = document.createElement("button");
+      rerollBtn.type = "button";
+      rerollBtn.className = "btn btn-sm";
+      rerollBtn.disabled = composerState.rerollsLeft <= 0;
+      rerollBtn.textContent = `🎲 문장 다시 구상 (${composerState.rerollsLeft}회)`;
+      rerollBtn.addEventListener("click", () => {
+        if (composerState.rerollsLeft <= 0) return;
+        composerState.rerollsLeft -= 1;
+        const fresh = pickRandomTwists(genre, 3);
+        if (fresh.length > 0) {
+          composerState.twistOptions = fresh;
+          composerState.selectedTwistId = fresh[0].id;
+        }
+        renderCardSelection(stage, chapter);
+      });
+      subRow.appendChild(rerollBtn);
+      stage.appendChild(subRow);
 
       // 실시간 조립 원고 미리보기
       const previewBox = document.createElement("div");
@@ -669,6 +680,9 @@ window.Inkbound = window.Inkbound || {};
             runState.highRiskCount += 1;
           }
           ns.State.applyStatDelta(runState, tHp, tInk);
+          if (ns.ChoiceEngine && typeof ns.ChoiceEngine.applyTwistImmediateEffects === "function") {
+            ns.ChoiceEngine.applyTwistImmediateEffects(runState, chosenTwist);
+          }
         }
 
         let badge = chosenTwist ? `수식 효과: ${chosenTwist.name}` : null;
@@ -741,13 +755,18 @@ window.Inkbound = window.Inkbound || {};
     const stack = document.createElement("div");
     stack.className = "cards-stack";
 
-    chapter.cards.forEach((card) => {
+    const cardsList = (ns.ChoiceEngine && typeof ns.ChoiceEngine.getChapterCards === "function")
+      ? ns.ChoiceEngine.getChapterCards(runState, genre, chapter)
+      : (chapter.cards || []);
+
+    cardsList.forEach((card) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "draft-card";
+      btn.className = "draft-card" + (card._isWildcardEncounter ? " payoff-choice" : "");
 
       const modeBadgeClass = `mode-${card.mode}`;
       const tags = [`긴장도 +${card.tensionDelta}`];
+      if (card._isWildcardEncounter) tags.unshift("✦ 기연 · 돌발 분기");
       if (card.foreshadowPlant && card.foreshadowPlant.label) {
         tags.push(`떡밥 선택: ${card.foreshadowPlant.label}`);
       }
@@ -787,6 +806,7 @@ window.Inkbound = window.Inkbound || {};
           card,
           twistOptions: opts,
           selectedTwistId: opts[0].id,
+          rerollsLeft: 2,
           plantCardBait: Boolean(card.foreshadowPlant && card.foreshadowPlant.id && unpaidCnt < 2),
           payoffBaitId: null,
           complication: runState._chapterComplication || null,
@@ -844,12 +864,31 @@ window.Inkbound = window.Inkbound || {};
         }
       }
 
+      if (!runState.isDead && result.tone !== "wound") {
+        if (runState._bonusSecretOnWin) {
+          runState.secretFragmentsFound = (runState.secretFragmentsFound || 0) + 1;
+          result.badge = (result.badge ? result.badge + " · " : "") + "비밀 파편 +1";
+        }
+        if (runState._bonusInkOnWin) {
+          ns.State.applyStatDelta(runState, 0, runState._bonusInkOnWin);
+          result.badge = (result.badge ? result.badge + " · " : "") + `투혼 영감 +${runState._bonusInkOnWin}`;
+        }
+      }
+
       mem.lastOutcomeTone = result.tone || (result.isPayoff ? "payoff" : "normal");
       mem.activeTwist = null;
       runState._companionRescuedThisChapter = false;
       runState.corruptionActiveThisChapter = false;
       runState._rolledComplicationForChapter = false;
       runState._chapterComplication = null;
+      runState._activeNarrativeChoices = null;
+      runState._activeActionApproaches = null;
+      runState._arenaApproachMod = null;
+      runState._freeRewriteThisChapter = false;
+      runState._halfDamageThisChapter = false;
+      runState._bonusSecretOnWin = false;
+      runState._bonusInkOnWin = 0;
+      runState._chapterTimeBonusSec = 0;
       if (ns.Meta) ns.Meta.markChapterVisited(runState.genreId, chapter.chapterNo);
 
       let companionLine = "";
@@ -894,50 +933,162 @@ window.Inkbound = window.Inkbound || {};
 
     if (card.mode === "narrative") {
       activeCleanup = ns.NarrativeMode.render(stage, runState, card, handleModeComplete);
-    } else {
-      activeCleanup = ns.MinigameRouter.launchWithRoulette(
-        stage,
-        runState,
-        card.title + " " + card.summary,
-        card,
-        (mgRes) => {
-          if (mgRes.arenaResult) {
-            handleModeComplete(mgRes.arenaResult);
-            return;
-          }
-          const tc = card.tacticalConfig || {};
-          const ac = card.arenaConfig || {};
-          let prose = "";
-          let badge = mgRes.gameName;
-          let tone = "triumph";
-
-          runState.tacticalStats.attempts += 1;
-          if (mgRes.tier === "great") {
-            runState.tacticalStats.wins += 1;
-            runState.tacticalStats.greats += 1;
-            ns.State.applyStatDelta(runState, 0, 1);
-            prose = tc.greatProse || ac.flawlessProse || "{hero}은(는) 눈부신 실력으로 위기를 단숨에 제압했다.";
-            badge += " · 대성공 (영감 +1)";
-          } else if (mgRes.tier === "rewrite") {
-            runState.tacticalStats.wins += 1;
-            prose = tc.rewriteProse || ac.clearProse || "잉크로 현실을 고쳐 쓰며 위기를 역전시켰다.";
-            badge += " · 잉크 역전";
-            tone = "rewrite";
-          } else if (mgRes.tier === "clear") {
-            runState.tacticalStats.wins += 1;
-            prose = (tc.successProse || ac.clearProse || "{hero}은(는) 치열한 승부 끝에 활로를 열어젖혔다.") + (mgRes.note ? " " + mgRes.note : "");
-            badge += " · 돌파";
-          } else {
-            ns.State.applyStatDelta(runState, -2, 0);
-            prose = tc.failProse || ac.hurtProse || "{hero}은(는) 상처를 안은 채 가까스로 다음 장으로 몸을 던졌다.";
-            badge += " · 위기 돌파 (체력 -2)";
-            tone = "wound";
-          }
-
-          handleModeComplete({ prose, badge, isPayoff: false, tone });
-        }
-      );
+      return;
     }
+
+    const approaches = (ns.ChoiceEngine && typeof ns.ChoiceEngine.buildActionApproaches === "function")
+      ? ns.ChoiceEngine.buildActionApproaches(runState, card)
+      : null;
+
+    if (!approaches || approaches.length === 0) {
+      activeCleanup = ns.MinigameRouter.launchWithRoulette(stage, runState, card.title + " " + card.summary, card, (mgRes) => {
+        if (mgRes.arenaResult) { handleModeComplete(mgRes.arenaResult); return; }
+        handleModeComplete({ prose: "{hero}은(는) 위기를 돌파했다.", badge: mgRes.gameName, isPayoff: false, tone: "triumph" });
+      });
+      return;
+    }
+
+    stage.innerHTML = "";
+    const heading = document.createElement("h3");
+    heading.className = "stage-heading";
+    heading.textContent = `${card.mode === "arena2d" ? "현장 돌파 · " : "위기 대응 · "}${card.title}`;
+    stage.appendChild(heading);
+
+    const activeTwistBanner = runState.storyMemory && runState.storyMemory.activeTwist;
+    if (activeTwistBanner) {
+      const twBanner = document.createElement("div");
+      twBanner.style.cssText = "font-size:0.82rem;color:#FBE4AD;background:rgba(198,156,71,0.14);border:1px solid var(--gold-nib);padding:7px 10px;border-radius:6px;margin-bottom:10px;";
+      twBanner.textContent = `조립 문장 효과 활성: ${activeTwistBanner.name} (${activeTwistBanner.effectDesc})`;
+      stage.appendChild(twBanner);
+    }
+
+    const subPrompt = document.createElement("p");
+    subPrompt.className = "stage-sub";
+    const rawThreat = (card.tacticalConfig && card.tacticalConfig.threatDesc) || card.summary;
+    subPrompt.textContent = ns.ProseStitcher.applyTokens(rawThreat, runState.heroName) + " — 어떤 방식으로 이 위기를 돌파하시겠습니까?";
+    stage.appendChild(subPrompt);
+
+    const appList = document.createElement("div");
+    appList.className = "choice-list";
+
+    approaches.forEach((app) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-btn" + (app.payoffBaitId ? " payoff-choice" : "");
+
+      const topRow = document.createElement("div");
+      topRow.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:2px;";
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = app.title;
+      topRow.appendChild(titleEl);
+      if (app.archetypeTag) {
+        const tag = document.createElement("span");
+        tag.className = "mode-badge " + (app.payoffBaitId ? "mode-arena2d" : "mode-tactical");
+        tag.textContent = app.archetypeTag;
+        topRow.appendChild(tag);
+      }
+      btn.appendChild(topRow);
+
+      const metaParts = [app.meta];
+      if (!app.directMode && ns.MinigameRouter) {
+        metaParts.push(`🎲 예상 게임: ${ns.MinigameRouter.formatCandidateHint(card.title, card.mode, app.preferredGames)}`);
+      }
+      const metaEl = document.createElement("span");
+      metaEl.className = "choice-meta";
+      metaEl.textContent = metaParts.join(" · ");
+      btn.appendChild(metaEl);
+
+      btn.addEventListener("click", () => {
+        if (app.directMode === "tactical2d6" && ns.TacticalMode) {
+          activeCleanup = ns.TacticalMode.render(stage, runState, card, handleModeComplete);
+          return;
+        }
+        if (app.directMode === "arena2d" && ns.Arena2dMode) {
+          runState._arenaApproachMod = app.arenaMod || null;
+          activeCleanup = ns.Arena2dMode.render(stage, runState, card, handleModeComplete);
+          return;
+        }
+
+        activeCleanup = ns.MinigameRouter.launchWithRoulette(
+          stage,
+          runState,
+          card.title + " " + app.title,
+          card,
+          (mgRes) => {
+            if (mgRes.arenaResult) {
+              if (app.leadProse && mgRes.arenaResult.prose) {
+                mgRes.arenaResult.prose = app.leadProse + " " + mgRes.arenaResult.prose;
+              }
+              handleModeComplete(mgRes.arenaResult);
+              return;
+            }
+            const tc = card.tacticalConfig || {};
+            const ac = card.arenaConfig || {};
+            let prose = app.leadProse ? app.leadProse + " " : "";
+            let badge = mgRes.gameName;
+            let tone = "triumph";
+            let isPayoff = false;
+            const succeeded = mgRes.tier !== "fail";
+
+            runState.tacticalStats.attempts += 1;
+            if (mgRes.tier === "great") {
+              runState.tacticalStats.wins += 1;
+              runState.tacticalStats.greats += 1;
+              ns.State.applyStatDelta(runState, 0, 1);
+              prose += tc.greatProse || ac.flawlessProse || "{hero}은(는) 눈부신 실력으로 위기를 단숨에 제압했다.";
+              badge += " · 대성공 (영감 +1)";
+              if (app.bonusStatOnGreat && app.bonusStatOnGreat.key) {
+                runState.stats[app.bonusStatOnGreat.key] = (runState.stats[app.bonusStatOnGreat.key] || 0) + Number(app.bonusStatOnGreat.val || 1);
+                badge += ` · ${app.bonusStatOnGreat.key === "wit" ? "지략" : "기백"} +1`;
+              }
+            } else if (mgRes.tier === "rewrite") {
+              runState.tacticalStats.wins += 1;
+              prose += tc.rewriteProse || ac.clearProse || "예리한 임기응변으로 현실의 궤적을 비틀며 위기를 역전시켰다.";
+              badge += " · 잉크 역전";
+              tone = "rewrite";
+            } else if (mgRes.tier === "clear") {
+              runState.tacticalStats.wins += 1;
+              prose += (tc.successProse || ac.clearProse || "{hero}은(는) 치열한 승부 끝에 활로를 열어젖혔다.") + (mgRes.rescuedByCompanion && mgRes.note ? " " + mgRes.note : "");
+              badge += " · 돌파";
+            } else {
+              const rawLoss = Math.max(0, (runState._halfDamageThisChapter ? 1 : 2) - Number(app.failDamageReduce || 0));
+              if (rawLoss > 0) ns.State.applyStatDelta(runState, -rawLoss, 0);
+              prose += tc.failProse || ac.hurtProse || "{hero}은(는) 상처를 안은 채 가까스로 다음 장으로 몸을 던졌다.";
+              badge += rawLoss > 0 ? ` · 위기 돌파 (체력 -${rawLoss})` : " · 피해 방어";
+              tone = "wound";
+            }
+
+            if (succeeded) {
+              if (app.hpBonusOnWin) ns.State.applyStatDelta(runState, app.hpBonusOnWin, 0);
+              if (app.inkBonusOnWin) ns.State.applyStatDelta(runState, 0, app.inkBonusOnWin);
+              if (app.tensionBonusOnWin) {
+                runState.stats.tension = Math.max(0, Math.min(100, (runState.stats.tension || 0) + app.tensionBonusOnWin));
+              }
+              if (app.payoffBaitId) {
+                const paid = ns.State.payOffForeshadow(runState, app.payoffBaitId, chapter.chapterNo);
+                if (paid) {
+                  ns.State.applyStatDelta(runState, ns.State.hasRelic(runState, "case_notebook") ? 2 : 0, ns.State.hasRelic(runState, "case_notebook") ? 2 : 1);
+                  isPayoff = true;
+                  tone = "payoff";
+                  badge = `★ 떡밥회수: ${paid.label} · ` + badge;
+                  prose += ` 바로 그 결정적인 순간, '${paid.label}'에 숨겨 두었던 진가가 빛을 발하며 승부의 균형을 완전히 무너뜨렸다.`;
+                }
+              }
+            } else if (app.payoffBaitId) {
+              prose += " 비장의 단서로 판을 뒤집으려 했으나 거센 공세에 밀려 끝내 틈을 만들지 못했다.";
+              badge = "떡밥회수 실패 · " + badge;
+            }
+
+            handleModeComplete({ prose, badge, isPayoff, tone });
+          },
+          app.preferredGames
+        );
+      });
+
+      appList.appendChild(btn);
+    });
+
+    stage.appendChild(appList);
   }
 
   function finishRun(genre) {

@@ -13,7 +13,10 @@ window.Inkbound = window.Inkbound || {};
     arena2d: { id: "arena2d", name: "2D 현실 강림 돌파", icon: "🏃" },
   };
 
-  function getCandidateGames(text, cardMode) {
+  function getCandidateGames(text, cardMode, preferredGames) {
+    if (Array.isArray(preferredGames) && preferredGames.length > 0) {
+      return preferredGames.filter((id) => GAME_META[id]);
+    }
     const t = String(text || "");
 
     if (cardMode === "arena2d" || /붕괴|질주|현수교|부교|고가도로|탈출|혈탑|첨탑|추격/.test(t)) {
@@ -35,13 +38,13 @@ window.Inkbound = window.Inkbound || {};
     return ["maze_escape", "pipe_puzzle", "memory_match", "fate_draw", "clash_timing", "lockpick_dial"];
   }
 
-  function formatCandidateHint(text, cardMode) {
-    const cands = getCandidateGames(text, cardMode).slice(0, 3);
+  function formatCandidateHint(text, cardMode, preferredGames) {
+    const cands = getCandidateGames(text, cardMode, preferredGames).slice(0, 3);
     return cands.map((id) => `${GAME_META[id].icon} ${GAME_META[id].name.split(" ")[0]}`).join(" / ");
   }
 
-  function rollGameForChoice(state, text, cardMode) {
-    const cands = getCandidateGames(text, cardMode);
+  function rollGameForChoice(state, text, cardMode, preferredGames) {
+    const cands = getCandidateGames(text, cardMode, preferredGames);
     const mem = state.storyMemory || (state.storyMemory = { recentGames: [] });
     const recent = mem.recentGames || [];
 
@@ -76,9 +79,9 @@ window.Inkbound = window.Inkbound || {};
   }
 
   // 룰렛 추첨 연출 후 미니게임 실행
-  function launchWithRoulette(container, state, text, card, onComplete) {
-    const cands = getCandidateGames(text, card.mode);
-    const chosenId = rollGameForChoice(state, text, card.mode);
+  function launchWithRoulette(container, state, text, card, onComplete, preferredGames) {
+    const cands = getCandidateGames(text, card.mode, preferredGames);
+    const chosenId = rollGameForChoice(state, text, card.mode, preferredGames);
     const chosenMeta = GAME_META[chosenId];
 
     let cancelled = false;

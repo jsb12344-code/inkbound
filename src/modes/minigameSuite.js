@@ -17,25 +17,33 @@ window.Inkbound = window.Inkbound || {};
       result.note = (result.note ? result.note + " " : "") + comp.rescueNote;
     }
 
-    if (result.tier !== "fail" || state.stats.ink <= 0) {
+    const freeRewrite = Boolean(state._freeRewriteThisChapter);
+    if (result.tier !== "fail" || (!freeRewrite && state.stats.ink <= 0)) {
       onDone(result);
       return;
     }
 
-    // 실패했지만 잉크(영감)가 남아 있을 때 문장 고쳐쓰기 제안
+    const failDmgLabel = state._halfDamageThisChapter ? 1 : 2;
+    const rewriteCostText = freeRewrite ? "영감 소모 0 · 인장의 보험!" : "영감 -1 · 성공으로 역전!";
+
+    // 실패했지만 잉크(영감)가 남아 있거나 무료 고쳐쓰기 수식어가 있을 때 제안
     container.innerHTML = `
       <div class="tactical-box" style="text-align:center;padding:24px;">
         <div style="font-size:1.15rem;font-weight:700;color:#F28B82;margin-bottom:8px;">위기! 도전에 실패했습니다</div>
         <p class="stage-sub" style="margin-bottom:16px;">${result.summary || "적의 함정과 압박에 밀려 상처를 입을 위기입니다."}</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-          <button type="button" class="btn btn-primary" id="mg-rewrite-btn">✒ 잉크로 문장 고쳐쓰기 (영감 -1 · 성공으로 역전!)</button>
-          <button type="button" class="btn btn-danger" id="mg-accept-fail-btn">상처를 감수하고 계속 진행 (체력 -2)</button>
+          <button type="button" class="btn btn-primary" id="mg-rewrite-btn">✒ 잉크로 문장 고쳐쓰기 (${rewriteCostText})</button>
+          <button type="button" class="btn btn-danger" id="mg-accept-fail-btn">상처를 감수하고 계속 진행 (체력 -${failDmgLabel})</button>
         </div>
       </div>
     `;
     document.getElementById("mg-rewrite-btn").addEventListener("click", () => {
-      state.rewritesUsed = (state.rewritesUsed || 0) + 1;
-      ns.State.applyStatDelta(state, 0, -1);
+      if (freeRewrite) {
+        state._freeRewriteThisChapter = false;
+      } else {
+        state.rewritesUsed = (state.rewritesUsed || 0) + 1;
+        ns.State.applyStatDelta(state, 0, -1);
+      }
       result.tier = "rewrite";
       onDone(result);
     });
@@ -94,7 +102,7 @@ window.Inkbound = window.Inkbound || {};
     const twistId = state.storyMemory && state.storyMemory.activeTwist ? state.storyMemory.activeTwist.id : "";
     const visionRadius = 2.7 + (hasCompass ? 1.5 : 0) + (isCorrupt ? 1.2 : 0) + (twistId === "mist_veil" ? 1.0 : 0);
 
-    let timeLeft = 32 + (isCorrupt ? 6 : 0);
+    let timeLeft = 32 + (isCorrupt ? 6 : 0) + Number(state._chapterTimeBonusSec || 0);
     let player = { r: 1, c: 1 };
     let hasKey = false;
     let guard = { r: guardCell[0], c: guardCell[1] };
@@ -352,7 +360,7 @@ window.Inkbound = window.Inkbound || {};
     const N = 4;
     const grid = buildSolvablePipes();
     const isCorrupt = Boolean(state.corruptionActiveThisChapter);
-    let timeLeft = 28 + (hasPerk("perk_chronos") ? 8 : 0) + (isCorrupt ? 6 : 0);
+    let timeLeft = 28 + (hasPerk("perk_chronos") ? 8 : 0) + (isCorrupt ? 6 : 0) + Number(state._chapterTimeBonusSec || 0);
     let moves = 0;
     let ended = false;
 
@@ -1018,7 +1026,7 @@ window.Inkbound = window.Inkbound || {};
     const isCorrupt = Boolean(state.corruptionActiveThisChapter);
     const hasChronos = hasPerk("perk_chronos");
     const tol = 0.34 + (hasChronos ? 0.08 : 0) + (isCorrupt ? 0.08 : 0);
-    let timeLeft = 24 + (hasChronos ? 8 : 0) + (isCorrupt ? 6 : 0);
+    let timeLeft = 24 + (hasChronos ? 8 : 0) + (isCorrupt ? 6 : 0) + Number(state._chapterTimeBonusSec || 0);
     let misses = 0;
     const maxMisses = 3;
     let activeRing = 0;

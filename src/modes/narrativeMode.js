@@ -7,7 +7,10 @@ window.Inkbound = window.Inkbound || {};
     const chNo = state.currentChapterNo || state.chapterIndex + 1;
     const activeTwist = state.storyMemory && state.storyMemory.activeTwist;
     let activeCleanup = null;
-    const hasAnyGiveBait = (cfg.choices || []).some((c) => c.giveForeshadow && c.giveForeshadow.id);
+    const choices = (ns.ChoiceEngine && typeof ns.ChoiceEngine.buildNarrativeChoices === "function")
+      ? ns.ChoiceEngine.buildNarrativeChoices(state, card)
+      : (cfg.choices || []);
+    const hasAnyGiveBait = choices.some((c) => c.giveForeshadow && c.giveForeshadow.id);
     let plantChoiceBait = ns.State.getUnpaidForeshadows(state).length < 2;
 
     function drawChoices() {
@@ -50,19 +53,30 @@ window.Inkbound = window.Inkbound || {};
       const list = document.createElement("div");
       list.className = "choice-list";
 
-      (cfg.choices || []).forEach((choice) => {
+      choices.forEach((choice) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "choice-btn";
 
         const reqId = choice.requireForeshadowId;
         const hasReq = !reqId || ns.State.hasForeshadow(state, reqId);
-        if (reqId && hasReq) btn.classList.add("payoff-choice");
+        if ((reqId && hasReq) || choice.archetypeTag) {
+          if (reqId && hasReq) btn.classList.add("payoff-choice");
+        }
         if (!hasReq) btn.disabled = true;
 
+        const titleRow = document.createElement("div");
+        titleRow.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:2px;";
         const titleSpan = document.createElement("strong");
         titleSpan.textContent = ns.ProseStitcher.applyTokens(choice.label, state.heroName);
-        btn.appendChild(titleSpan);
+        titleRow.appendChild(titleSpan);
+        if (choice.archetypeTag) {
+          const tagEl = document.createElement("span");
+          tagEl.className = "mode-badge " + (reqId && hasReq ? "mode-arena2d" : "mode-narrative");
+          tagEl.textContent = choice.archetypeTag;
+          titleRow.appendChild(tagEl);
+        }
+        btn.appendChild(titleRow);
 
         const metaParts = [];
         if (reqId) {
@@ -72,7 +86,7 @@ window.Inkbound = window.Inkbound || {};
           metaParts.push(plantChoiceBait ? `떡밥 투척: ${choice.giveForeshadow.label}` : `떡밥 생략(깔끔한 전개)`);
         }
         if (ns.MinigameRouter) {
-          const hint = ns.MinigameRouter.formatCandidateHint(choice.label + " " + card.title, "narrative");
+          const hint = ns.MinigameRouter.formatCandidateHint(choice.label + " " + card.title, "narrative", choice.preferredGames);
           metaParts.push(`🎲 예상 게임: ${hint}`);
         }
 
@@ -82,6 +96,11 @@ window.Inkbound = window.Inkbound || {};
         btn.appendChild(metaSpan);
 
         btn.addEventListener("click", () => {
+          if (choice.id && state.storyMemory && Array.isArray(state.storyMemory.usedWildcards)) {
+            if (!state.storyMemory.usedWildcards.includes(choice.id)) {
+              state.storyMemory.usedWildcards.push(choice.id);
+            }
+          }
           const contextText = choice.label + " " + card.title;
           activeCleanup = ns.MinigameRouter.launchWithRoulette(container, state, contextText, card, (mgRes) => {
             let hpDelta = Number(choice.hpDelta || 0);
@@ -105,9 +124,52 @@ window.Inkbound = window.Inkbound || {};
             } else if (succeeded) {
               state.tacticalStats.wins += 1;
               if (mgRes.rescuedByCompanion && mgRes.note) extraNote += " " + mgRes.note;
+            } else if (choice.companionSafeWin && state.companionName) {
+              badge = `동료 보호 (${state.companionName})`;
+              extraNote += ` 위기의 찰나 '${state.companionName}'이(가) 앞을 가로막아 치명상을 온전히 막아 냈다.`;
             } else {
-              hpDelta -= 2;
+              const baseFailLoss = state._halfDamageThisChapter ? -1 : -2;
+              hpDelta += baseFailLoss + Number(choice.extraFailHp || 0);
               extraNote += " 그러나 거센 저항과 압박에 밀려 끝내 상처를 입은 채 한 발 물러서야 했다.";
+            }
+
+            if (succeeded) {
+              if (choice.bonusStatOnWin && choice.bonusStatOnWin.key) {
+                state.stats[choice.bonusStatOnWin.key] = (state.stats[choice.bonusStatOnWin.key] || 0) + Number(choice.bonusStatOnWin.val || 1);
+                badge = (badge ? badge + " · " : "") + `${choice.bonusStatOnWin.key === "wit" ? "지략" : "기백"} +${choice.bonusStatOnWin.val || 1}`;
+              }
+              if (mgRes.tier === "great" && choice.bonusStatOnGreat && choice.bonusStatOnGreat.key) {
+                state.stats[choice.bonusStatOnGreat.key] = (state.stats[choice.bonusStatOnGreat.key] || 0) + Number(choice.bonusStatOnGreat.val || 1);
+                badge = (badge ? badge + " · " : "") + `${choice.bonusStatOnGreat.key === "wit" ? "지략" : "기백"} +${choice.bonusStatOnGreat.val || 1}`;
+              }
+              if (choice.grantRandomRelicOnWin || (mgRes.tier === "great" && choice.grantRelicOnGreat)) {
+                const unowned = (ns.RELICS || []).filter((r) => !ns.State.hasRelic(state, r.id));
+                if (unowned.length > 0) {
+                  const picked = unowned[Math.floor(Math.random() * unowned.length)];
+                  ns.State.grantRelic(state, picked.id);
+                  badge = (badge ? badge + " · " : "") + `유물 획득: ${picked.name}`;
+                  extraNote += ` 그 과정에서 손에 넣은 '${picked.name}'이(가) 앞으로의 여정에 든든한 버팀목이 되어 줄 것이었다.`;
+                } else {
+                  inkDelta += 2;
+                }
+              }
+              if (choice.bonusSecretOnWin) {
+                state.secretFragmentsFound = (state.secretFragmentsFound || 0) + 1;
+                badge = (badge ? badge + " · " : "") + "비밀 파편 +1";
+              }
+              if (choice.tensionDeltaOnWin) {
+                state.stats.tension = Math.max(0, Math.min(100, (state.stats.tension || 0) + Number(choice.tensionDeltaOnWin)));
+              }
+              if (choice.pruneBaitId) {
+                state.foreshadowsPlanted = (state.foreshadowsPlanted || []).filter((x) => x.id !== choice.pruneBaitId);
+                badge = (badge ? badge + " · " : "") + "떡밥 가지치기 완료";
+              } else if (choice.pruneOldestBaitOnWin && state.foreshadowsPlanted && state.foreshadowsPlanted.length > 0) {
+                const unpaidFirst = ns.State.getUnpaidForeshadows(state)[0];
+                if (unpaidFirst) {
+                  state.foreshadowsPlanted = state.foreshadowsPlanted.filter((x) => x.id !== unpaidFirst.id);
+                  badge = (badge ? badge + " · " : "") + `떡밥 정리: ${unpaidFirst.label}`;
+                }
+              }
             }
 
             if (reqId && hasReq) {
@@ -139,7 +201,7 @@ window.Inkbound = window.Inkbound || {};
               isPayoff,
               tone: isPayoff ? "payoff" : (mgRes.tier === "fail" ? "wound" : (mgRes.tier === "rewrite" ? "rewrite" : "triumph")),
             });
-          });
+          }, choice.preferredGames);
         });
 
         list.appendChild(btn);
