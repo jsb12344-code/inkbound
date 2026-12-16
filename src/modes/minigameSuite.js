@@ -45,14 +45,20 @@ window.Inkbound = window.Inkbound || {};
       result.note = (result.note ? result.note + " " : "") + comp.rescueNote;
     }
 
-    const freeRewrite = Boolean(state._freeRewriteThisChapter);
+    const hasChapterFreeRewrite = Boolean(state._freeRewriteThisChapter);
+    const hasActFreeRewrite = !hasChapterFreeRewrite && Number(state._freeActRewriteLeft || 0) > 0;
+    const freeRewrite = hasChapterFreeRewrite || hasActFreeRewrite;
     if (result.tier !== "fail" || (!freeRewrite && state.stats.ink <= 0)) {
       onDone(result);
       return;
     }
 
     const failDmgLabel = state._halfDamageThisChapter ? 1 : 2;
-    const rewriteCostText = freeRewrite ? "영감 소모 0 · 인장의 보험!" : "영감 -1 · 성공으로 역전!";
+    const rewriteCostText = hasChapterFreeRewrite
+      ? "영감 소모 0 · 인장의 보험!"
+      : hasActFreeRewrite
+      ? "영감 소모 0 · 무결점 퇴고술!"
+      : "영감 -1 · 성공으로 역전!";
 
     container.innerHTML = `
       <div class="tactical-box" style="text-align:center;padding:24px;">
@@ -66,8 +72,10 @@ window.Inkbound = window.Inkbound || {};
     `;
     document.getElementById("mg-rewrite-btn").addEventListener("click", () => {
       juiceSfx("lock");
-      if (freeRewrite) {
+      if (hasChapterFreeRewrite) {
         state._freeRewriteThisChapter = false;
+      } else if (hasActFreeRewrite) {
+        state._freeActRewriteLeft = Math.max(0, Number(state._freeActRewriteLeft || 0) - 1);
       } else {
         state.rewritesUsed = (state.rewritesUsed || 0) + 1;
         ns.State.applyStatDelta(state, 0, -1);
@@ -1885,7 +1893,8 @@ window.Inkbound = window.Inkbound || {};
             fx.popup(tg.x, tg.y, "한 번 더!", "#FACC15");
             return;
           }
-          const isPerfect = Math.abs(tg.ring - tg.r) <= 10;
+          const perfectWin = hasPerk("perk_ward_eye") ? 14.5 : 10;
+          const isPerfect = Math.abs(tg.ring - tg.r) <= perfectWin;
           const pts = tg.kind === "armor" ? 3 : (isPerfect ? 2 : 1);
           score += pts;
           combo += 1;
@@ -1988,7 +1997,7 @@ window.Inkbound = window.Inkbound || {};
     let timeLeft = 12.5;
     let breaches = 0;
     let kills = 0;
-    let fury = 40;
+    let fury = hasPerk("perk_ward_eye") ? 65 : 40;
     let ended = false;
     const shots = [];
     const foes = [];
@@ -2003,7 +2012,7 @@ window.Inkbound = window.Inkbound || {};
           <button type="button" class="btn btn-sm" data-lane="0" style="flex:1;min-width:80px;">1열 요격 (◀/A)</button>
           <button type="button" class="btn btn-sm" data-lane="1" style="flex:1;min-width:80px;">2열 요격 (▼/S)</button>
           <button type="button" class="btn btn-sm" data-lane="2" style="flex:1;min-width:80px;">3열 요격 (▶/D)</button>
-          <button type="button" class="btn btn-primary btn-sm" id="lane-ult-btn" disabled>🔥 전열 일소 (40%)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="lane-ult-btn" disabled>🔥 전열 일소 (${fury}%)</button>
         </div>
       </div>
     `;

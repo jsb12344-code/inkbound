@@ -40,7 +40,7 @@ window.Inkbound = window.Inkbound || {};
     }
 
     // 3. 개연성 (20점) — 고쳐쓰기 감점 + 미회수 떡밥(맥거핀) 남발 감점 / 100% 회수 보너스
-    const waiver = ns.State.hasRelic(state, "red_proof") ? 2 : 0;
+    const waiver = (ns.State.hasRelic(state, "red_proof") ? 2 : 0) + (ns.Meta && ns.Meta.hasPerk("perk_golden_rewrite") ? 2 : 0);
     const effectiveRewrites = Math.max(0, state.rewritesUsed - waiver);
     let plausibilityScore = 20 - effectiveRewrites * 2 - unpaidCnt * 3;
     if (plantedCnt >= 2 && unpaidCnt === 0) {
@@ -78,7 +78,7 @@ window.Inkbound = window.Inkbound || {};
     }
     actionScore = clamp(actionScore, 4, 15);
 
-    const hiddenBonus = (!state.isDead && (state.corruption || 0) >= 60 ? 3 : 0) + (state.dimensionShifts > 0 ? 2 : 0);
+    const hiddenBonus = (!state.isDead && (state.corruption || 0) >= 60 ? 3 : 0) + (state.dimensionShifts > 0 ? 2 : 0) + (ns.Meta && ns.Meta.hasPerk("perk_mythic_pen") ? 4 : 0);
     const totalScore = Math.min(100, structureScore + foreshadowScore + plausibilityScore + tensionScore + actionScore + hiddenBonus);
 
     let grade = "C";

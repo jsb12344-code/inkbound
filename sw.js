@@ -1,5 +1,5 @@
-// 오프라인 캐시 서비스 워커 (v9: 아케이드 9+1종 미니게임 전면 개편 + Web Audio 효과음/이펙트 엔진)
-const CACHE_NAME = "inkbound-pwa-v9";
+// 오프라인 캐시 서비스 워커 (v10: AI 단편소설 각색 스튜디오 + 5티어 22종 특전 리밸런싱)
+const CACHE_NAME = "inkbound-pwa-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   "./src/core/state.js",
   "./src/core/choiceEngine.js",
   "./src/core/evaluator.js",
+  "./src/core/aiNovelist.js",
   "./src/modes/arena2dMode.js",
   "./src/modes/minigameSuite.js",
   "./src/modes/minigameRouter.js",

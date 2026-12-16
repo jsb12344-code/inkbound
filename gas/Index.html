@@ -1098,6 +1098,18 @@ button, input, select, textarea {
         <div id="eval-axes" class="axis-list"></div>
         <div id="eval-critics" class="critics-box"></div>
 
+        <div id="ai-edition-box" class="tactical-box no-print" style="margin:14px 0;padding:12px;border-color:var(--gold-nib);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:var(--gold-nib);font-size:0.9rem;">✨ AI 단편소설 각색 스튜디오</strong>
+            <span id="ai-edition-status" style="font-size:0.78rem;color:#9FB0C4;">플레이 원고 열람 중</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-ai-modal">✨ AI로 완성형 단편소설 쓰기</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-edition-raw">📜 원작 플레이 원고</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-edition-ai">📖 AI 단편소설 판본</button>
+          </div>
+        </div>
+
         <div class="export-actions no-print">
           <button type="button" class="btn btn-paper btn-sm" id="btn-dl-txt">.txt 저장</button>
           <button type="button" class="btn btn-paper btn-sm" id="btn-dl-md">.md 저장</button>
@@ -1119,12 +1131,81 @@ button, input, select, textarea {
         <span id="meta-xp-badge" class="mode-badge mode-arena2d" style="font-size:0.86rem;"></span>
       </div>
       <div class="library-tabs">
-        <button type="button" class="btn btn-sm btn-primary" id="meta-tab-perks">9종 로그라이트 특전 해금</button>
+        <button type="button" class="btn btn-sm btn-primary" id="meta-tab-perks">22종 작가 특전 아틀리에</button>
         <button type="button" class="btn btn-sm" id="meta-tab-atlas">전체 스토리라인 도감 (36장)</button>
       </div>
       <div id="meta-modal-body" style="max-height:56vh;overflow-y:auto;padding-right:4px;"></div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px;">
         <button type="button" class="btn btn-sm" id="btn-close-meta-modal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 단편소설 집필 스튜디오 모달 -->
+  <div id="ai-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="AI 단편소설 집필 스튜디오">
+    <div class="modal-box" style="max-width:720px;max-height:88vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+        <h3 style="margin:0;">✨ AI 단편소설 집필 스튜디오</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-ai-modal">닫기</button>
+      </div>
+      <p class="stage-sub" style="margin-bottom:12px;">
+        방금 완주한 사건 기록과 회수한 단서를 AI가 매끄러운 대사·심리 묘사가 담긴 <strong>한 편의 단편소설</strong>로 재집필합니다. 원작 원고도 그대로 보존됩니다!
+      </p>
+
+      <div class="field-group" style="margin-bottom:10px;">
+        <label>1. 문체 스타일</label>
+        <div id="ai-style-grid" class="stance-grid" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:10px;">
+        <label>2. 목표 분량</label>
+        <div id="ai-length-grid" class="setup-fields" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="setup-fields" style="margin-bottom:10px;">
+        <div class="field-group">
+          <label for="ai-provider-select">3. AI 연결 방식</label>
+          <select id="ai-provider-select" style="width:100%;padding:9px 10px;border-radius:6px;border:1px solid #334155;background:var(--desk-night);color:#E2E8F0;">
+            <option value="gemini">Google Gemini API (브라우저 직접 호출)</option>
+            <option value="gas">Google Apps Script 서버 연동 (키 숨김)</option>
+            <option value="openai">OpenAI 호환 API (GPT / OpenRouter / 로컬)</option>
+            <option value="manual">API 키 없이 프롬프트 복사 · 붙여넣기</option>
+          </select>
+        </div>
+        <div class="field-group" id="ai-model-group">
+          <label for="ai-model-input">모델명</label>
+          <input id="ai-model-input" type="text" placeholder="gemini-2.5-flash">
+        </div>
+      </div>
+
+      <div id="ai-key-box" class="field-group" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <label for="ai-key-input">API 키 (본인 브라우저에만 저장 · 외부 전송 없음)</label>
+          <button type="button" class="btn btn-sm" id="btn-clear-ai-key" style="font-size:0.74rem;padding:2px 8px;">키 지우기</button>
+        </div>
+        <input id="ai-key-input" type="password" placeholder="AIza... (Google AI Studio 무료 키 지원)">
+      </div>
+
+      <div id="ai-openai-url-box" class="field-group hidden" style="margin-bottom:10px;">
+        <label for="ai-openai-url-input">엔드포인트 URL</label>
+        <input id="ai-openai-url-input" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+      </div>
+
+      <div id="ai-status-line" style="font-size:0.84rem;color:var(--gold-nib);min-height:20px;margin-bottom:8px;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="btn-run-ai-novelize">✨ AI로 단편소설 즉시 생성하기</button>
+        <button type="button" class="btn" id="btn-copy-ai-prompt">📋 마스터 프롬프트 복사 (ChatGPT·Claude·Gemini 앱용)</button>
+      </div>
+
+      <div style="border-top:1px solid #2F4057;padding-top:12px;">
+        <label for="ai-paste-input" style="display:block;font-size:0.82rem;color:#9FB0C4;margin-bottom:6px;">
+          외부 AI 채팅에서 받은 소설 본문이 있다면 아래에 붙여넣어 판본으로 저장하세요 (# 제목 / ## 소제목 지원):
+        </label>
+        <textarea id="ai-paste-input" rows="5" placeholder="# 제목&#10;## Ⅰ. 밤의 서고&#10;..." style="width:100%;padding:10px;border-radius:6px;border:1px solid #334155;background:var(--desk-night);color:#E2E8F0;font-family:inherit;resize:vertical;"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn btn-paper btn-sm" id="btn-apply-ai-paste">📥 붙여넣은 소설을 AI 판본으로 저장</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4934,75 +5015,227 @@ window.Inkbound.GENRES = [
 
 
 // === src/core/metaProgression.js ===
-// 로그라이트 메타 성장(작가 명성, 9종 특전, 전체 스토리라인 도감, 신규 개념, 동행 페르소나)
+// 로그라이트 메타 성장(작가 명성 경제 리밸런싱, 5티어 22종 특전, 선행 조건, 도감, 동행 페르소나)
 window.Inkbound = window.Inkbound || {};
 
 (function (ns) {
   const META_KEY = "inkbound_meta_v1";
 
+  const TIER_INFO = {
+    1: { label: "T1 입문", color: "#94A3B8" },
+    2: { label: "T2 숙련", color: "#38BDF8" },
+    3: { label: "T3 전문", color: "#34D399" },
+    4: { label: "T4 대가", color: "#C084FC" },
+    5: { label: "T5 신화", color: "#FACC15" },
+  };
+
   const PERKS = [
+    // === Tier 1 · 입문 (45 ~ 80 P) ===
+    {
+      id: "perk_stamina_1",
+      tier: 1,
+      category: "기초 스탯",
+      name: "튼튼한 만년필대",
+      cost: 45,
+      requires: [],
+      desc: "모든 새 집필 시작 시 기본·최대 체력 +3 영구 증가",
+    },
+    {
+      id: "perk_inkwell_1",
+      tier: 1,
+      category: "기초 스탯",
+      name: "심야의 여분 잉크병",
+      cost: 55,
+      requires: [],
+      desc: "모든 새 집필 시작 시 영감(잉크) +1 추가 보유",
+    },
+    {
+      id: "perk_reroll_plus",
+      tier: 1,
+      category: "집필 편의",
+      name: "퇴고자의 파지함",
+      cost: 65,
+      requires: [],
+      desc: "매 장 전개 수식 문장 리롤 횟수 +2회 추가 (기본 2회 → 4회)",
+    },
+    {
+      id: "perk_bait_slot",
+      tier: 1,
+      category: "서사 전략",
+      name: "치밀한 복선 수첩",
+      cost: 80,
+      requires: [],
+      desc: "3막 '자유 떡밥회수 집필 슬롯' 기본 사용 기회 +1회 추가",
+    },
+
+    // === Tier 2 · 숙련 (110 ~ 175 P) ===
     {
       id: "perk_compass",
+      tier: 2,
       category: "미니게임 특전",
       name: "야광 나침반",
-      cost: 60,
-      desc: "미로찾기 시야 +1.5칸 확장 및 출구 방향 힌트 · 2D 스테이지 이동속도 +15%",
+      cost: 110,
+      requires: [],
+      desc: "암영 미로 시야 +1.5칸 & 목표 방향 힌트 · 2D 현실 강림 이동속도 +15%",
     },
     {
       id: "perk_chronos",
+      tier: 2,
       category: "미니게임 특전",
       name: "황금 태엽",
-      cost: 60,
-      desc: "선로 연결 퍼즐 · 삼중 자물쇠 제한시간 +8초 · 기억 짝맞추기 실수 허용 +2회",
+      cost: 120,
+      requires: [],
+      desc: "회로 퍼즐·공명 금고 제한시간 +8초 & 강제 해정 1회 · 단서 수색 실수 허용 +2회",
     },
     {
       id: "perk_tarot",
+      tier: 2,
       category: "미니게임 특전",
       name: "예언자의 타로",
-      cost: 60,
-      desc: "운명 뽑기에서 함정 패에 붉은 위험 테두리 힌트 표시 · 기본 +1점 시작",
+      cost: 130,
+      requires: [],
+      desc: "심연의 21(블랙잭) 패 투시 횟수 +1회 추가",
     },
     {
       id: "perk_blade",
+      tier: 2,
       category: "미니게임 특전",
       name: "검호의 만년필 촉",
-      cost: 60,
-      desc: "일섬 타이밍 결투 급소·방어 구간 35% 확장 · 탄막 회피 첫 피격 1회 보호막",
+      cost: 145,
+      requires: [],
+      desc: "일섬 공방 패링 판정 30% 확장 · 탄막 반사 첫 피격 보호막 1회",
     },
     {
-      id: "perk_atlas",
-      category: "스토리 개방 · 도약",
-      name: "전지적 작가 도감",
-      cost: 70,
-      desc: "3대 장르 36장 전체 스토리라인 열람 오픈 · 새 집필 시 1막/2막/3막 시작점 자유 선택",
+      id: "perk_ward_eye",
+      tier: 2,
+      category: "미니게임 특전",
+      name: "파마의 동체시력",
+      cost: 155,
+      requires: [],
+      desc: "결계 급소 격파 PERFECT 판정 확장 · 삼연 요격전 시작 분노 게이지 65% 충전",
     },
     {
-      id: "perk_dimension",
-      category: "스토리 교차 전환",
-      name: "평행세계의 책갈피",
-      cost: 80,
-      desc: "집필 중 다른 장르 스토리라인으로 세계관 차원 전환 가능 · 이전 떡밥 차원 공명 호환",
+      id: "perk_wit_mastery",
+      tier: 2,
+      category: "능력치 특화",
+      name: "현자의 주석서",
+      cost: 175,
+      requires: [],
+      desc: "모든 새 집필 시작 시 기본 지략(wit) +1 영구 증가",
     },
     {
-      id: "concept_corruption",
-      category: "신규 개념 추가",
-      name: "금기 침식도와 심연",
-      cost: 80,
-      desc: "제6 스탯 '침식' 및 [금기 잉크 주입] 추가 · 미니게임 강력 버프 & 침식 60%↑ 히든 진엔딩",
+      id: "perk_prowess_mastery",
+      tier: 2,
+      category: "능력치 특화",
+      name: "무신의 필적",
+      cost: 175,
+      requires: [],
+      desc: "모든 새 집필 시작 시 기본 기백(prowess) +1 영구 증가",
+    },
+
+    // === Tier 3 · 전문 (240 ~ 360 P) ===
+    {
+      id: "perk_starter_relic",
+      tier: 3,
+      category: "유물 개방",
+      name: "가문의 비전 유물함",
+      cost: 240,
+      requires: ["perk_stamina_1"],
+      desc: "새 집필 시작과 동시에 무작위 집필 유물 1개 장착 (선행: 튼튼한 만년필대)",
     },
     {
-      id: "concept_companion",
-      category: "신규 개념 추가",
-      name: "자아를 가진 동행 페르소나",
-      cost: 80,
-      desc: "각 장르 고유 동료 합류 · 장당 1회 미니게임 위기 원호 및 원고에 동료 대사 문장 추가",
+      id: "perk_intermission_master",
+      tier: 3,
+      category: "여정 보강",
+      name: "심야 살롱의 단골",
+      cost: 260,
+      requires: [],
+      desc: "막간 퇴고실 유물 선택지 4개로 확장 & 막간 진입 시 체력 +2 자동 회복",
+    },
+    {
+      id: "perk_encounter_magnet",
+      tier: 3,
+      category: "사건 확장",
+      name: "기연을 부르는 붉은 실",
+      cost: 285,
+      requires: [],
+      desc: "2~11장에서 4번째 특수 사건('✦ 기연 · 돌발 분기') 출현 확률 95%로 대폭 상승",
     },
     {
       id: "concept_legacy",
+      tier: 3,
       category: "신규 개념 추가",
       name: "전생 원고의 잔향",
-      cost: 70,
-      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 전생 떡밥 선택 보유 (회수해야 100%)",
+      cost: 320,
+      requires: [],
+      desc: "서재의 이전 출간작이 선구자 전설로 언급 · 시작 영감 +1 & 전생 떡밥 선택 (회수 필요)",
+    },
+    {
+      id: "perk_golden_rewrite",
+      tier: 3,
+      category: "운명 조작",
+      name: "무결점 퇴고술",
+      cost: 360,
+      requires: ["perk_inkwell_1"],
+      desc: "매 막 첫 1회 '문장 고쳐쓰기' 영감 소모 0 · 비평 시 고쳐쓰기 감점 2회 추가 면제 (선행: 여분 잉크병)",
+    },
+
+    // === Tier 4 · 대가 (440 ~ 540 P) ===
+    {
+      id: "concept_companion",
+      tier: 4,
+      category: "신규 개념 추가",
+      name: "자아를 가진 동행 페르소나",
+      cost: 440,
+      requires: [],
+      desc: "장르 고유 동료 합류 · 장당 1회 실패 자동 원호 및 동료 전용 선택지·대사 추가",
+    },
+    {
+      id: "perk_fame_patron",
+      tier: 4,
+      category: "메타 성장",
+      name: "왕립 문학회의 후원 계약",
+      cost: 480,
+      requires: [],
+      desc: "미니게임 및 탈고 완주 시 획득하는 작가 명성(P) 영구 +35% 증가",
+    },
+    {
+      id: "perk_atlas",
+      tier: 4,
+      category: "스토리 개방 · 도약",
+      name: "전지적 작가 도감",
+      cost: 540,
+      requires: [],
+      desc: "3대 장르 36장 전체 스토리라인 열람 개방 · 새 집필 시 1막/2막/3막 시작점 자유 선택",
+    },
+
+    // === Tier 5 · 신화 (680 ~ 950 P) ===
+    {
+      id: "perk_dimension",
+      tier: 5,
+      category: "스토리 교차 전환",
+      name: "평행세계의 책갈피",
+      cost: 680,
+      requires: ["perk_atlas"],
+      desc: "집필 중 다른 장르 세계관으로 차원 전환 가능 · 이종 떡밥 공명 호환 (선행: 전지적 작가 도감)",
+    },
+    {
+      id: "concept_corruption",
+      tier: 5,
+      category: "신규 개념 추가",
+      name: "금기 침식도와 심연의 저자",
+      cost: 780,
+      requires: ["perk_blade"],
+      desc: "제6 스탯 '침식' 및 [금기 잉크 주입] 해금 · 침식 60%↑ 완주 시 히든 진엔딩 (선행: 검호의 촉)",
+    },
+    {
+      id: "perk_mythic_pen",
+      tier: 5,
+      category: "신화급 유산",
+      name: "불멸의 황금 만년필",
+      cost: 950,
+      requires: ["perk_wit_mastery", "perk_prowess_mastery"],
+      desc: "시작 체력 +4·영감 +1·기백 +1·지략 +1 영구 부여 & 문학 비평 총점 +4점 가산 (선행: 현자+무신)",
     },
   ];
 
@@ -5038,7 +5271,7 @@ window.Inkbound = window.Inkbound || {};
 
   function defaultMeta() {
     return {
-      xp: 140,
+      xp: 20,
       totalRuns: 0,
       visitedChapters: {},
       unlockedPerks: [],
@@ -5055,12 +5288,18 @@ window.Inkbound = window.Inkbound || {};
         return init;
       }
       const parsed = JSON.parse(raw);
-      return {
-        xp: typeof parsed.xp === "number" ? parsed.xp : 140,
+      const out = {
+        xp: typeof parsed.xp === "number" ? parsed.xp : 20,
         totalRuns: Number(parsed.totalRuns || 0),
         visitedChapters: parsed.visitedChapters || {},
         unlockedPerks: Array.isArray(parsed.unlockedPerks) ? parsed.unlockedPerks : [],
       };
+      // 구버전(v9 이하) 140P 미사용 초기 계정만 20P로 자연 전환 (이미 플레이한 계정 보호)
+      if (out.totalRuns === 0 && out.unlockedPerks.length === 0 && out.xp === 140) {
+        out.xp = 20;
+        saveMeta(out);
+      }
+      return out;
     } catch (_) {
       return defaultMeta();
     }
@@ -5079,12 +5318,29 @@ window.Inkbound = window.Inkbound || {};
     return meta.unlockedPerks.includes(perkId);
   }
 
+  function getMissingPrereqs(perk, meta) {
+    const unlocked = (meta && meta.unlockedPerks) || [];
+    const reqs = Array.isArray(perk && perk.requires) ? perk.requires : [];
+    return reqs
+      .filter((rid) => !unlocked.includes(rid))
+      .map((rid) => PERKS.find((p) => p.id === rid))
+      .filter(Boolean);
+  }
+
   function unlockPerk(perkId) {
     const perk = PERKS.find((p) => p.id === perkId);
-    if (!perk) return { ok: false, reason: "존재하지 않는 특전" };
+    if (!perk) return { ok: false, reason: "존재하지 않는 특전입니다." };
     const meta = loadMeta();
-    if (meta.unlockedPerks.includes(perkId)) return { ok: true, already: true, meta };
-    if (meta.xp < perk.cost) return { ok: false, reason: "작가 명성(P)이 부족합니다", meta };
+    if (meta.unlockedPerks.includes(perkId)) return { ok: true, already: true, perk, meta };
+    const missing = getMissingPrereqs(perk, meta);
+    if (missing.length > 0) {
+      return {
+        ok: false,
+        reason: `선행 특전(${missing.map((m) => m.name).join(", ")})을 먼저 해금해야 합니다.`,
+        meta,
+      };
+    }
+    if (meta.xp < perk.cost) return { ok: false, reason: `작가 명성이 부족합니다 (필요 ${perk.cost} P)`, meta };
     meta.xp -= perk.cost;
     meta.unlockedPerks.push(perkId);
     saveMeta(meta);
@@ -5093,7 +5349,9 @@ window.Inkbound = window.Inkbound || {};
 
   function addXp(amount) {
     const meta = loadMeta();
-    meta.xp = Math.max(0, meta.xp + Number(amount || 0));
+    const mult = meta.unlockedPerks.includes("perk_fame_patron") ? 1.35 : 1;
+    const gained = Math.round(Math.max(0, Number(amount || 0)) * mult);
+    meta.xp = Math.max(0, meta.xp + gained);
     saveMeta(meta);
     return meta.xp;
   }
@@ -5109,9 +5367,22 @@ window.Inkbound = window.Inkbound || {};
     return Boolean(meta.visitedChapters[`${genreId}:${chapterNo}`]);
   }
 
-  function recordRunComplete(totalScore) {
+  function recordRunComplete(totalScore, opts) {
     const meta = loadMeta();
-    const reward = 40 + Math.round((Number(totalScore || 50) / 100) * 60);
+    const o = opts || {};
+    const score = Math.max(0, Math.min(100, Number(totalScore || 50)));
+    let baseReward = 0;
+
+    if (o.isDead) {
+      baseReward = 8 + Math.min(22, Number(o.completedChapters || 1) * 2);
+    } else if (o.lengthMode === "short") {
+      baseReward = 18 + Math.round((score / 100) * 24) + (score >= 90 ? 8 : 0);
+    } else {
+      baseReward = 32 + Math.round((score / 100) * 48) + (score >= 90 ? 15 : 0);
+    }
+
+    const mult = meta.unlockedPerks.includes("perk_fame_patron") ? 1.35 : 1;
+    const reward = Math.round(baseReward * mult);
     meta.xp += reward;
     meta.totalRuns += 1;
     saveMeta(meta);
@@ -5123,11 +5394,13 @@ window.Inkbound = window.Inkbound || {};
   }
 
   ns.Meta = {
+    TIER_INFO,
     PERKS,
     COMPANIONS,
     loadMeta,
     saveMeta,
     hasPerk,
+    getMissingPrereqs,
     unlockPerk,
     addXp,
     markChapterVisited,
@@ -6005,8 +6278,25 @@ window.Inkbound = window.Inkbound || {};
 
     const hasLegacy = ns.Meta && ns.Meta.hasPerk("concept_legacy");
     const hasCompanion = ns.Meta && ns.Meta.hasPerk("concept_companion");
-    const baseHp = preset.hp + (mode === "full" ? 4 : 0) + (actNum === 3 ? 2 : 0);
-    const baseInk = preset.ink + (hasLegacy ? 1 : 0);
+    const hasStamina = ns.Meta && ns.Meta.hasPerk("perk_stamina_1");
+    const hasInkwell = ns.Meta && ns.Meta.hasPerk("perk_inkwell_1");
+    const hasWitMaster = ns.Meta && ns.Meta.hasPerk("perk_wit_mastery");
+    const hasProwessMaster = ns.Meta && ns.Meta.hasPerk("perk_prowess_mastery");
+    const hasBaitSlot = ns.Meta && ns.Meta.hasPerk("perk_bait_slot");
+    const hasStarterRelic = ns.Meta && ns.Meta.hasPerk("perk_starter_relic");
+    const hasGoldenRewrite = ns.Meta && ns.Meta.hasPerk("perk_golden_rewrite");
+    const hasMythicPen = ns.Meta && ns.Meta.hasPerk("perk_mythic_pen");
+
+    const baseHp = preset.hp + (mode === "full" ? 4 : 0) + (actNum === 3 ? 2 : 0) + (hasStamina ? 3 : 0) + (hasMythicPen ? 4 : 0);
+    const baseInk = preset.ink + (hasLegacy ? 1 : 0) + (hasInkwell ? 1 : 0) + (hasMythicPen ? 1 : 0);
+    const startProwess = preset.prowess + (actNum - 1) + (hasProwessMaster ? 1 : 0) + (hasMythicPen ? 1 : 0);
+    const startWit = preset.wit + (actNum - 1) + (hasWitMaster ? 1 : 0) + (hasMythicPen ? 1 : 0);
+
+    const starterRelics = [];
+    if (hasStarterRelic && RELICS.length > 0) {
+      const pick = RELICS[Math.floor(Math.random() * RELICS.length)];
+      starterRelics.push(pick.id);
+    }
 
     const paragraphs = [
       {
@@ -6099,8 +6389,8 @@ window.Inkbound = window.Inkbound || {};
         maxHp: baseHp,
         ink: baseInk,
         maxInk: baseInk + 4,
-        prowess: preset.prowess + (actNum - 1),
-        wit: preset.wit + (actNum - 1),
+        prowess: startProwess,
+        wit: startWit,
         tension: actNum === 1 ? 10 : actNum === 2 ? 32 : 54,
       },
       corruption: 0,
@@ -6111,8 +6401,9 @@ window.Inkbound = window.Inkbound || {};
       tensionHistory: [actNum === 1 ? 10 : actNum === 2 ? 32 : 54],
       foreshadowsPlanted: planted,
       foreshadowsPaidOff: [],
-      manualPayoffQuota: mode === "short" ? 1 : 2,
-      relics: [],
+      manualPayoffQuota: (mode === "short" ? 1 : 2) + (hasBaitSlot ? 1 : 0),
+      relics: starterRelics,
+      _freeActRewriteLeft: hasGoldenRewrite ? 1 : 0,
       rewritesUsed: 0,
       modeHistory: [],
       tacticalStats: { attempts: 0, wins: 0, greats: 0 },
@@ -7425,9 +7716,10 @@ window.Inkbound = window.Inkbound || {};
     const mem = ensureMem(state);
     const chNo = Number(chapter.chapterNo || 1);
 
-    // 2~11장 중 65% 확률(3, 6, 9장 누적 기연 부족 시 100%)로 4번째 '기연 · 돌발 분기' 카드 출현
+    // 2~11장 중 65%(붉은 실 특전 시 95%) 확률로 4번째 '기연 · 돌발 분기' 카드 출현
     const forceSpecial = [3, 6, 9].includes(chNo) && mem.usedSpecialCards.length < 2;
-    if (chNo >= 2 && chNo <= 11 && (forceSpecial || Math.random() < 0.65)) {
+    const specialProb = (ns.Meta && ns.Meta.hasPerk("perk_encounter_magnet")) ? 0.95 : 0.65;
+    if (chNo >= 2 && chNo <= 11 && (forceSpecial || Math.random() < specialProb)) {
       const pool = SPECIAL_CARDS[(genre && genre.id) || "gothic"] || SPECIAL_CARDS.gothic;
       const avail = pool.filter((c) => !mem.usedSpecialCards.includes(c.id));
       if (avail.length > 0) {
@@ -7923,7 +8215,7 @@ window.Inkbound = window.Inkbound || {};
     }
 
     // 3. 개연성 (20점) — 고쳐쓰기 감점 + 미회수 떡밥(맥거핀) 남발 감점 / 100% 회수 보너스
-    const waiver = ns.State.hasRelic(state, "red_proof") ? 2 : 0;
+    const waiver = (ns.State.hasRelic(state, "red_proof") ? 2 : 0) + (ns.Meta && ns.Meta.hasPerk("perk_golden_rewrite") ? 2 : 0);
     const effectiveRewrites = Math.max(0, state.rewritesUsed - waiver);
     let plausibilityScore = 20 - effectiveRewrites * 2 - unpaidCnt * 3;
     if (plantedCnt >= 2 && unpaidCnt === 0) {
@@ -7961,7 +8253,7 @@ window.Inkbound = window.Inkbound || {};
     }
     actionScore = clamp(actionScore, 4, 15);
 
-    const hiddenBonus = (!state.isDead && (state.corruption || 0) >= 60 ? 3 : 0) + (state.dimensionShifts > 0 ? 2 : 0);
+    const hiddenBonus = (!state.isDead && (state.corruption || 0) >= 60 ? 3 : 0) + (state.dimensionShifts > 0 ? 2 : 0) + (ns.Meta && ns.Meta.hasPerk("perk_mythic_pen") ? 4 : 0);
     const totalScore = Math.min(100, structureScore + foreshadowScore + plausibilityScore + tensionScore + actionScore + hiddenBonus);
 
     let grade = "C";
@@ -8108,6 +8400,328 @@ window.Inkbound = window.Inkbound || {};
 
   ns.Evaluator = {
     evaluateRun,
+  };
+})(window.Inkbound);
+
+
+// === src/core/aiNovelist.js ===
+// 완성된 플레이 원고를 본격 문학/웹소설 단편 소설로 각색하는 AI 집필 스튜디오 엔진
+window.Inkbound = window.Inkbound || {};
+
+(function (ns) {
+  const CFG_KEY = "inkbound_ai_cfg_v1";
+
+  const STYLES = [
+    {
+      id: "literary",
+      name: "정통 문학 단편",
+      desc: "밀도 있는 심리 묘사와 정갈한 문장 호흡, 여운 있는 문학 단편지 스타일",
+      promptRule: "한국 현대 문학 단편소설처럼 절제되고 밀도 높은 비유, 인물의 내면 심리, 긴장감 있는 장면 전환을 살려 쓰세요.",
+    },
+    {
+      id: "webnovel",
+      name: "몰입형 장르 웹소설",
+      desc: "시원한 전개, 생동감 있는 대사 티키타카, 카타르시스가 살아 있는 연재 문체",
+      promptRule: "상업 장르 웹소설처럼 속도감 있는 액션과 생동감 넘치는 인물 대사, 위기와 역전의 카타르시스를 선명하게 그려 내세요.",
+    },
+    {
+      id: "lyrical",
+      name: "서정적 느와르 · 미스터리",
+      desc: "빗소리·촛불·그림자 등 감각적 미장센과 묵직한 운명의 여운을 강조",
+      promptRule: "감각적인 빛과 소리, 냄새 묘사를 중심으로 몽환적이고 서늘한 느와르·미스터리 분위기를 끝까지 유지하세요.",
+    },
+    {
+      id: "first_person",
+      name: "1인칭 주인공 독백체",
+      desc: "주인공 '나'의 시점에서 숨 가쁜 고백과 반전의 속내를 직접 들려주는 서사",
+      promptRule: "전체를 주인공의 1인칭('나') 시점으로 재구성해, 위기 순간의 심정과 숨겨 두었던 패를 꺼내는 순간의 전율을 생생히 서술하세요.",
+    },
+  ];
+
+  const LENGTHS = [
+    { id: "compact", name: "압축 단편 (약 3,000자)", charGuide: "공백 포함 2,800~3,500자 내외, 3~4개 장면 소제목" },
+    { id: "standard", name: "본격 단편 (약 5,500자)", charGuide: "공백 포함 4,800~6,200자 내외, 4~6개 장면 소제목" },
+  ];
+
+  function defaultConfig() {
+    return {
+      provider: "gemini", // gemini | gas | openai | manual
+      model: "gemini-2.5-flash",
+      apiKey: "",
+      openaiUrl: "https://api.openai.com/v1/chat/completions",
+      styleId: "literary",
+      lengthId: "standard",
+    };
+  }
+
+  function loadConfig() {
+    try {
+      if (typeof localStorage === "undefined") return defaultConfig();
+      const raw = localStorage.getItem(CFG_KEY);
+      if (!raw) return defaultConfig();
+      return Object.assign(defaultConfig(), JSON.parse(raw));
+    } catch (_) {
+      return defaultConfig();
+    }
+  }
+
+  function saveConfig(partial) {
+    const next = Object.assign(loadConfig(), partial || {});
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(CFG_KEY, JSON.stringify(next));
+      }
+    } catch (_) {}
+    return next;
+  }
+
+  function clearApiKey() {
+    return saveConfig({ apiKey: "" });
+  }
+
+  function extractStoryOutline(novel) {
+    const paragraphs = (novel && novel.paragraphs) || [];
+    const clues = [];
+    const scenes = [];
+    paragraphs.forEach((p, idx) => {
+      if (p.badge) {
+        const b = String(p.badge);
+        if (b.includes("떡밥회수") || b.includes("유물") || b.includes("동행")) {
+          clues.push(b);
+        }
+      }
+      const head = p.stageLabel ? `[${p.stageLabel}] ` : "";
+      scenes.push(`${idx + 1}. ${head}${p.text || ""}`);
+    });
+    return { clues, scenes };
+  }
+
+  function buildMasterPrompt(novel, styleId, lengthId) {
+    const st = STYLES.find((s) => s.id === styleId) || STYLES[0];
+    const len = LENGTHS.find((l) => l.id === lengthId) || LENGTHS[1];
+    const outline = extractStoryOutline(novel);
+    const clueText = outline.clues.length > 0 ? outline.clues.join(", ") : "특이 단서 없음";
+
+    return [
+      "당신은 한국 문단과 장르 소설계에서 손꼽히는 소설가입니다.",
+      "아래 [플레이 원고 기록]은 로그라이크 게임 플레이로 생성된 사건의 뼈대입니다.",
+      "이 뼈대의 핵심 사건·인과관계·주인공의 결정·회수된 핵심 단서를 모두 살려, 독자가 단숨에 빠져드는 완성된 **한 편의 한국어 단편 소설**로 재집필해 주세요.",
+      "",
+      "[작품 메타 정보]",
+      `- 원제: ${(novel && novel.title) || "무제"}`,
+      `- 세계관/장르: ${(novel && novel.genreTitle) || "미스터리"}`,
+      `- 주인공 이름: ${(novel && novel.heroName) || "서진"}`,
+      `- 작가 필명: ${(novel && novel.penName) || "익명"}`,
+      `- 핵심 회수 단서/유물: ${clueText}`,
+      "",
+      "[집필 스타일 및 분량 지침]",
+      `- 문체 스타일: ${st.name} — ${st.promptRule}`,
+      `- 목표 분량: ${len.charGuide}`,
+      "- 출력 형식: 첫 줄에 `# 새로운 단편 소설 제목` (원제를 살리거나 더 문학적으로 다듬기), 장면이 바뀔 때마다 `## Ⅰ. 소제목` 형식으로 구분하고, 본문에는 대사(\"...\")와 생생한 행동·감각 묘사를 풍부하게 넣으세요.",
+      "",
+      "[엄격한 금지 사항 (한국어 자연도 검수)]",
+      "1. '떡밥', '떡밥회수', '맥거핀', '스탯', '체력', '영감', '기백', '지략', '미니게임', '제1막', '제2막', '제3막', '엔딩', '사건 카드' 같은 게임·메타 용어를 소설 본문에 절대 쓰지 마세요.",
+      "2. '~에 있어서', '~되어지다', '~하는 가운데,', '가지고 있다', 과도한 쉼표, 무생물 복수형('단서들', '그림자들', '파편들') 같은 번역투를 피하고, 앞 문장과 주어가 같으면 자연스럽게 생략하세요.",
+      "3. 원고에 없던 새로운 결말로 엉뚱하게 바꾸지 말고, 실제 플레이에서 일어난 사건 순서와 승패/결말의 정서(생존·승리·비극·침식)를 충실히 문학적으로 승화시키세요.",
+      "",
+      "[플레이 원고 기록 (시간순)]",
+      outline.scenes.join("\n"),
+    ].join("\n");
+  }
+
+  function parseMarkdownToEdition(rawText, novel, styleLabel, modelLabel) {
+    const cleaned = String(rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!cleaned) {
+      throw new Error("변환할 AI 소설 본문이 비어 있습니다.");
+    }
+
+    const lines = cleaned.split("\n");
+    let title = (novel && novel.title) || "AI 단편소설";
+    let currentSection = "본문";
+    let buffer = [];
+    const paragraphs = [];
+
+    function flushBuffer() {
+      const joined = buffer.join(" ").replace(/\s{2,}/g, " ").trim();
+      buffer = [];
+      if (!joined) return;
+      const polished = (ns.Humanizer && typeof ns.Humanizer.humanizeParagraph === "function")
+        ? ns.Humanizer.humanizeParagraph(joined, (novel && novel.heroName) || "주인공")
+        : joined;
+      paragraphs.push({
+        chapterNo: paragraphs.length + 1,
+        stageLabel: currentSection,
+        text: polished,
+        badge: null,
+        isPayoff: false,
+      });
+      currentSection = "";
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) {
+        flushBuffer();
+        continue;
+      }
+      if (/^#\s+/.test(line) && paragraphs.length === 0 && buffer.length === 0) {
+        title = line.replace(/^#\s+/, "").replace(/\*\*/g, "").trim() || title;
+        continue;
+      }
+      if (/^#{2,3}\s+/.test(line)) {
+        flushBuffer();
+        currentSection = line.replace(/^#{2,3}\s+/, "").replace(/\*\*/g, "").trim();
+        continue;
+      }
+      if (/^---+$/.test(line)) {
+        flushBuffer();
+        continue;
+      }
+      buffer.push(line);
+    }
+    flushBuffer();
+
+    if (paragraphs.length === 0) {
+      paragraphs.push({
+        chapterNo: 1,
+        stageLabel: "단편소설",
+        text: cleaned,
+        badge: null,
+        isPayoff: false,
+      });
+    }
+
+    return {
+      title,
+      styleLabel: styleLabel || "AI 각색",
+      model: modelLabel || "AI",
+      createdAt: new Date().toISOString(),
+      paragraphs,
+    };
+  }
+
+  async function callGemini(prompt, apiKey, model) {
+    const cleanModel = (model || "gemini-2.5-flash").trim();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.85, maxOutputTokens: 8192 },
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        throw new Error(`Gemini API 키 또는 모델 권한을 확인해 주세요 (HTTP ${res.status}).`);
+      }
+      if (res.status === 429) {
+        throw new Error("Gemini API 요청 한도에 도달했습니다. 잠시 후 다시 시도하거나 프롬프트 복사 방식을 이용해 주세요.");
+      }
+      throw new Error(`Gemini API 오류 (HTTP ${res.status}): ${errText.slice(0, 140)}`);
+    }
+    const data = await res.json();
+    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+      ? data.candidates[0].content.parts.map((p) => p.text || "").join("\n")
+      : "";
+    if (!text.trim()) throw new Error("Gemini API가 빈 응답을 반환했습니다.");
+    return text;
+  }
+
+  async function callOpenAiCompatible(prompt, apiKey, endpointUrl, model) {
+    const url = (endpointUrl || "https://api.openai.com/v1/chat/completions").trim();
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey.trim()}`,
+      },
+      body: JSON.stringify({
+        model: (model || "gpt-4o-mini").trim(),
+        temperature: 0.85,
+        messages: [
+          { role: "system", content: "당신은 자연스러운 한국어 단편소설 작가입니다." },
+          { role: "user", content: prompt },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`OpenAI 호환 API 오류 (HTTP ${res.status}). 키·URL·모델명을 확인해 주세요.`);
+    }
+    const data = await res.json();
+    const text = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : "";
+    if (!text.trim()) throw new Error("AI 응답 본문이 비어 있습니다.");
+    return text;
+  }
+
+  async function callGasProxy(prompt, model) {
+    const cleanModel = (model || "gemini-2.5-flash").trim();
+    if (ns.ShareAndDrive && ns.ShareAndDrive.isGasServerEnvironment()) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.ok && res.text) resolve(res.text);
+            else reject(new Error((res && res.error) || "GAS 서버 AI 응답 실패"));
+          })
+          .withFailureHandler((err) => reject(err))
+          .novelizeWithGemini(prompt, cleanModel);
+      });
+    }
+    const gasUrl = ns.State && ns.State.getGasUrl ? ns.State.getGasUrl() : "";
+    if (!gasUrl) {
+      throw new Error("먼저 [GAS URL 설정]에 배포된 Google Apps Script 웹앱 주소를 등록해 주세요.");
+    }
+    const res = await fetch(gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "ai_novelize", prompt, model: cleanModel }),
+    });
+    if (!res.ok) throw new Error(`GAS 서버 HTTP ${res.status} 오류`);
+    const data = await res.json();
+    if (!data || !data.ok || !data.text) {
+      throw new Error((data && data.error) || "GAS 스크립트 속성(GEMINI_API_KEY)을 확인해 주세요.");
+    }
+    return data.text;
+  }
+
+  async function generateViaApi(novel, opts) {
+    const cfg = Object.assign(loadConfig(), opts || {});
+    const st = STYLES.find((s) => s.id === cfg.styleId) || STYLES[0];
+    const prompt = buildMasterPrompt(novel, cfg.styleId, cfg.lengthId);
+
+    let rawText = "";
+    let usedModel = cfg.model || "gemini-2.5-flash";
+
+    if (cfg.provider === "gemini") {
+      if (!cfg.apiKey || !cfg.apiKey.trim()) {
+        throw new Error("Google Gemini API 키를 입력하거나, 아래 [마스터 프롬프트 복사]로 외부 AI를 무료 이용해 주세요.");
+      }
+      rawText = await callGemini(prompt, cfg.apiKey, usedModel);
+    } else if (cfg.provider === "openai") {
+      if (!cfg.apiKey || !cfg.apiKey.trim()) {
+        throw new Error("OpenAI 호환 API 키를 입력해 주세요.");
+      }
+      rawText = await callOpenAiCompatible(prompt, cfg.apiKey, cfg.openaiUrl, usedModel);
+    } else if (cfg.provider === "gas") {
+      usedModel = `GAS (${usedModel})`;
+      rawText = await callGasProxy(prompt, cfg.model);
+    } else {
+      throw new Error("직접 호출할 AI 공급자를 선택해 주세요.");
+    }
+
+    return parseMarkdownToEdition(rawText, novel, st.name, usedModel);
+  }
+
+  ns.AiNovelist = {
+    STYLES,
+    LENGTHS,
+    loadConfig,
+    saveConfig,
+    clearApiKey,
+    buildMasterPrompt,
+    parseMarkdownToEdition,
+    generateViaApi,
   };
 })(window.Inkbound);
 
@@ -8914,14 +9528,20 @@ window.Inkbound = window.Inkbound || {};
       result.note = (result.note ? result.note + " " : "") + comp.rescueNote;
     }
 
-    const freeRewrite = Boolean(state._freeRewriteThisChapter);
+    const hasChapterFreeRewrite = Boolean(state._freeRewriteThisChapter);
+    const hasActFreeRewrite = !hasChapterFreeRewrite && Number(state._freeActRewriteLeft || 0) > 0;
+    const freeRewrite = hasChapterFreeRewrite || hasActFreeRewrite;
     if (result.tier !== "fail" || (!freeRewrite && state.stats.ink <= 0)) {
       onDone(result);
       return;
     }
 
     const failDmgLabel = state._halfDamageThisChapter ? 1 : 2;
-    const rewriteCostText = freeRewrite ? "영감 소모 0 · 인장의 보험!" : "영감 -1 · 성공으로 역전!";
+    const rewriteCostText = hasChapterFreeRewrite
+      ? "영감 소모 0 · 인장의 보험!"
+      : hasActFreeRewrite
+      ? "영감 소모 0 · 무결점 퇴고술!"
+      : "영감 -1 · 성공으로 역전!";
 
     container.innerHTML = `
       <div class="tactical-box" style="text-align:center;padding:24px;">
@@ -8935,8 +9555,10 @@ window.Inkbound = window.Inkbound || {};
     `;
     document.getElementById("mg-rewrite-btn").addEventListener("click", () => {
       juiceSfx("lock");
-      if (freeRewrite) {
+      if (hasChapterFreeRewrite) {
         state._freeRewriteThisChapter = false;
+      } else if (hasActFreeRewrite) {
+        state._freeActRewriteLeft = Math.max(0, Number(state._freeActRewriteLeft || 0) - 1);
       } else {
         state.rewritesUsed = (state.rewritesUsed || 0) + 1;
         ns.State.applyStatDelta(state, 0, -1);
@@ -10754,7 +11376,8 @@ window.Inkbound = window.Inkbound || {};
             fx.popup(tg.x, tg.y, "한 번 더!", "#FACC15");
             return;
           }
-          const isPerfect = Math.abs(tg.ring - tg.r) <= 10;
+          const perfectWin = hasPerk("perk_ward_eye") ? 14.5 : 10;
+          const isPerfect = Math.abs(tg.ring - tg.r) <= perfectWin;
           const pts = tg.kind === "armor" ? 3 : (isPerfect ? 2 : 1);
           score += pts;
           combo += 1;
@@ -10857,7 +11480,7 @@ window.Inkbound = window.Inkbound || {};
     let timeLeft = 12.5;
     let breaches = 0;
     let kills = 0;
-    let fury = 40;
+    let fury = hasPerk("perk_ward_eye") ? 65 : 40;
     let ended = false;
     const shots = [];
     const foes = [];
@@ -10872,7 +11495,7 @@ window.Inkbound = window.Inkbound || {};
           <button type="button" class="btn btn-sm" data-lane="0" style="flex:1;min-width:80px;">1열 요격 (◀/A)</button>
           <button type="button" class="btn btn-sm" data-lane="1" style="flex:1;min-width:80px;">2열 요격 (▼/S)</button>
           <button type="button" class="btn btn-sm" data-lane="2" style="flex:1;min-width:80px;">3열 요격 (▶/D)</button>
-          <button type="button" class="btn btn-primary btn-sm" id="lane-ult-btn" disabled>🔥 전열 일소 (40%)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="lane-ult-btn" disabled>🔥 전열 일소 (${fury}%)</button>
         </div>
       </div>
     `;
@@ -11196,9 +11819,10 @@ window.Inkbound = window.Inkbound || {};
       setTimeout(() => {
         if (cancelled) return;
         activeCleanup = launchGameById(chosenId, container, state, card, (res) => {
-          // 명성 적립
+          // 명성 적립 (경제 리밸런싱: 실패 0 / 역전 +1 / 클리어 +2 / 대성공 +4)
           if (ns.Meta) {
-            ns.Meta.addXp(res.tier === "great" ? 15 : 10);
+            const xpGain = res.tier === "great" ? 4 : res.tier === "clear" ? 2 : res.tier === "rewrite" ? 1 : 0;
+            if (xpGain > 0) ns.Meta.addXp(xpGain);
           }
           onComplete(res);
         });
@@ -12109,6 +12733,9 @@ window.Inkbound = window.Inkbound || {};
   let selectedStartAct = 1;
   let includeLegacyBait = true;
   let metaModalTab = "perks";
+  let metaTierFilter = 0; // 0 = 전체, 1..5
+  let activeEdition = "raw"; // raw | ai
+  let reportReadOnly = false;
   let runState = null;
   let currentNovel = null;
   let libraryTab = "local"; // local | online
@@ -12297,9 +12924,10 @@ window.Inkbound = window.Inkbound || {};
       row.className = "shelf-item";
       const score = item.evaluation ? item.evaluation.totalScore : 0;
       const grade = item.evaluation ? item.evaluation.grade : "-";
+      const hasAi = Boolean(item.aiShortStory);
       row.innerHTML = `
         <div class="shelf-meta">
-          <h4>${escapeHtml(item.title)}</h4>
+          <h4>${escapeHtml(item.title)}${hasAi ? ' <span class="mode-badge mode-arena2d" style="font-size:0.7rem;">📖 AI 단편</span>' : ""}</h4>
           <p>${escapeHtml(item.genreTitle)} · ${escapeHtml(item.penName)} · ${score}점 (${escapeHtml(grade)})</p>
         </div>
       `;
@@ -12480,6 +13108,12 @@ window.Inkbound = window.Inkbound || {};
 
   function renderIntermission(stage) {
     if (!intermissionState) {
+      if (ns.Meta && ns.Meta.hasPerk("perk_intermission_master")) {
+        ns.State.applyStatDelta(runState, 2, 0);
+      }
+      if (ns.Meta && ns.Meta.hasPerk("perk_golden_rewrite")) {
+        runState._freeActRewriteLeft = 1;
+      }
       const pool = (ns.RELICS || []).filter((r) => !ns.State.hasRelic(runState, r.id));
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -12487,7 +13121,8 @@ window.Inkbound = window.Inkbound || {};
         pool[i] = pool[j];
         pool[j] = tmp;
       }
-      intermissionState = { relicChoices: pool.slice(0, 3), pickedRelic: pool.length === 0 ? { name: "완전한 장비" } : null };
+      const relicCnt = (ns.Meta && ns.Meta.hasPerk("perk_intermission_master")) ? 4 : 3;
+      intermissionState = { relicChoices: pool.slice(0, relicCnt), pickedRelic: pool.length === 0 ? { name: "완전한 장비" } : null };
     }
 
     stage.innerHTML = "";
@@ -12609,7 +13244,9 @@ window.Inkbound = window.Inkbound || {};
       sub.textContent = "사건의 뒷부분에 이어 붙일 전개 문장을 고르세요. 고른 문장의 내용이 곧바로 현실 규칙에 반영됩니다.";
       subRow.appendChild(sub);
 
-      if (typeof composerState.rerollsLeft !== "number") composerState.rerollsLeft = 2;
+      if (typeof composerState.rerollsLeft !== "number") {
+        composerState.rerollsLeft = 2 + (ns.Meta && ns.Meta.hasPerk("perk_reroll_plus") ? 2 : 0);
+      }
       const rerollBtn = document.createElement("button");
       rerollBtn.type = "button";
       rerollBtn.className = "btn btn-sm";
@@ -12900,7 +13537,7 @@ window.Inkbound = window.Inkbound || {};
           card,
           twistOptions: opts,
           selectedTwistId: opts[0].id,
-          rerollsLeft: 2,
+          rerollsLeft: 2 + (ns.Meta && ns.Meta.hasPerk("perk_reroll_plus") ? 2 : 0),
           plantCardBait: Boolean(card.foreshadowPlant && card.foreshadowPlant.id && unpaidCnt < 2),
           payoffBaitId: null,
           complication: runState._chapterComplication || null,
@@ -13205,10 +13842,15 @@ window.Inkbound = window.Inkbound || {};
 
     ns.State.saveToLibrary(currentNovel);
     if (ns.Meta) {
-      const res = ns.Meta.recordRunComplete(evaluation.totalScore);
+      const res = ns.Meta.recordRunComplete(evaluation.totalScore, {
+        isDead: runState.isDead,
+        lengthMode: runState.lengthMode,
+        completedChapters: runState.chapterIndex,
+      });
       refreshMetaBadge();
       showToast(`탈고 완료! 작가 명성 +${res.reward} P를 획득했습니다.`);
     }
+    activeEdition = "raw";
     openNovelReport(currentNovel, false);
   }
 
@@ -13231,20 +13873,58 @@ window.Inkbound = window.Inkbound || {};
 
     const body = $("meta-modal-body");
     if (metaModalTab === "perks") {
-      body.innerHTML = `<div class="cards-stack">${ns.Meta.PERKS.map((p) => {
-        const owned = meta.unlockedPerks.includes(p.id);
-        return `
-          <div class="shelf-item" style="align-items:flex-start;">
-            <div class="shelf-meta">
-              <h4><span class="mode-badge mode-narrative" style="margin-right:6px;">${escapeHtml(p.category)}</span>${escapeHtml(p.name)}</h4>
-              <p>${escapeHtml(p.desc)}</p>
-            </div>
-            <button type="button" class="btn btn-sm ${owned ? "" : "btn-primary"}" ${owned ? "disabled" : `data-unlock-perk="${escapeHtml(p.id)}"`}>
-              ${owned ? "해금 완료" : `${p.cost} P 해금`}
-            </button>
+      const tiers = ns.Meta.TIER_INFO || {};
+      const unlockedCnt = meta.unlockedPerks.length;
+      const totalCnt = ns.Meta.PERKS.length;
+      const filterChips = [
+        { id: 0, label: `전체 (${totalCnt})` },
+        { id: 1, label: "T1 입문" },
+        { id: 2, label: "T2 숙련" },
+        { id: 3, label: "T3 전문" },
+        { id: 4, label: "T4 대가" },
+        { id: 5, label: "T5 신화" },
+      ];
+      const filteredPerks = ns.Meta.PERKS.filter((p) => metaTierFilter === 0 || Number(p.tier || 1) === metaTierFilter);
+
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="meta-tier-chips">
+            ${filterChips.map((fc) => `<button type="button" class="btn btn-sm ${metaTierFilter === fc.id ? "btn-primary" : ""}" data-tier-filter="${fc.id}">${escapeHtml(fc.label)}</button>`).join("")}
           </div>
-        `;
-      }).join("")}</div>`;
+          <span style="font-size:0.8rem;color:#9FB0C4;">해금: <strong>${unlockedCnt} / ${totalCnt}</strong></span>
+        </div>
+        <div class="cards-stack">${filteredPerks.map((p) => {
+          const owned = meta.unlockedPerks.includes(p.id);
+          const missing = ns.Meta.getMissingPrereqs ? ns.Meta.getMissingPrereqs(p, meta) : [];
+          const tMeta = tiers[p.tier] || { label: `T${p.tier || 1}`, color: "#94A3B8" };
+          const prereqHtml = !owned && missing.length > 0
+            ? `<div style="font-size:0.76rem;color:#F28B82;margin-top:4px;">🔒 선행 특전 필요: ${missing.map((m) => escapeHtml(m.name)).join(", ")}</div>`
+            : "";
+          return `
+            <div class="shelf-item" style="align-items:flex-start;">
+              <div class="shelf-meta">
+                <h4>
+                  <span class="mode-badge" style="margin-right:6px;border-color:${tMeta.color};color:${tMeta.color};">${escapeHtml(tMeta.label)}</span>
+                  <span class="mode-badge mode-narrative" style="margin-right:6px;">${escapeHtml(p.category)}</span>
+                  ${escapeHtml(p.name)}
+                </h4>
+                <p>${escapeHtml(p.desc)}</p>
+                ${prereqHtml}
+              </div>
+              <button type="button" class="btn btn-sm ${owned || missing.length > 0 ? "" : "btn-primary"}" ${(owned || missing.length > 0) ? "disabled" : `data-unlock-perk="${escapeHtml(p.id)}"`}>
+                ${owned ? "해금 완료" : missing.length > 0 ? `🔒 ${p.cost} P` : `${p.cost} P 해금`}
+              </button>
+            </div>
+          `;
+        }).join("")}</div>
+      `;
+
+      body.querySelectorAll("[data-tier-filter]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          metaTierFilter = Number(chip.getAttribute("data-tier-filter") || 0);
+          renderMetaModal();
+        });
+      });
 
       body.querySelectorAll("[data-unlock-perk]").forEach((b) => {
         b.addEventListener("click", () => {
@@ -13287,19 +13967,51 @@ window.Inkbound = window.Inkbound || {};
     }
   }
 
+  function getExportTargetNovel() {
+    if (!currentNovel) return null;
+    if (activeEdition === "ai" && currentNovel.aiShortStory) {
+      const ai = currentNovel.aiShortStory;
+      return Object.assign({}, currentNovel, {
+        title: ai.title || currentNovel.title,
+        genreTitle: `${currentNovel.genreTitle} · AI 단편소설(${ai.styleLabel || "각색"})`,
+        paragraphs: ai.paragraphs || currentNovel.paragraphs,
+      });
+    }
+    return currentNovel;
+  }
+
   function openNovelReport(novel, isReadOnly) {
     clearActiveMode();
     currentNovel = novel;
+    reportReadOnly = Boolean(isReadOnly);
+    if (activeEdition === "ai" && !novel.aiShortStory) activeEdition = "raw";
     setView("view-eval");
 
-    renderManuscriptInto($("eval-manuscript"), novel, false);
+    const viewNovel = getExportTargetNovel() || novel;
+    renderManuscriptInto($("eval-manuscript"), viewNovel, false);
+
+    const hasAi = Boolean(novel.aiShortStory);
+    const rawBtn = $("btn-edition-raw");
+    const aiBtn = $("btn-edition-ai");
+    const aiStatus = $("ai-edition-status");
+    if (rawBtn && aiBtn) {
+      rawBtn.classList.toggle("hidden", !hasAi);
+      aiBtn.classList.toggle("hidden", !hasAi);
+      rawBtn.classList.toggle("btn-primary", activeEdition === "raw");
+      aiBtn.classList.toggle("btn-primary", activeEdition === "ai");
+    }
+    if (aiStatus) {
+      aiStatus.textContent = hasAi
+        ? (activeEdition === "ai" ? `AI 판본 열람 중 (${novel.aiShortStory.styleLabel})` : "원작 플레이 원고 열람 중 (AI 판본 보유)")
+        : "플레이 원고 열람 중";
+    }
 
     const ev = novel.evaluation;
-    const nat = ns.Humanizer ? ns.Humanizer.auditNovelNaturalness(novel.paragraphs) : null;
+    const nat = ns.Humanizer ? ns.Humanizer.auditNovelNaturalness(viewNovel.paragraphs, viewNovel.heroName) : null;
     $("eval-score-header").innerHTML = `
       <div>
         <div style="font-size:0.84rem;color:var(--gold-nib);font-weight:700;">탈고 · 문학 비평 성적표</div>
-        <h3 style="font-family:var(--font-serif);font-size:1.45rem;margin:4px 0;">${escapeHtml(novel.title)}</h3>
+        <h3 style="font-family:var(--font-serif);font-size:1.45rem;margin:4px 0;">${escapeHtml(viewNovel.title)}</h3>
         <div style="font-size:0.88rem;color:var(--ink-light-muted);">총점 <strong>${ev.totalScore}점 / 100점</strong> · ${escapeHtml(ev.gradeTitle)}</div>
         ${nat ? `<div style="font-size:0.8rem;color:#86EFAC;margin-top:4px;">✨ 휴머나이저 문체 자연도: <strong>${nat.grade}등급</strong> (S1 ${nat.s1Count}건 · S2 ${nat.s2Count}건 · 쉼표율 ${nat.commaRate})</div>` : ""}
       </div>
@@ -13385,25 +14097,27 @@ window.Inkbound = window.Inkbound || {};
       showToast("소설 제목을 변경해 서재에 저장했습니다.");
     });
 
-    $("btn-dl-txt").addEventListener("click", () => currentNovel && ns.ShareAndDrive.downloadTxt(currentNovel));
-    $("btn-dl-md").addEventListener("click", () => currentNovel && ns.ShareAndDrive.downloadMarkdown(currentNovel));
-    $("btn-dl-html").addEventListener("click", () => currentNovel && ns.ShareAndDrive.downloadStandaloneHtml(currentNovel));
+    $("btn-dl-txt").addEventListener("click", () => { const t = getExportTargetNovel(); if (t) ns.ShareAndDrive.downloadTxt(t); });
+    $("btn-dl-md").addEventListener("click", () => { const t = getExportTargetNovel(); if (t) ns.ShareAndDrive.downloadMarkdown(t); });
+    $("btn-dl-html").addEventListener("click", () => { const t = getExportTargetNovel(); if (t) ns.ShareAndDrive.downloadStandaloneHtml(t); });
     $("btn-print-pdf").addEventListener("click", () => window.print());
 
     $("btn-copy-link").addEventListener("click", async () => {
-      if (!currentNovel) return;
+      const target = getExportTargetNovel();
+      if (!target) return;
       try {
-        await ns.ShareAndDrive.copyShareLink(currentNovel);
-        showToast("소설 전체가 담긴 공유 URL을 클립보드에 복사했습니다!");
+        await ns.ShareAndDrive.copyShareLink(target);
+        showToast("현재 열람 중인 소설 전체가 담긴 공유 URL을 클립보드에 복사했습니다!");
       } catch (_) {
         showToast("클립보드 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.");
       }
     });
 
     $("btn-publish-online").addEventListener("click", async () => {
-      if (!currentNovel) return;
+      const target = getExportTargetNovel();
+      if (!target) return;
       try {
-        const res = await ns.ShareAndDrive.publishOnline(currentNovel);
+        const res = await ns.ShareAndDrive.publishOnline(target);
         if (res && res.ok) {
           onlineCache = null;
           showToast("온라인 도서관 출간 및 구글 드라이브 백업이 완료되었습니다!");
@@ -13467,6 +14181,166 @@ window.Inkbound = window.Inkbound || {};
       metaModalTab = "atlas";
       renderMetaModal();
     });
+
+    // AI 단편소설 스튜디오 & 판본 전환 이벤트
+    function syncAiProviderUi() {
+      if (!ns.AiNovelist) return;
+      const cfg = ns.AiNovelist.loadConfig();
+      const prov = $("ai-provider-select").value;
+      $("ai-key-box").classList.toggle("hidden", prov === "gas" || prov === "manual");
+      $("ai-openai-url-box").classList.toggle("hidden", prov !== "openai");
+      $("ai-model-group").classList.toggle("hidden", prov === "manual");
+      if (!$("ai-model-input").value.trim()) {
+        $("ai-model-input").value = prov === "openai" ? "gpt-4o-mini" : (cfg.model || "gemini-2.5-flash");
+      }
+    }
+
+    function openAiModal() {
+      if (!ns.AiNovelist || !currentNovel) return;
+      const cfg = ns.AiNovelist.loadConfig();
+
+      const stGrid = $("ai-style-grid");
+      stGrid.innerHTML = ns.AiNovelist.STYLES.map((st) => `
+        <button type="button" class="preset-btn ${cfg.styleId === st.id ? "selected" : ""}" data-ai-style="${escapeHtml(st.id)}">
+          <div class="preset-name">${escapeHtml(st.name)}</div>
+          <div class="preset-desc">${escapeHtml(st.desc)}</div>
+        </button>
+      `).join("");
+      stGrid.querySelectorAll("[data-ai-style]").forEach((b) => {
+        b.addEventListener("click", () => {
+          ns.AiNovelist.saveConfig({ styleId: b.getAttribute("data-ai-style") });
+          openAiModal();
+        });
+      });
+
+      const lenGrid = $("ai-length-grid");
+      lenGrid.innerHTML = ns.AiNovelist.LENGTHS.map((ln) => `
+        <button type="button" class="preset-btn ${cfg.lengthId === ln.id ? "selected" : ""}" data-ai-length="${escapeHtml(ln.id)}">
+          <div class="preset-name">${escapeHtml(ln.name)}</div>
+        </button>
+      `).join("");
+      lenGrid.querySelectorAll("[data-ai-length]").forEach((b) => {
+        b.addEventListener("click", () => {
+          ns.AiNovelist.saveConfig({ lengthId: b.getAttribute("data-ai-length") });
+          openAiModal();
+        });
+      });
+
+      $("ai-provider-select").value = cfg.provider || "gemini";
+      $("ai-model-input").value = cfg.model || "gemini-2.5-flash";
+      $("ai-key-input").value = cfg.apiKey || "";
+      $("ai-openai-url-input").value = cfg.openaiUrl || "https://api.openai.com/v1/chat/completions";
+      $("ai-status-line").textContent = "";
+      syncAiProviderUi();
+      $("ai-modal").classList.remove("hidden");
+    }
+
+    const openAiBtn = $("btn-open-ai-modal");
+    if (openAiBtn) openAiBtn.addEventListener("click", openAiModal);
+    const closeAiBtn = $("btn-close-ai-modal");
+    if (closeAiBtn) closeAiBtn.addEventListener("click", () => $("ai-modal").classList.add("hidden"));
+    const provSel = $("ai-provider-select");
+    if (provSel) {
+      provSel.addEventListener("change", () => {
+        ns.AiNovelist.saveConfig({ provider: provSel.value });
+        if (provSel.value === "openai" && $("ai-model-input").value.startsWith("gemini")) {
+          $("ai-model-input").value = "gpt-4o-mini";
+        } else if ((provSel.value === "gemini" || provSel.value === "gas") && !$("ai-model-input").value.startsWith("gemini")) {
+          $("ai-model-input").value = "gemini-2.5-flash";
+        }
+        syncAiProviderUi();
+      });
+    }
+    const clearKeyBtn = $("btn-clear-ai-key");
+    if (clearKeyBtn) {
+      clearKeyBtn.addEventListener("click", () => {
+        if (!ns.AiNovelist) return;
+        ns.AiNovelist.clearApiKey();
+        $("ai-key-input").value = "";
+        showToast("저장된 API 키를 브라우저에서 삭제했습니다.");
+      });
+    }
+    const runAiBtn = $("btn-run-ai-novelize");
+    if (runAiBtn) {
+      runAiBtn.addEventListener("click", async () => {
+        if (!ns.AiNovelist || !currentNovel) return;
+        const cfg = ns.AiNovelist.saveConfig({
+          provider: $("ai-provider-select").value,
+          model: $("ai-model-input").value.trim() || "gemini-2.5-flash",
+          apiKey: $("ai-key-input").value,
+          openaiUrl: $("ai-openai-url-input").value.trim(),
+        });
+        runAiBtn.disabled = true;
+        $("ai-status-line").textContent = "⏳ AI가 플레이 기록을 한 편의 단편소설로 집필 중입니다... (15~40초 소요)";
+        try {
+          const edition = await ns.AiNovelist.generateViaApi(currentNovel, cfg);
+          currentNovel.aiShortStory = edition;
+          ns.State.saveToLibrary(currentNovel);
+          activeEdition = "ai";
+          $("ai-modal").classList.add("hidden");
+          openNovelReport(currentNovel, reportReadOnly);
+          showToast(`✨ '${edition.title}' AI 단편소설이 완성되어 서재에 저장되었습니다!`);
+        } catch (err) {
+          $("ai-status-line").textContent = "⚠️ " + (err && err.message ? err.message : "AI 생성 중 오류가 발생했습니다.");
+        } finally {
+          runAiBtn.disabled = false;
+        }
+      });
+    }
+    const copyPromptBtn = $("btn-copy-ai-prompt");
+    if (copyPromptBtn) {
+      copyPromptBtn.addEventListener("click", async () => {
+        if (!ns.AiNovelist || !currentNovel) return;
+        const cfg = ns.AiNovelist.loadConfig();
+        const prompt = ns.AiNovelist.buildMasterPrompt(currentNovel, cfg.styleId, cfg.lengthId);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(prompt);
+          }
+          $("ai-status-line").textContent = "📋 마스터 프롬프트를 클립보드에 복사했습니다! ChatGPT/Claude/Gemini에 붙여넣고 결과를 아래에 붙여 주세요.";
+        } catch (_) {
+          $("ai-paste-input").value = prompt;
+          $("ai-status-line").textContent = "클립보드 권한 제한으로 아래 입력창에 프롬프트를 채웠습니다. 전체 선택해 복사해 주세요.";
+        }
+      });
+    }
+    const applyPasteBtn = $("btn-apply-ai-paste");
+    if (applyPasteBtn) {
+      applyPasteBtn.addEventListener("click", () => {
+        if (!ns.AiNovelist || !currentNovel) return;
+        const raw = $("ai-paste-input").value;
+        const cfg = ns.AiNovelist.loadConfig();
+        const st = ns.AiNovelist.STYLES.find((s) => s.id === cfg.styleId) || ns.AiNovelist.STYLES[0];
+        try {
+          const edition = ns.AiNovelist.parseMarkdownToEdition(raw, currentNovel, st.name, "외부 AI 붙여넣기");
+          currentNovel.aiShortStory = edition;
+          ns.State.saveToLibrary(currentNovel);
+          activeEdition = "ai";
+          $("ai-paste-input").value = "";
+          $("ai-modal").classList.add("hidden");
+          openNovelReport(currentNovel, reportReadOnly);
+          showToast("📖 붙여넣은 단편소설을 판본으로 저장했습니다!");
+        } catch (err) {
+          $("ai-status-line").textContent = "⚠️ " + (err && err.message ? err.message : "입력 내용을 확인해 주세요.");
+        }
+      });
+    }
+    const edRawBtn = $("btn-edition-raw");
+    const edAiBtn = $("btn-edition-ai");
+    if (edRawBtn) {
+      edRawBtn.addEventListener("click", () => {
+        if (!currentNovel) return;
+        activeEdition = "raw";
+        openNovelReport(currentNovel, reportReadOnly);
+      });
+    }
+    if (edAiBtn) {
+      edAiBtn.addEventListener("click", () => {
+        if (!currentNovel || !currentNovel.aiShortStory) return;
+        activeEdition = "ai";
+        openNovelReport(currentNovel, reportReadOnly);
+      });
+    }
 
     const installBtn = $("btn-install-pwa");
     if (installBtn) {

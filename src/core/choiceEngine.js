@@ -1023,9 +1023,10 @@ window.Inkbound = window.Inkbound || {};
     const mem = ensureMem(state);
     const chNo = Number(chapter.chapterNo || 1);
 
-    // 2~11장 중 65% 확률(3, 6, 9장 누적 기연 부족 시 100%)로 4번째 '기연 · 돌발 분기' 카드 출현
+    // 2~11장 중 65%(붉은 실 특전 시 95%) 확률로 4번째 '기연 · 돌발 분기' 카드 출현
     const forceSpecial = [3, 6, 9].includes(chNo) && mem.usedSpecialCards.length < 2;
-    if (chNo >= 2 && chNo <= 11 && (forceSpecial || Math.random() < 0.65)) {
+    const specialProb = (ns.Meta && ns.Meta.hasPerk("perk_encounter_magnet")) ? 0.95 : 0.65;
+    if (chNo >= 2 && chNo <= 11 && (forceSpecial || Math.random() < specialProb)) {
       const pool = SPECIAL_CARDS[(genre && genre.id) || "gothic"] || SPECIAL_CARDS.gothic;
       const avail = pool.filter((c) => !mem.usedSpecialCards.includes(c.id));
       if (avail.length > 0) {

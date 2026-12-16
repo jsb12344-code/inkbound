@@ -66,8 +66,25 @@ window.Inkbound = window.Inkbound || {};
 
     const hasLegacy = ns.Meta && ns.Meta.hasPerk("concept_legacy");
     const hasCompanion = ns.Meta && ns.Meta.hasPerk("concept_companion");
-    const baseHp = preset.hp + (mode === "full" ? 4 : 0) + (actNum === 3 ? 2 : 0);
-    const baseInk = preset.ink + (hasLegacy ? 1 : 0);
+    const hasStamina = ns.Meta && ns.Meta.hasPerk("perk_stamina_1");
+    const hasInkwell = ns.Meta && ns.Meta.hasPerk("perk_inkwell_1");
+    const hasWitMaster = ns.Meta && ns.Meta.hasPerk("perk_wit_mastery");
+    const hasProwessMaster = ns.Meta && ns.Meta.hasPerk("perk_prowess_mastery");
+    const hasBaitSlot = ns.Meta && ns.Meta.hasPerk("perk_bait_slot");
+    const hasStarterRelic = ns.Meta && ns.Meta.hasPerk("perk_starter_relic");
+    const hasGoldenRewrite = ns.Meta && ns.Meta.hasPerk("perk_golden_rewrite");
+    const hasMythicPen = ns.Meta && ns.Meta.hasPerk("perk_mythic_pen");
+
+    const baseHp = preset.hp + (mode === "full" ? 4 : 0) + (actNum === 3 ? 2 : 0) + (hasStamina ? 3 : 0) + (hasMythicPen ? 4 : 0);
+    const baseInk = preset.ink + (hasLegacy ? 1 : 0) + (hasInkwell ? 1 : 0) + (hasMythicPen ? 1 : 0);
+    const startProwess = preset.prowess + (actNum - 1) + (hasProwessMaster ? 1 : 0) + (hasMythicPen ? 1 : 0);
+    const startWit = preset.wit + (actNum - 1) + (hasWitMaster ? 1 : 0) + (hasMythicPen ? 1 : 0);
+
+    const starterRelics = [];
+    if (hasStarterRelic && RELICS.length > 0) {
+      const pick = RELICS[Math.floor(Math.random() * RELICS.length)];
+      starterRelics.push(pick.id);
+    }
 
     const paragraphs = [
       {
@@ -160,8 +177,8 @@ window.Inkbound = window.Inkbound || {};
         maxHp: baseHp,
         ink: baseInk,
         maxInk: baseInk + 4,
-        prowess: preset.prowess + (actNum - 1),
-        wit: preset.wit + (actNum - 1),
+        prowess: startProwess,
+        wit: startWit,
         tension: actNum === 1 ? 10 : actNum === 2 ? 32 : 54,
       },
       corruption: 0,
@@ -172,8 +189,9 @@ window.Inkbound = window.Inkbound || {};
       tensionHistory: [actNum === 1 ? 10 : actNum === 2 ? 32 : 54],
       foreshadowsPlanted: planted,
       foreshadowsPaidOff: [],
-      manualPayoffQuota: mode === "short" ? 1 : 2,
-      relics: [],
+      manualPayoffQuota: (mode === "short" ? 1 : 2) + (hasBaitSlot ? 1 : 0),
+      relics: starterRelics,
+      _freeActRewriteLeft: hasGoldenRewrite ? 1 : 0,
       rewritesUsed: 0,
       modeHistory: [],
       tacticalStats: { attempts: 0, wins: 0, greats: 0 },

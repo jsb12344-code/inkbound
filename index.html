@@ -134,6 +134,18 @@
         <div id="eval-axes" class="axis-list"></div>
         <div id="eval-critics" class="critics-box"></div>
 
+        <div id="ai-edition-box" class="tactical-box no-print" style="margin:14px 0;padding:12px;border-color:var(--gold-nib);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:var(--gold-nib);font-size:0.9rem;">✨ AI 단편소설 각색 스튜디오</strong>
+            <span id="ai-edition-status" style="font-size:0.78rem;color:#9FB0C4;">플레이 원고 열람 중</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-ai-modal">✨ AI로 완성형 단편소설 쓰기</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-edition-raw">📜 원작 플레이 원고</button>
+            <button type="button" class="btn btn-sm hidden" id="btn-edition-ai">📖 AI 단편소설 판본</button>
+          </div>
+        </div>
+
         <div class="export-actions no-print">
           <button type="button" class="btn btn-paper btn-sm" id="btn-dl-txt">.txt 저장</button>
           <button type="button" class="btn btn-paper btn-sm" id="btn-dl-md">.md 저장</button>
@@ -155,12 +167,81 @@
         <span id="meta-xp-badge" class="mode-badge mode-arena2d" style="font-size:0.86rem;"></span>
       </div>
       <div class="library-tabs">
-        <button type="button" class="btn btn-sm btn-primary" id="meta-tab-perks">9종 로그라이트 특전 해금</button>
+        <button type="button" class="btn btn-sm btn-primary" id="meta-tab-perks">22종 작가 특전 아틀리에</button>
         <button type="button" class="btn btn-sm" id="meta-tab-atlas">전체 스토리라인 도감 (36장)</button>
       </div>
       <div id="meta-modal-body" style="max-height:56vh;overflow-y:auto;padding-right:4px;"></div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px;">
         <button type="button" class="btn btn-sm" id="btn-close-meta-modal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 단편소설 집필 스튜디오 모달 -->
+  <div id="ai-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="AI 단편소설 집필 스튜디오">
+    <div class="modal-box" style="max-width:720px;max-height:88vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+        <h3 style="margin:0;">✨ AI 단편소설 집필 스튜디오</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-ai-modal">닫기</button>
+      </div>
+      <p class="stage-sub" style="margin-bottom:12px;">
+        방금 완주한 사건 기록과 회수한 단서를 AI가 매끄러운 대사·심리 묘사가 담긴 <strong>한 편의 단편소설</strong>로 재집필합니다. 원작 원고도 그대로 보존됩니다!
+      </p>
+
+      <div class="field-group" style="margin-bottom:10px;">
+        <label>1. 문체 스타일</label>
+        <div id="ai-style-grid" class="stance-grid" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="field-group" style="margin-bottom:10px;">
+        <label>2. 목표 분량</label>
+        <div id="ai-length-grid" class="setup-fields" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="setup-fields" style="margin-bottom:10px;">
+        <div class="field-group">
+          <label for="ai-provider-select">3. AI 연결 방식</label>
+          <select id="ai-provider-select" style="width:100%;padding:9px 10px;border-radius:6px;border:1px solid #334155;background:var(--desk-night);color:#E2E8F0;">
+            <option value="gemini">Google Gemini API (브라우저 직접 호출)</option>
+            <option value="gas">Google Apps Script 서버 연동 (키 숨김)</option>
+            <option value="openai">OpenAI 호환 API (GPT / OpenRouter / 로컬)</option>
+            <option value="manual">API 키 없이 프롬프트 복사 · 붙여넣기</option>
+          </select>
+        </div>
+        <div class="field-group" id="ai-model-group">
+          <label for="ai-model-input">모델명</label>
+          <input id="ai-model-input" type="text" placeholder="gemini-2.5-flash">
+        </div>
+      </div>
+
+      <div id="ai-key-box" class="field-group" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <label for="ai-key-input">API 키 (본인 브라우저에만 저장 · 외부 전송 없음)</label>
+          <button type="button" class="btn btn-sm" id="btn-clear-ai-key" style="font-size:0.74rem;padding:2px 8px;">키 지우기</button>
+        </div>
+        <input id="ai-key-input" type="password" placeholder="AIza... (Google AI Studio 무료 키 지원)">
+      </div>
+
+      <div id="ai-openai-url-box" class="field-group hidden" style="margin-bottom:10px;">
+        <label for="ai-openai-url-input">엔드포인트 URL</label>
+        <input id="ai-openai-url-input" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+      </div>
+
+      <div id="ai-status-line" style="font-size:0.84rem;color:var(--gold-nib);min-height:20px;margin-bottom:8px;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="btn-run-ai-novelize">✨ AI로 단편소설 즉시 생성하기</button>
+        <button type="button" class="btn" id="btn-copy-ai-prompt">📋 마스터 프롬프트 복사 (ChatGPT·Claude·Gemini 앱용)</button>
+      </div>
+
+      <div style="border-top:1px solid #2F4057;padding-top:12px;">
+        <label for="ai-paste-input" style="display:block;font-size:0.82rem;color:#9FB0C4;margin-bottom:6px;">
+          외부 AI 채팅에서 받은 소설 본문이 있다면 아래에 붙여넣어 판본으로 저장하세요 (# 제목 / ## 소제목 지원):
+        </label>
+        <textarea id="ai-paste-input" rows="5" placeholder="# 제목&#10;## Ⅰ. 밤의 서고&#10;..." style="width:100%;padding:10px;border-radius:6px;border:1px solid #334155;background:var(--desk-night);color:#E2E8F0;font-family:inherit;resize:vertical;"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button type="button" class="btn btn-paper btn-sm" id="btn-apply-ai-paste">📥 붙여넣은 소설을 AI 판본으로 저장</button>
+        </div>
       </div>
     </div>
   </div>
@@ -195,6 +276,7 @@
   <script defer src="src/core/state.js"></script>
   <script defer src="src/core/choiceEngine.js"></script>
   <script defer src="src/core/evaluator.js"></script>
+  <script defer src="src/core/aiNovelist.js"></script>
   <script defer src="src/modes/arena2dMode.js"></script>
   <script defer src="src/modes/minigameSuite.js"></script>
   <script defer src="src/modes/minigameRouter.js"></script>

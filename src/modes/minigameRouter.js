@@ -118,9 +118,10 @@ window.Inkbound = window.Inkbound || {};
       setTimeout(() => {
         if (cancelled) return;
         activeCleanup = launchGameById(chosenId, container, state, card, (res) => {
-          // 명성 적립
+          // 명성 적립 (경제 리밸런싱: 실패 0 / 역전 +1 / 클리어 +2 / 대성공 +4)
           if (ns.Meta) {
-            ns.Meta.addXp(res.tier === "great" ? 15 : 10);
+            const xpGain = res.tier === "great" ? 4 : res.tier === "clear" ? 2 : res.tier === "rewrite" ? 1 : 0;
+            if (xpGain > 0) ns.Meta.addXp(xpGain);
           }
           onComplete(res);
         });

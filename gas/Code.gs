@@ -19,6 +19,9 @@ function doPost(e) {
     if (data.action === "publish" && data.novel) {
       return jsonOutput(saveNovelToSheetAndDrive(data.novel));
     }
+    if (data.action === "ai_novelize" && data.prompt) {
+      return jsonOutput(novelizeWithGemini(data.prompt, data.model));
+    }
     return jsonOutput({ ok: false, error: "Unsupported action" });
   } catch (err) {
     return jsonOutput({ ok: false, error: String(err) });
@@ -106,4 +109,38 @@ function listPublishedNovels() {
     } catch (_) {}
   }
   return out;
+}
+
+// === 선택 사항: GAS 서버 측 Gemini 단편소설 재집필 프록시 ===
+// Apps Script 편집기 [프로젝트 설정] -> [스크립트 속성]에 GEMINI_API_KEY 를 등록하면 방문자가 키 입력 없이 사용 가능
+function novelizeWithGemini(promptText, modelName) {
+  try {
+    var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+    if (!apiKey) {
+      return { ok: false, error: "GAS 스크립트 속성에 GEMINI_API_KEY가 등록되어 있지 않습니다." };
+    }
+    var model = String(modelName || "gemini-2.5-flash").replace(/[^a-zA-Z0-9._-]/g, "");
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
+    var payload = {
+      contents: [{ role: "user", parts: [{ text: String(promptText || "") }] }],
+      generationConfig: { temperature: 0.85, maxOutputTokens: 8192 }
+    };
+    var res = UrlFetchApp.fetch(url, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    var code = res.getResponseCode();
+    if (code < 200 || code >= 300) {
+      return { ok: false, error: "Gemini API HTTP " + code + " 오류" };
+    }
+    var json = JSON.parse(res.getContentText());
+    var parts = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts;
+    var text = parts ? parts.map(function (p) { return p.text || ""; }).join("\n") : "";
+    if (!text) return { ok: false, error: "Gemini API가 빈 텍스트를 반환했습니다." };
+    return { ok: true, text: text };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
 }
